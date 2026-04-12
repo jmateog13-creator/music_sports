@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RODA DE PREMSA: Gestió d'Imatge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Montserrat:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #2c3e50;
+            --card-bg: #ecf0f1;
+            --text-dark: #2c3e50;
+            --accent: #e74c3c;
+            --valid: #27ae60;
+            --invalid: #c0392b;
+        }
+
+        body {
+            margin: 0;
+            background: url('../../assets/bg_press_room.jpg') center/cover;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* FLASHES EFFECT */
+        .flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* HEADER */
+        .header {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 28px;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 2px 2px 4px black;
+            z-index: 10;
+        }
+
+        .stats {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #ddd;
+        }
+
+        /* MAIN LAYOUT */
+        .press-table {
+            width: 900px;
+            max-width: 95%;
+            background: var(--card-bg);
+            border-radius: 4px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            padding: 0;
+            overflow: hidden;
+            flex-direction: row;
+            z-index: 5;
+            height: 500px;
+        }
+
+        /* LEFT: CLUB MANIFESTO */
+        .manifesto-section {
+            width: 35%;
+            background: #34495e;
+            color: white;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            border-right: 5px solid var(--accent);
+        }
+
+        .club-logo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .manifesto-title {
+            font-family: 'Share Tech Mono';
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--accent);
+        }
+
+        .manifesto-text {
+            font-size: 14px;
+            line-height: 1.6;
+            font-style: italic;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+
+        /* RIGHT: INTERVIEW */
+        .interview-section {
+            width: 65%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .journalist-box {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .journalist-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #95a5a6;
+            border: 3px solid #7f8c8d;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .question-bubble {
+            background: white;
+            padding: 20px;
+            border-radius: 20px 20px 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .question-bubble:before {
+            content: "";
+            position: absolute;
+            left: -10px;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+        }
+
+        /* OPTIONS */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #bdc3c7;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Montserrat';
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+            transform: translateX(10px);
+            background: #fdfdfd;
+        }
+
+        /* FEEDBACK RESULT */
+        .headline {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-5deg) scale(0);
+            background: white;
+            padding: 20px;
+            border: 4px solid black;
+            font-family: 'Share Tech Mono';
+            font-size: 30px;
+            text-transform: uppercase;
+            box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.5);
+            z-index: 20;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            max-width: 80%;
+        }
+
+        .headline.visible {
+            transform: translate(-50%, -50%) rotate(-5deg) scale(1);
+        }
+
+        .headline.good {
+            border-color: var(--valid);
+            color: var(--valid);
+        }
+
+        .headline.bad {
+            border-color: var(--invalid);
+            color: var(--invalid);
+        }
+
+        /* MODALS */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+
+        .btn-start {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono';
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="flash" id="cam-flash"></div>
+
+    <div class="header">
+        SALA DE PREMSA ESTADI GLOBAL
+        <div class="stats">INDICADOR DE REPUTACIÓ: <span id="score">50</span>%</div>
+    </div>
+
+    <div class="press-table">
+        <!-- LEFT: CONTEXT -->
+        <div class="manifesto-section">
+            <div class="club-logo" id="club-icon">⚽</div>
+            <div class="manifesto-title" id="club-name">CLUB ATLÈTIC</div>
+            <div class="manifesto-text" id="club-brief">
+                "Som un club de barri, obrer i lluitador. No ens agraden els luxes ni el pop comercial. Volem soroll,
+                passió i suor."
+            </div>
+        </div>
+
+        <!-- RIGHT: INTERVIEW -->
+        <div class="interview-section">
+            <div class="journalist-box">
+                <div class="journalist-avatar"
+                    style="background-image:url('https://randomuser.me/api/portraits/men/32.jpg')"></div>
+                <div class="question-bubble" id="question-text">
+                    Mister, l'afició està molesta. Quina música sonarà quan l'equip salti al camp diumenge?
+                </div>
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Buttons injected by JS -->
+            </div>
+
+            <!-- RESULT HEADLINE -->
+            <div id="headline" class="headline">CRISI AL VESTIDOR!</div>
+        </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="modal">
+        <div style="max-width:600px;">
+            <h1 style="font-family:'Share Tech Mono'; font-size:40px; color:var(--accent);">RODA DE PREMSA</h1>
+            <p>
+                Ets l'entrenador. Els periodistes et faran preguntes trampa sobre la identitat musical del club.<br><br>
+                Llegeix el <b>MANIFEST DE L'EQUIP</b> (esquerra).<br>
+                Tria la resposta més adequada per mantenir la <b>REPUTACIÓ</b>.<br><br>
+                ATENCIÓ: Si baixes del 0%, seràs acomiadat.
+            </p>
+            <button class="btn-start" onclick="startGame()">ENTRAR A LA SALA</button>
+        </div>
+    </div>
+
+    <script>
+        // DATASET
+        const SCENARIOS = [
+            {
+                club: "UNDERGROUND UNITED",
+                brief: "Som rebels, anti-establishment i urbans. Odiem el mainstream.",
+                questions: [
+                    {
+                        q: "Mister, quina cançó sonarà al descans?",
+                        options: [
+                            { text: "Un tema de Hip Hop underground local.", correct: true },
+                            { text: "L'últim èxit de Taylor Swift.", correct: false, headline: "EL CLUB ES VEN AL POP!" },
+                            { text: "Música clàssica per relaxar.", correct: false, headline: "AVORRIMENT TOTAL!" }
+                        ]
+                    },
+                    {
+                        q: "Els jugadors volen motivació. Què els posarà al vestidor?",
+                        options: [
+                            { text: "Drill i Trap agressiu.", correct: true },
+                            { text: "Balades romàntiques.", correct: false, headline: "JUGADORS ADORMITS!" },
+                            { text: "Jazz suau.", correct: false, headline: "NI FRED NI CALOR" }
+                        ]
+                    }
+                ]
+            },
+            {
+                club: "ROYAL ACADEMY cf",
+                brief: "Som un club històric, noble i elegant. Valorem la tradició i el respecte.",
+                questions: [
+                    {
+                        q: "Com celebrarem el centenari del club?",
+                        options: [
+                            { text: "Amb una orquestra simfònica en directe.", correct: true },
+                            { text: "Amb un DJ de Techno Hardcore.", correct: false, headline: "ESCÀNDOL AL PALCO!" },
+                            { text: "Amb un grup de Punk Rock.", correct: false, headline: "ELS SOCIS MARXEN INDIGNATS!" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Ensure variety by duplicating or expanding manually if needed. 
+        // For prototype, we generate valid scenarios dynamically to fill gaps.
+
+        // Let's create a generic generator for more replayability
+        const TEMPLATES = [
+            {
+                club: "TECHNO CITY FC",
+                brief: "Futurisme, neons i tecnologia. Volem un estadi que sembli una discoteca.",
+                correctStyle: "Electrònica/Techno",
+                wrongStyle: "Folk Acústic"
+            },
+            {
+                club: "VIKING ROVERS",
+                brief: "Força bruta, nord i guerra. Volem espantar el rival.",
+                correctStyle: "Heavy Metal/Viking Rock",
+                wrongStyle: "Bossa Nova"
+            },
+            {
+                club: "TIKI TAKA BEACH",
+                brief: "Alegria, sol, platja i bon joc. Volem festa familiar.",
+                correctStyle: "Samba/Pop Llatí",
+                wrongStyle: "Dark Wave Gòtic"
+            }
+        ];
+
+        let reputation = 50;
+        let currentRound = 0;
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            playFlash();
+            nextRound();
+        }
+
+        function playFlash() {
+            const f = document.getElementById('cam-flash');
+            f.style.opacity = 0.8;
+            setTimeout(() => f.style.opacity = 0, 100);
+        }
+
+        function nextRound() {
+            document.getElementById('headline').classList.remove('visible');
+
+            // Random Scenario Generation
+            const template = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
+
+            // Set Left Panel
+            document.getElementById('club-name').innerText = template.club;
+            document.getElementById('club-brief').innerText = `"${template.brief}"`;
+
+            // Setup Question
+            document.getElementById('question-text').innerText = "Mister, quina música defineix millor la nostra nova campanya d'abonats?";
+
+            // Setup Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            const options = [
+                { text: `Clarament, ${template.correctStyle}.`, correct: true },
+                { text: `Apostarem per ${template.wrongStyle}.`, correct: false, headline: "CONFUSIÓ TOTAL!" },
+                { text: "Silenci absolut. No posarem música.", correct: false, headline: "AMBIENT DE CEMENTIRI" }
+            ];
+
+            // Shuffle
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = `> ${opt.text}`;
+                btn.onclick = () => selectAnswer(opt);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(opt) {
+            playFlash();
+
+            const headline = document.getElementById('headline');
+            if (opt.correct) {
+                headline.innerText = "L'AFICIÓ APLAUDEIX!";
+                headline.className = "headline good visible";
+                reputation += 10;
+            } else {
+                headline.innerText = opt.headline || "PREMSA CRÍTICA!";
+                headline.className = "headline bad visible";
+                reputation -= 15;
+            }
+
+            if (reputation > 100) reputation = 100;
+            if (reputation < 0) reputation = 0;
+
+            document.getElementById('score').innerText = reputation;
+
+            setTimeout(() => {
+                if (reputation <= 0) {
+                    alert("GAME OVER! T'han destituït.");
+                    location.reload();
+                } else {
+                    nextRound();
+                }
+            }, 2000);
+        }
+
+    </script>
+</body>
+
+</html>

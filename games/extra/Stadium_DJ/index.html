@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonic Branding Lab | Música i Esport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&family=Teko:wght@300;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        :root {
+            --primary: #00f2ea;
+            --danger: #fe2c55;
+            --bg: #0a0a0a;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        #game-interface {
+            width: 900px;
+            height: 600px;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* FFT CANVAS */
+        #visualizer {
+            flex: 1;
+            width: 100%;
+            background: #000;
+        }
+
+        /* CONTROLS */
+        .fader-panel {
+            height: 200px;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 20px;
+            border-top: 2px solid var(--primary);
+        }
+
+        .fader-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type=range] {
+            writing-mode: bt-lr; /* Vertical */
+            -webkit-appearance: slider-vertical;
+            appearance: slider-vertical;
+            width: 20px;
+            height: 120px;
+            accent-color: var(--primary);
+        }
+
+        .label { font-family: 'Teko', sans-serif; font-size: 1.5rem; color: var(--primary); }
+
+        /* BRIEFING */
+        #briefing {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .brief-content {
+            max-width: 600px;
+            padding: 40px;
+            border: 1px solid var(--primary);
+            text-align: center;
+            background: rgba(0,242,234,0.05);
+        }
+        h2 { font-family: 'Teko', sans-serif; font-size: 3.5rem; color: var(--primary); margin: 0; }
+        .btn-start {
+            margin-top: 30px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 15px 50px;
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .status-bar {
+            position: absolute;
+            top: 20px; left: 20px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-interface">
+        <div class="status-bar">SYSTEM STATUS: FREQUENCY ANALYSIS IN PROGRESS...</div>
+        
+        <canvas id="visualizer"></canvas>
+
+        <div class="fader-panel">
+            <div class="fader-group">
+                <input type="range" id="fader-low" min="0" max="1" step="0.01" value="0.5">
+                <span class="label">BASS (60Hz)</span>
+            </div>
+            <div class="fader-group">
+                <input type="range" id="fader-mid" min="0" max="1" step="0.01" value="0.5">
+                <span class="label">MID (1kHz)</span>
+            </div>
+            <div class="fader-group">
+                <input type="range" id="fader-high" min="0" max="1" step="0.01" value="0.5">
+                <span class="label">HIGH (8kHz)</span>
+            </div>
+        </div>
+
+        <!-- BRIEFING -->
+        <div id="briefing">
+            <div class="brief-content">
+                <h2>SONIC BRANDING LAB</h2>
+                <p>En un estadi ple amb 80.000 persones, l'<strong>Emmascarament Sonor</strong> és el teu enemic. Si la música del club comparteix les mateixes freqüències que la cridòria, el so desapareixerà.</p>
+                <p><b>OBJECTIU:</b> Ajusta l'equalització per "tallar" el soroll de fons. Has de mantenir el rang Mid alt per garantir que el missatge corporatiu s'escolti.</p>
+                <button class="btn-start" onclick="initEngine()">ACTIVAR ANALITZADOR</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let fft, noise, filterLow, filterMid, filterHigh, player;
+    let canvas, ctx;
+
+    function initEngine() {
+        Tone.start();
+        document.getElementById('briefing').style.display = 'none';
+
+        // 1. STADIUM NOISE (The "Enemy")
+        noise = new Tone.Noise("pink").start();
+        const noiseFilter = new Tone.Filter(1000, "lowpass").toDestination();
+        noise.connect(noiseFilter);
+        noise.volume.value = -20;
+
+        // 2. SINUSOIDAL PULSE (The "Brand")
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        player = new Tone.Loop(time => {
+            synth.triggerAttackRelease(["C3", "G3", "C4"], "4n", time);
+        }, "2n").start(0);
+
+        // 3. FADERS / FILTERS
+        const lowEq = new Tone.Filter(200, "lowpass").toDestination();
+        const midEq = new Tone.Filter(1000, "bandpass").toDestination();
+        const highEq = new Tone.Filter(5000, "highpass").toDestination();
+        
+        synth.fan(lowEq, midEq, highEq);
+
+        // Visualizer
+        fft = new Tone.FFT(1024);
+        Tone.Destination.connect(fft);
+
+        // Link UI
+        document.getElementById('fader-low').oninput = e => lowEq.gain = parseFloat(e.target.value) * 10;
+        document.getElementById('fader-mid').oninput = e => midEq.gain = parseFloat(e.target.value) * 10;
+        document.getElementById('fader-high').oninput = e => highEq.gain = parseFloat(e.target.value) * 10;
+
+        Tone.Transport.start();
+        setupCanvas();
+        animate();
+    }
+
+    function setupCanvas() {
+        canvas = document.getElementById('visualizer');
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+    }
+
+    function resize() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight - 200;
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const values = fft.getValue();
+        
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Spectrum
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const barWidth = canvas.width / values.length;
+        
+        for (let i = 0; i < values.length; i++) {
+            const val = (values[i] + 100) * 3;
+            const x = i * barWidth;
+            const y = canvas.height - (val / 100) * canvas.height;
+            
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+
+            // Glow logic
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#00f2ea';
+            ctx.strokeStyle = `hsl(180, 100%, ${Math.min(50, val/2)}%)`;
+        }
+        ctx.stroke();
+
+        // Target Zone Line
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.strokeRect(0, canvas.height * 0.4, canvas.width, 2);
+        ctx.setLineDash([]);
+    }
+</script>
+</body>
+</html>

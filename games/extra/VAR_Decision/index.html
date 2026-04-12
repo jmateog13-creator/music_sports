@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALA VOR | Música i Esport</title>
+    <!-- AAA Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Teko:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2ea;
+            --danger: #fe2c55;
+            --bg-dark: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* CRT EFFECT OVERLAY */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        header {
+            background: rgba(0,0,0,0.8);
+            border-bottom: 2px solid var(--primary);
+            padding: 10px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .vor-title {
+            font-family: 'Teko', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 5px;
+            margin: 0;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .vor-stats {
+            display: flex;
+            gap: 20px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+        }
+
+        /* MAIN DASHBOARD */
+        #main-vor {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            position: relative;
+        }
+
+        /* FORENSIC PANEL */
+        .case-panel {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            position: relative;
+        }
+
+        .crest-wrapper {
+            position: absolute;
+            top: -40px;
+            right: 40px;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #222, #000);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            box-shadow: 0 0 30px rgba(0, 242, 234, 0.2);
+        }
+
+        .metadata {
+            margin-top: 20px;
+        }
+
+        .label {
+            font-family: 'Teko', sans-serif;
+            font-size: 1rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .team-name { font-size: 3rem; font-weight: 900; margin: 0; text-transform: uppercase; line-height: 1; }
+        .team-motto { color: #888; font-style: italic; margin-top: 5px; font-size: 1.1rem; }
+
+        .analysis-box {
+            margin-top: 40px;
+            border-left: 4px solid var(--primary);
+            padding-left: 20px;
+        }
+
+        .track-title { font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
+        .track-desc { font-size: 1rem; color: #aaa; }
+
+        /* WAVEFORM SIM */
+        .waveform {
+            height: 60px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            margin-top: 20px;
+        }
+        .bar {
+            flex: 1;
+            background: var(--primary);
+            height: 10%;
+            animation: freq 1s infinite alternate ease-in-out;
+        }
+        @keyframes freq { 0% { height: 10%; } 100% { height: 90%; } }
+
+        /* BUTTONS */
+        .actions {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 20px;
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-true { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-true:hover { background: var(--primary); color: #000; box-shadow: 0 0 30px var(--primary); }
+
+        .btn-false { background: transparent; border: 2px solid var(--danger); color: var(--danger); }
+        .btn-false:hover { background: var(--danger); color: #fff; box-shadow: 0 0 30px var(--danger); }
+
+        /* INTEL MODAL */
+        #intel {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .intel-content {
+            max-width: 650px;
+            border: 1px solid var(--primary);
+            padding: 40px;
+            background: rgba(255,255,255,0.02);
+            text-align: center;
+        }
+
+        .btn-start {
+            margin-top: 30px;
+            background: var(--primary);
+            color: #000;
+            padding: 15px 50px;
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* OVERLAYS */
+        .feedback {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+
+    <header>
+        <h1 class="vor-title">SALA V.O.R. // ANÀLISI FORENSE</h1>
+        <div class="vor-stats">
+            ENCERTS: <span id="score" style="color: var(--primary)">0</span>
+            <span style="color:rgba(255,255,255,0.2)">|</span>
+            VIDES: <span id="lives" style="color: var(--danger)">❤️❤️❤️</span>
+        </div>
+    </header>
+
+    <main id="main-vor">
+        <!-- INTEL MODAL -->
+        <div id="intel">
+            <div class="intel-content">
+                <span class="label" style="text-align: center; font-size: 1.5rem;">SISTEMA OPERATIU // BRIEFING</span>
+                <h2 style="font-family: 'Teko', sans-serif; font-size: 4rem; margin: 0; color: var(--primary);">COHERÈNCIA MUSICAL</h2>
+                <p style="color: #ccc; font-size: 1.1rem; line-height: 1.6; margin-top: 20px;">
+                    Com a jutge del VAR, la teva missió és verificar la <strong>Identitat Sonora</strong>. Els valors del club (motto) han de ressonar amb l'estil auditiu detectat. Si la coherència és fallida, la branding s'ensorra.
+                </p>
+                <p style="color: var(--primary); font-weight: bold; margin-top: 20px;">
+                    OBJECTIU: Analitza l'audio d'estadi i confirma o anul·la segons els valors del club.
+                </p>
+                <button class="btn-start" onclick="initGame()">INICIAR PROTOCOL</button>
+            </div>
+        </div>
+
+        <section class="case-panel">
+            <div class="crest-wrapper" id="team-crest">🛡️</div>
+            
+            <div class="metadata">
+                <span class="label">EQUIP ANALITZAT</span>
+                <h2 class="team-name" id="team-name">LOADING...</h2>
+                <div class="team-motto" id="team-motto">"Analyzing Motto..."</div>
+            </div>
+
+            <div class="analysis-box">
+                <span class="label" id="analysis-header">REGISTRE ÀUDIO DETECTAT</span>
+                <h3 class="track-title" id="track-name">SCANNING WAV...</h3>
+                <p class="track-desc" id="track-desc">Detecting frequency profile...</p>
+                
+                <!-- Animated Visualizer -->
+                <div class="waveform" id="waveform">
+                    <!-- Bars generated by JS -->
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-true" onclick="decide(true)">CONFIRMAR (GOL)</button>
+                <button class="btn btn-false" onclick="decide(false)">ANUL·LAR (VAR)</button>
+            </div>
+
+            <!-- Feedback Overlay -->
+            <div class="feedback" id="feedback">
+                <div id="fb-icon" style="font-size: 5rem; margin-bottom: 20px;">✅</div>
+                <h2 id="fb-title" style="font-family: 'Teko'; font-size: 4rem; margin: 0;">DECISIÓ CORRECTA</h2>
+                <p id="fb-desc" style="max-width: 500px; color: #ccc;">Checking analysis...</p>
+                <button class="btn-start" onclick="nextRound()" style="font-size: 1.5rem; padding: 10px 40px;">SEGUENT CAS</button>
+            </div>
+        </section>
+    </main>
+
+<script>
+    // DATASET
+    const TEAMS = [
+        { name: "IRON WORKERS FC", motto: "Força, Metall i Suor", identity: "Industrial/Rock", crest: "🛡️" },
+        { name: "ROYAL BALLET CF", motto: "Elegància i Precisió", identity: "Clàssica/Instrumental", crest: "👑" },
+        { name: "NEON CITY UNITED", motto: "El Futur és Ara", identity: "Tecno/Cyberpunk", crest: "⚡" },
+        { name: "JUNGLE ROVERS", motto: "Instint i Natura", identity: "Tribal/Percussió", crest: "🐯" },
+        { name: "COSTA BRAVA SURF", motto: "Onades i Llibertat", identity: "Surf Rock/Chill", crest: "🌊" }
+    ];
+
+    const TRACKS = [
+        { title: "Heavy Hammer", style: "Heavy Metal", validFor: ["Industrial/Rock"], desc: "Guitars distorsionades i bateria pesada." },
+        { title: "Factory Noise", style: "Industrial", validFor: ["Industrial/Rock"], desc: "Sons mecànics i ritme rígid." },
+        { title: "Symphony No. 9", style: "Música Clàssica", validFor: ["Clàssica/Instrumental"], desc: "Orquestra simfònica completa i cors." },
+        { title: "Piano Sonata", style: "Piano Solo", validFor: ["Clàssica/Instrumental"], desc: "Melodia delicada i refinada." },
+        { title: "Cyber Chase", style: "Synthwave", validFor: ["Tecno/Cyberpunk"], desc: "Sintetitzadors retro i baixos elèctrics." },
+        { title: "Laser Beam", style: "Techno", validFor: ["Tecno/Cyberpunk"], desc: "Ritme 4/4 ràpid i futurista." },
+        { title: "War Drums", style: "Tribal", validFor: ["Tribal/Percussió"], desc: "Tambors intensos i càntics de guerra." },
+        { title: "Samba de Janeiro", style: "Samba", validFor: ["Tribal/Percussió"], desc: "Ritme festiu i percussió llatina." },
+        { title: "Beach Vibes", style: "Reggae", validFor: ["Surf Rock/Chill"], desc: "Ritme relaxat i baix profund." },
+        { title: "Surfin' USA", style: "Surf Rock", validFor: ["Surf Rock/Chill"], desc: "Guitarra neta amb molta reverberació." },
+        // Mismatches
+        { title: "Sad Violin", style: "Drama", validFor: [], desc: "Música trista ideal per a funerals." },
+        { title: "Clown Circus", style: "Circ", validFor: [], desc: "Música còmica de fira i clowns." },
+        { title: "Elevator Jazz", style: "Muzak", validFor: [], desc: "Música de fons anodina i avorrida." }
+    ];
+
+    let score = 0;
+    let lives = 3;
+    let currentMatch = false;
+    let currentData = null;
+
+    function initGame() {
+        document.getElementById('intel').style.display = 'none';
+        initWaveform();
+        nextRound();
+    }
+
+    function initWaveform() {
+        const wf = document.getElementById('waveform');
+        wf.innerHTML = '';
+        for(let i=0; i<30; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.animationDelay = `${Math.random()}s`;
+            wf.appendChild(bar);
+        }
+    }
+
+    function nextRound() {
+        document.getElementById('feedback').style.display = 'none';
+        
+        const team = TEAMS[Math.floor(Math.random() * TEAMS.length)];
+        currentMatch = Math.random() > 0.5;
+
+        let track;
+        if(currentMatch) {
+            const matches = TRACKS.filter(t => t.validFor.includes(team.identity));
+            track = matches[Math.floor(Math.random() * matches.length)];
+        } else {
+            const mismatches = TRACKS.filter(t => !t.validFor.includes(team.identity));
+            track = mismatches[Math.floor(Math.random() * mismatches.length)];
+        }
+
+        currentData = { team, track };
+
+        // Render UI
+        document.getElementById('team-crest').innerText = team.crest;
+        document.getElementById('team-name').innerText = team.name;
+        document.getElementById('team-motto').innerText = `"${team.motto}"`;
+        document.getElementById('track-name').innerText = `"${track.title}"`;
+        document.getElementById('track-desc').innerText = `${track.style}: ${track.desc}`;
+    }
+
+    function decide(playerSaysMatch) {
+        const isCorrect = (playerSaysMatch === currentMatch);
+        const fb = document.getElementById('feedback');
+        const icon = document.getElementById('fb-icon');
+        const title = document.getElementById('fb-title');
+        const desc = document.getElementById('fb-desc');
+
+        fb.style.display = 'flex';
+
+        if(isCorrect) {
+            score++;
+            icon.innerText = "✅";
+            title.innerText = "DECISIÓ CORRECTA";
+            title.style.color = "var(--primary)";
+            desc.innerHTML = currentMatch ? 
+                `El perfil <b>${currentData.track.style}</b> es correlaciona amb el club.` : 
+                `Analisi valid: L'estil detectat no coincideix amb l'ADN del club.`;
+        } else {
+            lives--;
+            icon.innerText = "❌";
+            title.innerText = "ERROR DE SISTEMA";
+            title.style.color = "var(--danger)";
+            desc.innerText = currentMatch ? "Incorrecte. La mostra d'audio era coherent." : "Incorrecte. No has detectat l'anomalia d'identitat.";
+            
+            if(lives <= 0) {
+                desc.innerHTML += "<br><br><b style='color:red;'>GAME OVER</b>. Rang d'àrbitre retirat.";
+                score = 0;
+                lives = 3;
+            }
+        }
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('lives').innerText = "❤️".repeat(lives);
+    }
+</script>
+</body>
+</html>

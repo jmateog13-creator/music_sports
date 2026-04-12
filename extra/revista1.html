@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magazín Esportiu: Revista 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Teko:wght@300;600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --marca-red: #e11d21; --marca-black: #000; }
+        body { font-family: 'Roboto', sans-serif; background: #fff; color: #333; }
+        .header-marca { background: var(--marca-red); color: #fff; padding: 10px 0; text-align: center; border-bottom: 5px solid #000; }
+        .masthead { font-family: 'Teko', sans-serif; font-size: 6rem; line-height: 0.8; font-weight: 900; text-transform: uppercase; letter-spacing: -2px; }
+        .serif-head { font-family: 'Playfair Display', serif; }
+        .drop-cap::first-letter { font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 900; float: left; margin-right: 10px; line-height: 1; color: var(--marca-red); }
+        .highlight-box { border-left: 10px solid var(--marca-red); padding-left: 20px; font-style: italic; font-size: 1.5rem; margin: 30px 0; font-family: 'Playfair Display', serif; }
+        .spotify-card { background: #1DB954; color: #000; padding: 20px; border-radius: 12px; display: flex; align-items: center; gap: 15px; margin: 20px 0; }
+        .quiz-container { background: #fee2e2; border: 2px solid var(--marca-red); padding: 30px; border-radius: 8px; margin-top: 50px; }
+        .btn-marca { background: var(--marca-red); color: #fff; padding: 15px 30px; font-weight: bold; text-transform: uppercase; border-radius: 0; transition: 0.3s; }
+        .btn-marca:hover { background: #000; }
+    </style>
+</head>
+<body class="pb-20">
+    <header class="header-marca sticky top-0 z-50">
+        <div class="container mx-auto">
+            <h1 class="masthead">MARCA <span class="font-light">MÚSICA</span></h1>
+            <p class="text-xs font-bold tracking-[5px] uppercase opacity-80">EDICIÓ ESPECIAL: EL DORSAL DE L'ARTISTA</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto max-w-4xl px-4 pt-12">
+        <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-8">
+            <span class="font-black italic text-lg text-red-600">EXCLUSIVA</span>
+            <span class="text-xs font-bold text-gray-500">ABRIL 2026 // VOL. 01</span>
+        </div>
+
+        <h2 class="serif-head text-6xl font-black mb-6 leading-tight">DE LA GESPA AL MICRÒFON: ELS FUTBOLISTES QUE VOLEN SER LLEGENDA MUSICAL</h2>
+        
+        <p class="text-xl italic text-gray-600 mb-8 font-medium">Anàlisi dels jugadors que han canviat les botes pels auriculars. Realitat o pur màrqueting?</p>
+
+        <section class="prose prose-lg max-w-none">
+            <p class="drop-cap">Aquest fenomen no és nou, però sí cada cop més professional. Ja no parlem de cantar l'himne amb els companys de selecció, sinó de produccions milionàries, videoclips a Miami i milions de reproduccions a YouTube. Jesé, Pinto o Ramos són només la punta de l'iceberg.</p>
+
+            <div class="my-12">
+                <h3 class="serif-head text-4xl font-bold border-b-4 border-red-600 inline-block mb-4">JEY M: L'ONZE DEL REGGAETON</h3>
+                <img src="https://cloudfront-eu-central-1.images.arcpublishing.com/diarioas/W7A2G4BZZFAHLFIPN4B436W6MM.jpg" class="w-full h-[400px] object-cover mb-4 grayscale hover:grayscale-0 transition-all duration-500" alt="Jesé">
+                <p>Jesé Rodríguez, conegut com a <b>Jey M</b>, va començar la seva carrera musical durant una llarga lesió al Real Madrid. El seu estil urbà ha col·laborat amb grans del gènere. Tot i les crítiques, el canari ha demostrat que el seu compromís amb el ritme és total.</p>
+                <div class="spotify-card">
+                    <span class="text-4xl">🎵</span>
+                    <div>
+                        <p class="font-black uppercase text-xs">Escolta l'èxit:</p>
+                        <a href="https://www.youtube.com/watch?v=FqS_YvDskz0" target="_blank" class="text-2xl font-black hover:underline italic underline">Escolta "YO SABÍA" - JEY M</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                "La música m'ha donat la vida en els moments on el futbol m'ha tancat les portes. No és un hobby, és la meva passió."
+            </div>
+
+            <div class="my-12">
+                <h3 class="serif-head text-4xl font-bold border-b-4 border-red-600 inline-block mb-4">PINTO 'WAHIN': EL GUARDIÀ DEL BEAT</h3>
+                <p>José Manuel Pinto no és un nouvingut. Mentre guanyava títols amb el Barça, ja produïa sota el segell <b>Wahin Makinaciones</b>. Té un Grammy Llatí com a enginyer de so! És segurament el cas d'èxit més rotund de transició professional.</p>
+                <a href="https://www.youtube.com/watch?v=J9fI2V6nNis" target="_blank" class="block bg-black text-white p-4 text-center font-bold italic hover:bg-red-600 transition-all mt-4 underline text-xl">VEURE VIDEOCLIP: PINTO WAHIN - "SALTA"</a>
+            </div>
+
+            <div class="my-12">
+                <h3 class="serif-head text-4xl font-bold border-b-4 border-red-600 inline-block mb-4">SERGIO RAMOS: FLAMENC I GARRA</h3>
+                <p>El capità no s'ha limitat a defensar. Ha posat veu a diversos temes per a la selecció espanyola i ha col·laborat amb artistes com <b>Canelita</b> o <b>Demarco Flamenco</b>. El seu estil està arrelat a les seves arrels andaluses.</p>
+                <div class="p-6 bg-red-50 border border-red-200">
+                    <h4 class="font-bold mb-2">💡 DADA MARCA:</h4>
+                    <p>Sergio Ramos sol tocar la guitarra flamenca en la intimitat dels vestidors per motivar als seus companys.</p>
+                </div>
+            </div>
+
+            <!-- NEW THEORETICAL BLOCK 1 -->
+            <div class="my-16 p-8 bg-gray-900 text-white rounded-xl shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl font-black">THEORY</div>
+                <h3 class="serif-head text-3xl font-black text-red-500 mb-6 uppercase tracking-tighter">1. LA CIÈNCIA DEL SO: BATECS BINAURALS</h3>
+                <p class="mb-4">Molts atletes d'elit, abans de saltar al camp, utilitzen <b>batecs binaurals</b>. Què són? És una il·lusió auditiva que es crea quan s'envien dues freqüències lleugerament diferents a cada orella. El cervell genera una tercera freqüència (la diferència) que pot induir estats de relaxació o, en el cas de l'esport, de <b>FOCUS EXTREM</b>.</p>
+                <ul class="list-disc ml-6 space-y-2 opacity-80 italic">
+                    <li><b>Ona Gamma (30-100 Hz):</b> Màxima concentració i processament visual ràpid.</li>
+                    <li><b>Ona Beta (13-30 Hz):</b> Alerta i pensament analític per a tàctiques.</li>
+                </ul>
+            </div>
+
+            <!-- NEW THEORETICAL BLOCK 2 -->
+            <div class="my-16 prose prose-xl">
+                <h3 class="serif-head text-4xl font-bold border-b-4 border-red-600 inline-block mb-6 uppercase italic">2. L'ARQUITECTURA DE L'HIMNE</h3>
+                <p>Un himne no és només una cançó; és una eina de sincronia col·lectiva. Perquè un himne funcioni en un estadi, la seva arquitectura musical ha de seguir unes regles:</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+                    <div class="border-l-4 border-red-600 pl-4">
+                        <h4 class="font-black text-red-600">MELODIA GANTXO</h4>
+                        <p class="text-sm">Intervals de quarta i quinta, fàcils de cantar per a veus no entrenades.</p>
+                    </div>
+                    <div class="border-l-4 border-red-600 pl-4">
+                        <h4 class="font-black text-red-600">CADÈNCIA FINAL</h4>
+                        <p class="text-sm">Una resolució clara (V-I) que genera sensació de victòria i unitat.</p>
+                    </div>
+                    <div class="border-l-4 border-red-600 pl-4">
+                        <h4 class="font-black text-red-600">TEMPO MARCIAL</h4>
+                        <p class="text-sm">Normalment entre 110 i 120 BPM, el ritme natural de la marxa humana.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ SECCIÓ -->
+        <section class="quiz-container" id="magazine-quiz">
+            <h2 class="serif-head text-4xl font-black mb-4 uppercase text-red-700">TEST DE LECTURA (MARCA)</h2>
+            <p class="mb-8 font-bold italic text-red-900 opacity-70">Has prestat atenció o només has mirat les fotos?</p>
+            
+            <div id="quiz-flow" class="space-y-8">
+                <div>
+                    <p class="text-xl font-bold mb-4">1. Quin jugador té un Grammy Llatí?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q1" value="0" class="w-5 h-5 accent-red-600">
+                            <span>Jesé Rodríguez</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q1" value="1" class="w-5 h-5 accent-red-600">
+                            <span>José Manuel Pinto</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q1" value="2" class="w-5 h-5 accent-red-600">
+                            <span>Sergio Ramos</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xl font-bold mb-4">2. Quin és el nom artístic de Jesé?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q2" value="0" class="w-5 h-5 accent-red-600">
+                            <span>Wahin</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q2" value="1" class="w-5 h-5 accent-red-600">
+                            <span>Jey M</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-4 bg-white border border-red-200 rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q2" value="2" class="w-5 h-5 accent-red-600">
+                            <span>The Captain</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-red-200">
+                    <button onclick="checkQuiz()" class="btn-marca w-full text-2xl tracking-tighter">✅ ENVIAR RESPOSTES I TORNAR</button>
+                    <div id="quiz-msg" class="mt-4 text-center text-xl font-black uppercase hidden"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-black text-white py-10 mt-20">
+        <div class="container mx-auto text-center">
+            <p class="text-5xl font-black italic mb-4">MARCA</p>
+            <p class="opacity-50 text-xs">© 2026 PROYECTE MÚSICA I ESPORT. TOTES LES IMATGES AMB CRÈDIT ALS SEUS AUTORS.</p>
+        </div>
+    </footer>
+
+    <script>
+        function checkQuiz() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const msg = document.getElementById('quiz-msg');
+
+            if(!q1 || !q2) {
+                alert("Has de respondre totes les preguntes!");
+                return;
+            }
+
+            const isCorrect = q1.value == "1" && q2.value == "1";
+            msg.style.display = "block";
+            
+            if(isCorrect) {
+                msg.innerHTML = "✅ EXCEL·LENT! ETS UN EXPERT.";
+                msg.classList.add("text-green-600");
+                setTimeout(() => window.close(), 2000);
+            } else {
+                msg.innerHTML = "❌ HI HA ERRORS. TORNA A LLEGIR!";
+                msg.classList.add("text-red-600");
+            }
+        }
+    </script>
+</body>
+</html>

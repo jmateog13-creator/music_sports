@@ -1,0 +1,31 @@
+GENERACIÓ D'IMATGES PER "KINGS OF SOUND"
+========================================
+Utilitza aquests prompts a Midjourney, DALL-E 3 o similar.
+
+1. FONDO PLATÓ (Estilo Kings League)
+------------------------------------
+PROMPT:
+Modern streamers studio background, dark atmosphere with purple and gold neon lights, esports style, glass tables, expensive equipment, blurred background, depth of field, 4k resolution, cinematic lighting --ar 16:9 --v 6.0
+
+NOM ARXIU: kings_bg.jpg
+
+2. HOST / STREAMER (Avatar)
+---------------------------
+PROMPT:
+Cool young streamer, wearing hoodies and gaming headset, sitting in a gaming chair, holding a microphone, vibrant lighting, cyberpunk esports aesthetic, realistic, looking at camera, energetic expression, purple rim light --ar 1:1 --v 6.0
+
+NOM ARXIU: streamer_avatar.png
+
+3. MARCO CÁMARA (Overlay)
+-------------------------
+PROMPT:
+Futuristic webcam frame overlay, transparent background, neon purple and gold borders, technological details, "LIVE" indicator in red corner, clean UI design, esports broadcast style --ar 4:3 --no face, no person --v 6.0
+
+NOM ARXIU: cam_frame.png
+
+4. LOGO (Opcional)
+------------------
+PROMPT:
+Esports team logo text "KINGS OF SOUND", crown icon mixed with music note, vector style, bold typography, purple and gold colors, white background --ar 1:1
+
+NOM ARXIU: kings_logo.png

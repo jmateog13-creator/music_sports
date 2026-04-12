@@ -1,0 +1,182 @@
+:root {
+    --gold: #d4af37;
+    --dark-blue: #0a1020;
+    --paper: #f0f0f5;
+    --text: #333;
+}
+
+body {
+    margin: 0;
+    background: var(--dark-blue);
+    font-family: 'Lato', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.desk-layout {
+    display: flex;
+    height: 100%;
+}
+
+/* SIDEBAR */
+.mail-sidebar {
+    width: 300px;
+    background: #050810;
+    color: #888;
+    border-right: 1px solid #222;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-area {
+    padding: 30px;
+    text-align: center;
+    border-bottom: 2px solid var(--gold);
+    background: linear-gradient(to bottom, #050810, #0a1020);
+}
+
+.club-logo {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.club-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    letter-spacing: 2px;
+}
+
+.mail-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mail-item {
+    padding: 20px;
+    border-bottom: 1px solid #111;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.mail-item:hover {
+    background: #111;
+}
+
+.mail-item.active {
+    background: #1a2030;
+    border-left: 4px solid var(--gold);
+}
+
+.sender {
+    display: block;
+    font-weight: bold;
+    color: #ccc;
+    margin-bottom: 5px;
+}
+
+.subject {
+    display: block;
+    font-size: 0.9rem;
+}
+
+/* MAIN */
+.mail-view {
+    flex: 1;
+    background: var(--paper);
+    padding: 50px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.1);
+}
+
+.email-header {
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    margin: 0;
+    color: var(--dark-blue);
+    font-family: 'Cinzel', serif;
+    margin-bottom: 10px;
+}
+
+.meta {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.email-body {
+    flex: 1;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #444;
+}
+
+/* DECISIONS */
+.decision-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+button {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 20px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+    border-radius: 5px;
+}
+
+button:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px rgba(212, 175, 55, 0.1);
+}
+
+/* STATS */
+.status-widgets {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 20px;
+}
+
+.widget {
+    background: var(--dark-blue);
+    color: var(--gold);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    border: 1px solid var(--gold);
+    font-family: 'Cinzel', serif;
+}
+
+/* TOAST */
+.toast {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark-blue);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 5px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+    border: 1px solid var(--gold);
+}
+
+.toast.show {
+    opacity: 1;
+}

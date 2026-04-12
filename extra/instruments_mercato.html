@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instrument Mercato: Deadline Day</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Teko', sans-serif; background-color: #050505; color: white; overflow: hidden; }
+        .card-shadow { box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7); }
+        .bg-stadium {
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        }
+        .level-indicator {
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="bg-stadium">
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        const LEVELS = [
+            { id: 'CORDA', goal: 3, icon: '🎻', color: 'bg-amber-900' },
+            { id: 'VENT', goal: 3, icon: '🎺', color: 'bg-blue-900' },
+            { id: 'PERCUSSIÓ', goal: 3, icon: '🥁', color: 'bg-red-900' },
+            { id: 'ELECTRÒNICS', goal: 3, icon: '🎹', color: 'bg-purple-900' }
+        ];
+
+        const INSTRUMENTS = [
+            // CORDA
+            { name: "Contrabaix Potent", pos: "CORDA", price: "45M", desc: "Baixos per vibrar", cat: "CORDA" },
+            { name: "Violí Elèctric", pos: "CORDA", price: "55M", desc: "Èpica moderna", cat: "CORDA" },
+            { name: "Cello d'Estadi", pos: "CORDA", price: "50M", desc: "So profund", cat: "CORDA" },
+            { name: "Ukelele (REBUTJAT)", pos: "CORDA", price: "1M", desc: "Massa fluix", cat: "FAKE" },
+            
+            // VENT
+            { name: "Trompeta de Guerra", pos: "VENT", price: "40M", desc: "Brillant i agressiu", cat: "VENT" },
+            { name: "Trompó de Tron", pos: "VENT", price: "45M", desc: "Força de vent", cat: "VENT" },
+            { name: "Tuba 'El Mur'", pos: "VENT", price: "50M", desc: "Base rítmica", cat: "VENT" },
+            { name: "Flauta de Bec (FAKE)", pos: "VENT", price: "0M", desc: "So de col·legi", cat: "FAKE" },
+
+            // PERC
+            { name: "Timbal d'Atac", pos: "PERC", price: "25M", desc: "El cor del gol", cat: "PERCUSSIÓ" },
+            { name: "Bombo de Grada", pos: "PERC", price: "20M", desc: "Ressonància", cat: "PERCUSSIÓ" },
+            { name: "Plats de Xoc", pos: "PERC", price: "15M", desc: "Impacte pur", cat: "PERCUSSIÓ" },
+            { name: "Triangle (FAKE)", pos: "PERC", price: "0M", desc: "Inaudible", cat: "FAKE" },
+
+            // ELEC
+            { name: "Sintetitzador Sub", pos: "ELEC", price: "60M", desc: "Freqüències baixes", cat: "ELECTRÒNICS" },
+            { name: "Guit. Elèctrica", pos: "ELEC", price: "55M", desc: "Distorsió èpica", cat: "ELECTRÒNICS" },
+            { name: "Launchpad", pos: "ELEC", price: "40M", desc: "Rifa de samples", cat: "ELECTRÒNICS" },
+            { name: "GameBoy (REBUTJAT)", pos: "ELEC", price: "5M", desc: "8-bit", cat: "FAKE" },
+        ];
+
+        const Card = ({ item, onSwipe }) => (
+            <motion.div
+                initial={{ rotate: 0, x: 0, opacity: 0, scale: 0.8 }}
+                animate={{ rotate: 2, x: 0, opacity: 1, scale: 1 }}
+                exit={{ x: 300, opacity: 0, rotate: 20 }}
+                className="w-[340px] h-[480px] bg-white rounded-3xl text-black relative flex flex-col items-center p-6 shadow-2xl border-[10px] border-slate-200"
+            >
+                <div className="w-full flex justify-between items-start mb-4">
+                    <div className="flex flex-col items-center">
+                        <span className="text-5xl font-black italic">99</span>
+                        <span className="text-lg font-bold uppercase tracking-widest">{item.pos}</span>
+                    </div>
+                    <div className="w-14 h-14 bg-slate-900 rounded-lg flex items-center justify-center text-white text-3xl font-bold">⚽</div>
+                </div>
+                
+                <div className="w-44 h-44 bg-slate-100 rounded-full mb-4 flex items-center justify-center text-6xl shadow-inner">
+                    {item.cat === 'FAKE' ? '⚠️' : '🎵'}
+                </div>
+                
+                <h2 className="text-4xl font-black uppercase text-center leading-[0.9] mb-2">{item.name}</h2>
+                <div className="bg-slate-900 text-white px-6 py-1 rounded-full text-2xl font-bold mb-4 italic mb-6">€ {item.price}</div>
+                
+                <p className="text-xl text-slate-500 text-center font-medium px-4 leading-tight mb-8">"{item.desc}"</p>
+                
+                <div className="absolute -bottom-10 flex w-full justify-between px-8 gap-4">
+                    <button onClick={() => onSwipe(false)} className="flex-1 h-16 rounded-xl bg-red-600 text-white font-bold text-2xl shadow-lg border-b-8 border-red-800 active:border-b-0 active:translate-y-2">REBUTJAR</button>
+                    <button onClick={() => onSwipe(true)} className="flex-1 h-16 rounded-xl bg-green-600 text-white font-bold text-2xl shadow-lg border-b-8 border-green-800 active:border-b-0 active:translate-y-2">FICHAR</button>
+                </div>
+            </motion.div>
+        );
+
+        const App = () => {
+            const [levelIdx, setLevelIdx] = useState(0);
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [roster, setRoster] = useState([]);
+            const [deck, setDeck] = useState(INSTRUMENTS.sort(() => 0.5 - Math.random()));
+            const [gameState, setGameState] = useState('SCREEN_START');
+            const [feedback, setFeedback] = useState(null);
+
+            const level = LEVELS[levelIdx];
+            const levelRoster = roster.filter(i => i.cat === level.id);
+
+            const handleSwipe = (sign) => {
+                const item = deck[currentIdx];
+                const isCorrectCat = item.cat === level.id;
+
+                if (sign && isCorrectCat) {
+                    setRoster([...roster, item]);
+                    setFeedback({ text: 'FITXAT!', color: 'text-green-500' });
+                } else if (sign && !isCorrectCat) {
+                    setFeedback({ text: 'ERROR!', color: 'text-red-500' });
+                } else {
+                    setFeedback({ text: 'REBUTJAT', color: 'text-slate-400' });
+                }
+
+                setTimeout(() => {
+                    setFeedback(null);
+                    if (currentIdx + 1 < deck.length) {
+                        setCurrentIdx(currentIdx + 1);
+                    } else {
+                        // Reshuffle deck for next round
+                        setDeck([...INSTRUMENTS].sort(() => 0.5 - Math.random()));
+                        setCurrentIdx(0);
+                    }
+                }, 800);
+            };
+
+            // Level Progression
+            useEffect(() => {
+                if (levelRoster.length >= level.goal) {
+                    if (levelIdx + 1 < LEVELS.length) {
+                        setFeedback({ text: 'CATEGORIA COMPLETADA!', color: 'text-yellow-400' });
+                        setTimeout(() => {
+                            setLevelIdx(levelIdx + 1);
+                            setCurrentIdx(0);
+                            setFeedback(null);
+                        }, 1500);
+                    } else {
+                        setGameState('SCREEN_END');
+                    }
+                }
+            }, [roster]);
+
+            if (gameState === 'SCREEN_START') return (
+                <div className="h-screen flex flex-col items-center justify-center p-8 bg-[url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&q=80')] bg-cover bg-center">
+                    <div className="absolute inset-0 bg-black/80"></div>
+                    <div className="relative text-center z-10">
+                        <h1 className="text-9xl font-black tracking-tighter italic">DEADLINE <span className="text-red-600">DAY</span></h1>
+                        <p className="text-3xl font-light mb-12 uppercase tracking-[5px]">Configura l'orquestra del teu estadi</p>
+                        <div className="grid grid-cols-4 gap-4 mb-12">
+                            {LEVELS.map((l, i) => (
+                                <div key={i} className="bg-white/10 p-4 border border-white/20">
+                                    <div className="text-4xl">{l.icon}</div>
+                                    <div className="text-xl font-bold">{l.id}</div>
+                                </div>
+                            ))}
+                        </div>
+                        <button onClick={() => setGameState('PLAY')} className="text-4xl font-bold px-12 py-4 bg-red-600 hover:bg-red-500 hover:scale-105 transition-all skew-x-[-10deg]">COMENÇAR EL MERCAT</button>
+                    </div>
+                </div>
+            );
+
+            if (gameState === 'SCREEN_END') return (
+                <div className="h-screen flex flex-col items-center justify-center p-8 text-center bg-green-950">
+                    <h1 className="text-9xl font-black italic mb-4">EQUIP COMPLET! 🏆</h1>
+                    <p className="text-3xl text-green-400 mb-12 uppercase tracking-widest">Has fitxat tots els instruments per a l'estadi</p>
+                    <div className="flex flex-wrap justify-center gap-2 mb-12 bg-black/20 p-8 rounded-xl max-w-4xl">
+                        {roster.map((r, i) => <span key={i} className="px-4 py-2 bg-green-900 border border-green-500 rounded text-xl">✅ {r.name}</span>)}
+                    </div>
+                    <button onClick={() => window.location.reload()} className="px-10 py-5 bg-white text-black font-black text-3xl italic">REINTENTAR</button>
+                </div>
+            );
+
+            return (
+                <div className="h-screen flex flex-col pt-6 px-10 relative overflow-hidden">
+                    {/* TOP HUD */}
+                    <div className="flex justify-between items-end mb-10 w-full border-b-[6px] border-white/10 pb-4">
+                        <div>
+                            <div className="level-indicator text-slate-500 text-2xl font-bold">MISSKIÓ ACTUAL</div>
+                            <div className="text-6xl font-black italic leading-none flex items-center gap-4">
+                                {level.icon} {level.id}
+                            </div>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-slate-500 text-2xl font-bold">FITXATGES</div>
+                            <div className="text-6xl font-black italic text-green-500 leading-none">{levelRoster.length} / {level.goal}</div>
+                        </div>
+                    </div>
+
+                    {/* MAIN TABLE */}
+                    <div className="flex-1 flex justify-center items-center relative">
+                        <div className="absolute top-0 right-0 p-4 bg-red-600/20 border border-red-600 text-red-500 font-bold animate-pulse">LIVE: DEADLINE EXPIRES IN 24H</div>
+                        
+                        <AnimatePresence mode="wait">
+                            <Card key={currentIdx} item={deck[currentIdx]} onSwipe={handleSwipe} />
+                        </AnimatePresence>
+
+                        <AnimatePresence>
+                            {feedback && (
+                                <motion.div 
+                                    initial={{ scale: 0, opacity: 0 }}
+                                    animate={{ scale: 1.5, opacity: 1 }}
+                                    exit={{ scale: 2, opacity: 0 }}
+                                    className={`absolute z-50 text-9xl font-black italic ${feedback.color} drop-shadow-2xl`}
+                                >
+                                    {feedback.text}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* BG DECOR */}
+                    <div className="absolute bottom-[-100px] left-[-100px] w-80 h-80 bg-red-600/10 blur-[100px]"></div>
+                    <div className="absolute bottom-[-100px] right-[-100px] w-80 h-80 bg-blue-600/10 blur-[100px]"></div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

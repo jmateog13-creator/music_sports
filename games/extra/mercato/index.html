@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERCATO MANAGER - DEADLINE DAY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="office-layout">
+
+        <header class="deadline-bar">
+            <div class="timer">DEADLINE: <span id="time">05:00</span></div>
+            <h1>MERCATO MANAGER</h1>
+            <div class="score">FITXATS: <span id="score">0</span>/5</div>
+        </header>
+
+        <main class="desk-surface">
+
+            <!-- DROP ZONE (COMPUTER) -->
+            <div class="computer-screen">
+                <div class="request-box">
+                    <h3>MISSATGE DEL MÍSTER:</h3>
+                    <p id="definition-text">"Necessito un jugador que..."</p>
+                </div>
+
+                <div class="drop-zone" id="contract-zone">
+                    ARROSSEGA EL JUGADOR AQUÍ
+                </div>
+            </div>
+
+            <!-- DRAGABLES (CARDS) -->
+            <div class="scout-reports" id="cards-container">
+                <!-- JS Fills Cards -->
+            </div>
+
+        </main>
+
+        <div id="feedback-overlay" class="feedback-overlay hidden">
+            <div class="feedback-card">
+                <h2 id="fb-title">FITXATGE TANCAT!</h2>
+                <p id="fb-desc">Explicació...</p>
+                <button onclick="nextLevel()">SEGÜENT</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

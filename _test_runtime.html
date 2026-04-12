@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div id="modal-overlay" style="display:none;"><div class="overlay-content"><h2 id="overlay-title"></h2><p id="overlay-msg"></p><button id="overlay-btn">OK</button></div></div>
+<div class="app-container">
+    <aside class="sidebar"><div id="tab-lore" class="tab-content active"></div></aside>
+    <main class="main-view">
+        <div id="screen-map" class="screen active"><div class="map-container"></div></div>
+        <div id="screen-extras" class="screen"></div>
+        <div id="modal-briefing" class="modal">
+            <div class="modal-content">
+                <h2>S<span id="brief-id"></span></h2>
+                <ul id="brief-objectives"></ul>
+                <div id="brief-text"></div>
+                <div id="brief-action-trigger"></div>
+                <div id="quiz-container"></div>
+            </div>
+        </div>
+        <div id="modal-game" class="modal"></div>
+        <div id="modal-mentor" class="modal"></div>
+    </main>
+</div>
+<pre id="TEST_LOG" style="position:fixed;bottom:0;left:0;right:0;background:#000;color:#0f0;padding:10px;font-size:11px;max-height:300px;overflow:auto;z-index:9999;"></pre>
+<script>
+window.startVARGame = ()=>{};
+window.confirm = ()=>true; // auto-confirm for pressKitExpress
+const LOG = document.getElementById('TEST_LOG');
+function log(...args) { LOG.textContent += args.map(a=>typeof a==='object'?JSON.stringify(a):a).join(' ') + '\n'; console.log(...args); }
+window.onerror = (msg, src, l, c, err) => { log('🔴 ERR', msg, src.split('/').pop()+':'+l); };
+</script>
+<script src="js/content.js"></script>
+<script src="js/app.js"></script>
+<script>
+setTimeout(async () => {
+    try {
+        log('— BOOT —');
+        log('Sessions:', MISSION_DATA.length);
+        log('Pieces:',   PRESS_KIT_PIECES.length);
+        log('Hub games:', HUB_GAMES.length);
+
+        // Clean slate
+        localStorage.removeItem('sports_club_project');
+        STATE.clubData = loadClubData();
+        renderPuzzleBoard();
+        initMap();
+
+        // Test 1: pressKitExpress
+        log('\n— TEST 1: pressKitExpress —');
+        pressKitExpress();
+        log('name after express:', STATE.clubData.name);
+        log('lyrics length:', (STATE.clubData.music.lyrics||'').length);
+
+        // Test 2: open S1 briefing
+        log('\n— TEST 2: open S1 briefing —');
+        openBriefing(0);
+        log('S1 modal displayed?', document.getElementById('modal-briefing').style.display);
+        log('Sequencer rows:', document.querySelectorAll('.seq-row').length);
+
+        // Test 3: deliver S1 (should fail without an active step since express doesnt set it)
+        log('\n— TEST 3: capture pattern —');
+        const pattern = capturePattern();
+        log('capturePattern result:', pattern ? 'has data' : 'null');
+
+        // Test 4: open S5 and test madlibs
+        log('\n— TEST 4: S5 Mad Libs —');
+        openBriefing(4);
+        setTimeout(() => {
+            const cfCards = document.querySelectorAll('.cf-card').length;
+            const mlCards = document.querySelectorAll('.ml-card').length;
+            log('Contrafactum cards:', cfCards);
+            log('Mad Libs cards:',   mlCards);
+
+            // Apply first template
+            applyMadlibsTemplate('estrofa_lolo');
+            const lyrics = STATE.clubData.music.lyrics;
+            log('Generated lyrics:\n', lyrics);
+
+            // Check restrictions
+            const rstItems = document.querySelectorAll('.rst-item').length;
+            log('Restriction checks rendered:', rstItems);
+
+            // Test 5: open S9 checklist
+            log('\n— TEST 5: S9 pre-matchday check —');
+            openBriefing(8);
+            setTimeout(() => {
+                const rows = document.querySelectorAll('.pmc-row').length;
+                log('Pre-matchday rows:', rows);
+                log('\n✅ ALL TESTS DONE');
+            }, 100);
+        }, 100);
+    } catch (e) {
+        log('🔴 FAIL', e.message, e.stack);
+    }
+}, 100);
+</script>
+</body>
+</html>

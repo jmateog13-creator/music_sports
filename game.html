@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            background: #e0e0e0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        #game-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: url('assets/stadium_bg_blur.jpg') center/cover;
+        }
+
+        .game-overlay-layer {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .top-bar {
+            padding: 15px 30px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #E60012;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-back {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: 'Impact';
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-back:hover {
+            background: #E60012;
+        }
+
+        .win-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <button class="btn-back" onclick="window.location.href='index.html'">⬅ VESTUARI (SORTIR)</button>
+        <div id="mission-title" style="color:#333; font-size: 1.5rem; text-transform: uppercase;">LOADING...</div>
+        <div style="font-size: 2rem;">⚽</div>
+    </div>
+
+    <div id="game-container">
+        <!-- Game engine renders here -->
+    </div>
+
+    <script src="js/content.js"></script>
+    <script src="js/games.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const levelIndex = parseInt(urlParams.get('level'));
+        const gameIndex = parseInt(urlParams.get('game'));
+        const type = urlParams.get('type');
+
+        window.onload = function () {
+            if (isNaN(levelIndex) || isNaN(gameIndex)) {
+                alert("ERROR ARBITRAL: Missing Params");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // music_sports uses GLOBAL 'MISSION_DATA' variable
+            const level = MISSION_DATA[levelIndex];
+
+            let gameData = null;
+            let gameType = type;
+
+            if (level.review && gameIndex < level.review.length) {
+                gameData = level.review[gameIndex];
+                document.getElementById('mission-title').innerText = `JORNADA ${levelIndex + 1} // ENTRENAMENT ${gameIndex + 1}`;
+            } else {
+                gameData = level.game;
+                document.getElementById('mission-title').innerText = `JORNADA ${levelIndex + 1} // PARTIT OFICIAL`;
+                gameType = level.game.type;
+            }
+
+            if (!gameType && gameData) gameType = gameData.type;
+
+            const containerId = 'game-container';
+            // Inject a wrapper for the game to sit in, so it looks good (white box design)
+            const wrapper = document.createElement('div');
+            wrapper.className = 'game-overlay-layer';
+            wrapper.id = 'inner-game-wrapper';
+            // wrapper.style.width = '80%';
+            // wrapper.style.maxWidth = '800px';
+            document.getElementById(containerId).appendChild(wrapper);
+
+            if (window.MiniGames && window.MiniGames[gameType]) {
+                window.MiniGames[gameType]('inner-game-wrapper', gameData.data || gameData, onGameComplete);
+            } else if (window.initGameEngine) {
+                window.initGameEngine(gameType, gameData, 'inner-game-wrapper');
+                // Override triggerWin
+            } else {
+                document.getElementById('inner-game-wrapper').innerHTML = "<h2>GAME ENGINE NOT FOUND: " + gameType + "</h2>";
+            }
+        };
+
+        function onGameComplete() {
+            // Unlock Logic
+            const nextIndex = gameIndex + 1;
+            const progressKey = `music_sports_L${levelIndex}_progress`;
+            let currentProgress = parseInt(localStorage.getItem(progressKey) || 0);
+
+            if (nextIndex > currentProgress) {
+                localStorage.setItem(progressKey, nextIndex);
+            }
+
+            const winDiv = document.createElement('div');
+            winDiv.className = 'win-overlay';
+            winDiv.innerHTML = `
+                <h1 style="font-size:4rem; margin-bottom:10px;">GOLÀS!</h1>
+                <p style="font-size:1.5rem; color:#ccc;">Entrenament completat amb èxit.</p>
+                <button onclick="window.location.href='index.html'" style="padding:15px 40px; font-size:1.5rem; background:#E60012; border:none; color:white; cursor:pointer; font-weight:bold; margin-top:30px; border-radius:5px; text-transform:uppercase;">TORNAR AL CAMP</button>
+            `;
+            document.body.appendChild(winDiv);
+        }
+
+        window.triggerWin = function () {
+            onGameComplete();
+        }
+        window.saveProgress = function () { }
+    </script>
+</body>
+
+</html>

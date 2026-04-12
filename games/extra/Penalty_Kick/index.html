@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhythm Kick | Música i Esport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&family=Teko:wght@300;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        :root {
+            --primary: #fe2c55;
+            --secondary: #00f2ea;
+            --bg: #050505;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            border: 2px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        /* BRIEFING OVERLAY */
+        #briefing {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .briefing-content {
+            max-width: 600px;
+            border: 1px solid var(--primary);
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        h2 { font-family: 'Teko', sans-serif; font-size: 4rem; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 5px; }
+        p { font-size: 1.1rem; line-height: 1.6; color: #ccc; margin-bottom: 30px; }
+
+        .btn-start {
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-start:hover { transform: scale(1.1); box-shadow: 0 0 30px var(--primary); }
+
+        .ui-panel {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-left: 4px solid var(--secondary);
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- UI -->
+        <div id="briefing">
+            <div class="briefing-content">
+                <h2>INTEL: SINCRONIA RÍTMICA</h2>
+                <p>En el futbol d'elit, el ritme no és només a la grada. El xut d'un penalty requereix una sincronització perfecta entre el pols intern i el moviment biomecànic.</p>
+                <p><b>MISSIÓ:</b> Escolta l'Ostinato. Un metrònom de neó marcarà el compàs. <b>Xuta només en el QUART TEMPS</b> per batre el porter.</p>
+                <button class="btn-start" onclick="startGame()">INICIAR PROTOCOL</button>
+            </div>
+        </div>
+
+        <div class="ui-panel">
+            RANG DE PRECISIÓ: <span id="score">0</span>
+        </div>
+    </div>
+
+<script>
+    let game;
+    let ball;
+    let goalie;
+    let score = 0;
+    let isGameRunning = false;
+    let currentBeat = 0;
+    let drumLoop;
+    let metronomeLight;
+
+    const config = {
+        type: Phaser.AUTO,
+        width: 800,
+        height: 600,
+        parent: 'game-container',
+        transparent: true,
+        physics: {
+            default: 'arcade',
+            arcade: { gravity: { y: 0 } }
+        },
+        scene: { preload, create, update }
+    };
+
+    function preload() {
+        // High quality shapes instead of images for AAA procedural look
+    }
+
+    function create() {
+        const scene = this;
+
+        // Draw Field
+        const graphics = scene.add.graphics();
+        graphics.lineStyle(2, 0x00f2ea, 0.3);
+        
+        // Perspective Lines
+        for(let i=0; i<10; i++) {
+            graphics.lineBetween(400, 100, 0 + i*160, 600);
+        }
+        graphics.lineBetween(0, 100, 800, 100);
+
+        // Goal
+        graphics.lineStyle(4, 0xffffff, 1);
+        graphics.strokeRect(300, 50, 200, 80);
+
+        goalie = scene.add.rectangle(400, 90, 40, 60, 0xfe2c55);
+        scene.physics.add.existing(goalie);
+        goalie.body.setCollideWorldBounds(true);
+        goalie.body.setVelocityX(200);
+
+        ball = scene.add.circle(400, 500, 15, 0xffffff);
+        scene.physics.add.existing(ball);
+
+        // Visual Metronome Bar
+        scene.add.rectangle(400, 580, 200, 10, 0x333333);
+        metronomeLight = scene.add.rectangle(300, 580, 10, 20, 0x00f2ea);
+        metronomeLight.setAlpha(0);
+
+        // Input
+        scene.input.keyboard.on('keydown-SPACE', () => {
+            if(!isGameRunning) return;
+            handleKick(scene);
+        });
+    }
+
+    function update() {
+        if (goalie.x < 320) goalie.body.setVelocityX(250);
+        if (goalie.x > 480) goalie.body.setVelocityX(-250);
+    }
+
+    async function startGame() {
+        await Tone.start();
+        document.getElementById('briefing').style.display = 'none';
+        isGameRunning = true;
+        
+        // Setup Audio Loop
+        const kick = new Tone.MembraneSynth().toDestination();
+        const hat = new Tone.MetalSynth({ envelope: { sustain: 0 } }).toDestination();
+        
+        Tone.Transport.bpm.value = 120;
+        
+        Tone.Transport.scheduleRepeat((time) => {
+            currentBeat = (currentBeat % 4) + 1;
+            
+            // Audio pulse
+            if(currentBeat === 1) kick.triggerAttackRelease("C1", "8n", time);
+            else hat.triggerAttackRelease("C4", "32n", time, 0.1);
+
+            // Visual pulse
+            Tone.Draw.schedule(() => {
+                metronomeLight.setAlpha(1);
+                metronomeLight.x = 300 + (currentBeat-1) * 66;
+                if(currentBeat === 4) {
+                    metronomeLight.setFillStyle(0xfe2c55);
+                } else {
+                    metronomeLight.setFillStyle(0x00f2ea);
+                }
+                
+                // Camera shake on beat 1
+                if(currentBeat === 1) game.scene.scenes[0].cameras.main.shake(100, 0.002);
+            }, time);
+        }, "4n");
+
+        Tone.Transport.start();
+    }
+
+    function handleKick(scene) {
+        if(ball.y < 500) return; // Prevent multiple kicks
+
+        const isCorrectTime = (currentBeat === 4);
+        
+        if(isCorrectTime) {
+            score += 10;
+            scene.physics.moveTo(ball, 400 + (Math.random()*100-50), 90, 800);
+            showFeedback("SUCCESS: SYNCED!", "#00f2ea");
+        } else {
+            score = Math.max(0, score - 5);
+            scene.physics.moveTo(ball, goalie.x, goalie.y, 400);
+            showFeedback("FAILED: OUT OF SYNC", "#fe2c55");
+        }
+
+        document.getElementById('score').innerText = score;
+
+        setTimeout(() => {
+            ball.x = 400; ball.y = 500;
+            ball.body.setVelocity(0,0);
+        }, 1200);
+    }
+
+    function showFeedback(text, color) {
+        const fb = game.scene.scenes[0].add.text(400, 300, text, {
+            fontFamily: 'Teko', fontSize: '4rem', color: color
+        }).setOrigin(0.5);
+        
+        game.scene.scenes[0].tweens.add({
+            targets: fb, y: 250, alpha: 0, duration: 1000, onComplete: () => fb.destroy()
+        });
+    }
+
+    game = new Phaser.Game(config);
+</script>
+</body>
+</html>

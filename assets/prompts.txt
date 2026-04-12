@@ -1,0 +1,26 @@
+# MUSIC & SPORTS - ASSET PROMPTS (Midjourney v6)
+
+## THEME: STADIUM / ULTRAS / UNDERGROUND / PREMIUM
+Aesthetic: High contrast, dark mode, neon accents (Green/Red/Yellow), gritty textures but clean UI.
+
+### 1. VAR DECISION (VAR Room)
+- **Background**: "First person view inside a dark VAR operation room, multiple monitors showing football matches, digital interfaces, cool blue lighting, matrix style, cinematic, 8k --ar 16:9"
+- **Team Crests**: "Minimalst football club logo, vector style, industrial style, [TEAM NAME] theme, white on black background --no text"
+- **Scanlines**: "Old CRT monitor texture, scanlines, digital noise overlay --tile"
+
+### 2. PRESS CONFERENCE (Media Room)
+- **Background**: "Press conference room background, microphones on table in foreground, blurred journalists in background, camera flashes, dramatic lighting, sports interview setting --ar 16:9"
+- **Journalists**: "Reporter holding a microphone, questioning expression, comic book style, cel shaded --ar 1:1"
+- **Newspaper Texture**: "Old newspaper texture, gritty, halftone dots --tile"
+
+### 3. STADIUM DJ (DJ Booth)
+- **Background**: "DJ mixer deck in foreground, view of a massive football stadium at night in background, bright floodlights, crowd waving flags, atmosphere, depth of field --ar 16:9"
+- **Fan Groups**:
+  - "Football ultras with flares, red smoke, silhouette, aggressive energy --ar 1:1"
+  - "VIP guests in luxury box, drinking champagne, suit and tie, bored expression --ar 1:1"
+  - "Family with kids wearing jerseys, cheering happily, face paint --ar 1:1"
+  - "Hooligans shouting, leather jackets, intense expression, dynamic --ar 1:1"
+
+### 4. GENERAL UI ASSETS
+- **Textures**: "Carbon fiber texture, seamless --tile"
+- **Icons**: "Football tactical board icons, chalk style, white on green"

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINGS OF SOUND - PREMIUM EDITION</title>
+    <!-- Fonts: Black Ops One for titles, Inter for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="start-screen">
+        <div class="instructions-box" style="border-color: var(--neon-purple); background: rgba(0,0,0,0.9); backdrop-filter: blur(20px);">
+            <h2 style="font-family: 'Black Ops One', sans-serif; color: var(--neon-purple); font-size: 3rem; text-align: center; margin-bottom: 20px;">INTEL: IDENTITAT SONORA</h2>
+            <p style="font-size: 1.1rem; line-height: 1.6; color: #ccc; margin-bottom: 30px; text-align: center;">
+                En l'era del contingut digital, la marca d'un club no és només el logo. Els <strong>atributs visuals</strong> han de ressonar amb el <strong>timbre musical</strong> de l'equip per generar autèntic <em>Engagement</em>.
+            </p>
+            <h3 style="color: var(--neon-gold); text-align: center;">🎮 MISSIÓ:</h3>
+            <ul style="color: #eee; font-size: 1.2rem; list-style: none; padding: 0; text-align: center;">
+                <li>Respon les preguntes tàctiques del xat.</li>
+                <li>Mantingues el <strong>HYPE</strong> al màxim per guanyar visualitzacions.</li>
+            </ul>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="start-btn" onclick="startGame()">ENTRAR AL DIRECTE</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="stream-layout">
+
+        <!-- LEFT: GAMEPLAY MAIN FEED -->
+        <div class="main-feed">
+            <header class="overlay-header">
+                <img src="assets/logo.png" alt="Kings Logo" class="kings-logo">
+                <div class="live-tag">🔴 LIVE</div>
+                <div class="viewers">
+                    <span>👁️</span> <span id="view-count">12.4k</span>
+                </div>
+                <div class="hype-bar-container">
+                    <div class="hype-bar" id="hype-bar"></div>
+                </div>
+            </header>
+
+            <div class="trivia-container" id="trivia-box">
+                <h2 id="question">QUIN HIMNE ÉS MÉS ANTIC?</h2>
+                <div class="options-grid" id="options">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- FEEDBACK OVERLAY (Pop-up) -->
+            <div id="alert-box" class="alert-box hidden">
+                <div class="alert-text">NICE! +500 SUBS</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: SIDEBAR (CHAT & CAM) -->
+        <aside class="sidebar-stream">
+            <div class="cam-box">
+                <div class="cam-overlay"></div> <!-- Frame overlay -->
+                <div id="streamer-bubble" class="streamer-bubble">Ei familia! Benvinguts al stream!</div>
+                <img src="assets/avatar.jpg" alt="Streamer Host" class="avatar-cam"
+                    onerror="this.src='https://ui-avatars.com/api/?name=King+Host&background=9D00FF&color=fff&size=256'">
+                <div class="mic-status">🎙️</div>
+            </div>
+
+            <div class="chat-box">
+                <div class="chat-header">KINGS CHAT</div>
+                <div class="chat-feed" id="chat-feed">
+                    <div class="msg"><span class="user" style="color: #00ff41;">System:</span> Benvinguts al Kings of
+                        Sound! 🔥</div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

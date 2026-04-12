@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The History Project</title>
+
+    <!-- React & Libraries -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .font-brand {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        /* Neon Glows */
+        .neon-text {
+            text-shadow: 0 0 10px rgba(234, 179, 8, 0.5), 0 0 20px rgba(234, 179, 8, 0.3);
+        }
+
+        .neon-border {
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3), inset 0 0 15px rgba(234, 179, 8, 0.1);
+        }
+
+        .neon-red {
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+        }
+
+        /* Scanlines */
+        .scanlines {
+            background: linear-gradient(to bottom,
+                    rgba(255, 255, 255, 0),
+                    rgba(255, 255, 255, 0) 50%,
+                    rgba(0, 0, 0, 0.2) 50%,
+                    rgba(0, 0, 0, 0.2));
+            background-size: 100% 4px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .mic-grill {
+            background-image: radial-gradient(#333 15%, transparent 16%), radial-gradient(#333 15%, transparent 16%);
+            background-size: 10px 10px;
+            background-position: 0 0, 5px 5px;
+        }
+    </style>
+
+    <!-- INICIO_AUTO_ZOOM_ANTIGRAVITY -->
+    <script>
+        function autoEscalar() {
+            const anchoDiseno = 1920;
+            const escala = window.innerWidth / anchoDiseno;
+            if (escala < 1) {
+                document.body.style.zoom = escala;
+            } else {
+                document.body.style.zoom = 1;
+            }
+        }
+        window.addEventListener('resize', autoEscalar);
+        window.addEventListener('DOMContentLoaded', autoEscalar);
+    </script>
+    <!-- FIN_AUTO_ZOOM_ANTIGRAVITY -->
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // --- DATA ---
+
+        // UPDATED: Full standalone questions + Randomized correct answers
+
+        const ERAS = [
+            {
+                id: 'medieval', name: 'TEMPORADA 1: EDAT MITJANA', guest: 'Guido d\'Arezzo', color: 'text-amber-500',
+                candidates: [
+                    { name: 'Guido d\'Arezzo', correct: true, bio: "Monjo creador de les notes musicals." },
+                    { name: 'W.A. Mozart', correct: false, bio: "Geni del Clasicisme." },
+                    { name: 'Elvis Presley', correct: false, bio: "Rei del Rock." },
+                    { name: 'R. Wagner', correct: false, bio: "Compositor d'òperes gegants." }
+                ],
+                questions: [
+                    {
+                        q: "Com vas inventar el nom de les notes?", answers: ["Les notes són noms dels teus gats?", "Vas fer servir l'Himne a Sant Joan?", "Són lletres de l'alfabet a l'atzar?"], correct: 1,
+                        response: "Buscava una manera de recordar melodies. vaig fer servir l'Himne a Sant Joan Baptista: Ut, Re, Mi, Fa, Sol, La... Funciona, oi?"
+                    },
+
+                    {
+                        q: "Què és el Tetragrama?", answers: ["El Tetragrama és un instrument de 4 cordes?", "El Tetragrama és un pacte amb el dimoni?", "El Tetragrama són 4 línies per escriure?"], correct: 2,
+                        response: "Abans escrivíem al buit i era un caos. Vaig posar 4 línies vermelles i grogues. Ara sabem exactament quin to cantar."
+                    },
+
+                    {
+                        q: "La teva aportació va permetre...", answers: ["Llegir música a primera vista?", "Gravar discos medievals?", "Inventar l'òpera moderna?"], correct: 0,
+                        response: "Exacte! Abans havies d'aprendre-ho tot d'oïda. Amb el meu mètode, pots cantar una cançó que mai has escoltat."
+                    },
+
+                    {
+                        q: "Què penses del Cant Gregorià?", answers: ["Creus que el Gregorià és avorrit?", "Penses que el Gregorià és música pop?", "Creus que és la base de la música?"], correct: 2,
+                        response: "És la veu de l'Església. Monòdic, pur, sense distraccions. La música perfecta per parlar amb Déu."
+                    },
+
+                    {
+                        q: "Què és la 'Mà Guidoniana'?", answers: ["La Mà Guidoniana és una malaltia?", "És un mètode per ensenyar les notes?", "És un instrument de percussió manual?"], correct: 1,
+                        response: "Els meus alumnes eren lents (t'ho dic en confiança). Vaig fer servir les falanges de la mà per assenyalar les notes. Molt pràctic."
+                    },
+
+                    {
+                        q: "T'agrada la Polifonia?", answers: ["Trobes que és massa confusa?", "T'encanta la polifonia?", "No saps què és la polifonia?"], correct: 0,
+                        response: "Uf... massa veus alhora. Jo prefereixo una sola línia clara. La polifonia vindrà després, però de moment, mantingueu-ho simple."
+                    },
+
+                    {
+                        q: "On vivies principalment?", answers: ["Vivies a Las Vegas?", "Vivies al Monestir de Pomposa?", "Vivies a Roma?"], correct: 1,
+                        response: "Sí, a Pomposa. Tot i que els altres monjos em tenien enveja pel meu talent... Vaig haver de marxar per no acabar malament."
+                    },
+
+                    {
+                        q: "Un consell per als músics d'avui?", answers: ["Que toquin molt fort?", "Que facin TikToks?", "Que aprenguin solfeig?"], correct: 2,
+                        response: "Si no saps llegir el que cantes, no ets un músic, ets un lloro. Apreneu a llegir, per l'amor de Déu!"
+                    }
+                ]
+            },
+            {
+                id: 'renaissance', name: 'TEMPORADA 2: RENAIXEMENT', guest: 'Palestrina', color: 'text-amber-500',
+                candidates: [
+                    { name: 'Palestrina', correct: true, bio: "El salvador de la polifonia." },
+                    { name: 'Beethoven', correct: false, bio: "Massa sorollós." },
+                    { name: 'Perotin', correct: false, bio: "Massa antic (Medieval)." },
+                    { name: 'John Cage', correct: false, bio: "Massa silenciós." }
+                ],
+                questions: [
+                    {
+                        q: "Diuen que vas salvar la música...", answers: ["Vas salvar un gat d'un arbre?", "Vas salvar la música al Concili de Trento?", "Vas inventar l'MP3?"], correct: 1,
+                        response: "L'Església volia prohibir la polifonia perquè no s'entenien les lletres. Vaig compondre la Missa del Papa Marcel per demostrar que es podia fer música complexa i clara."
+                    },
+
+                    {
+                        q: "Què és el més important en la teva música?", answers: ["La teva música busca soroll i fúria?", "L'important són els solos de guitarra?", "Busques l'equilibri i la claredat?"], correct: 2,
+                        response: "Equilibri, fill meu. Les veus han de fluir com un riu tranquil. Sense dissonàncies brusques. Tot ha de ser perfecte per a Déu."
+                    },
+
+                    {
+                        q: "A cappella o amb instruments?", answers: ["Prefereixes música 'A cappella'?", "T'agrada amb una bona bateria?", "Millor amb orquestra simfònica?"], correct: 0,
+                        response: "A la Capella Sixtina no hi entren instruments. La veu humana és l'instrument més perfecte que existeix. Per què embrutar-lo?"
+                    },
+
+                    {
+                        q: "Quants motets vas escriure?", answers: ["Vas escriure centenars de motets?", "Només vas fer cinc motets?", "No en vas fer cap?"], correct: 0,
+                        response: "Més de 300. M'agradava treballar. La música sacra no s'escriu sola, saps?"
+                    },
+
+                    {
+                        q: "Què opines de l'Humanisme?", answers: ["És una tonteria?", "L'home ha d'estar al centre de tot?", "Prefereixes els robots?"], correct: 1,
+                        response: "És la filosofia del nostre temps. Déu és gran, però l'ésser humà i la seva raó són el seu millor regal. La música ha de reflectir aquesta perfecció humana."
+                    },
+
+                    {
+                        q: "Com defineixes el teu estil?", answers: ["Com a Rock Progressiu?", "Com a música Trap?", "Com a 'Stile Antico'?"], correct: 2,
+                        response: "Stile Antico. Contrapunt rigorós. Cada nota té el seu lloc. Res no es deixa a l'atzar."
+                    },
+
+                    {
+                        q: "Et va influir l'Escola Francoflamenca?", answers: ["No, odies els flamencs?", "T'ha influenciat l'escola Francoflamenca?", "Qui són aquests?"], correct: 1,
+                        response: "És clar. Josquin va ser un mestre. Jo només vaig agafar les seves tècniques i les vaig purificar a la manera italiana."
+                    },
+
+                    {
+                        q: "Última pregunta: Ets feliç?", answers: ["Només volies ser famós?", "Volies més diners?", "Ets feliç servint Déu amb música?"], correct: 2,
+                        response: "He dedicat la vida a crear bellesa per al Creador. No hi ha major felicitat que aquesta pau."
+                    }
+                ]
+            },
+            {
+                id: 'baroque', name: 'TEMPORADA 3: BARROC', guest: 'J.S. Bach', color: 'text-amber-500',
+                candidates: [
+                    { name: 'J.S. Bach', correct: true, bio: "El pare de l'harmonia." },
+                    { name: 'Freddie Mercury', correct: false, bio: "Rei de Queen." },
+                    { name: 'Haydn', correct: false, bio: "Pare de la Simfonia." },
+                    { name: 'Guido d\'Arezzo', correct: false, bio: "Monjo medieval." }
+                ],
+                questions: [
+                    {
+                        q: "Es diu que ets una calculadora humana...", answers: ["Creus que la música és pura matemàtica?", "Ets en realitat un robot?", "Vas suspendre matemàtiques?"], correct: 0,
+                        response: "La música és l'art de comptar sense saber que s'està comptant. Déu ha ordenat l'univers amb números, jo només els poso en pentagrames."
+                    },
+
+                    {
+                        q: "Per què vas tenir tants fills?", answers: ["Necessitaves copistes a casa?", "No teníeu Netflix?", "Volies crear un equip de futbol?"], correct: 0,
+                        response: "Haha! Bé, amb 20 fills tens una petita orquestra a casa. Carl Philipp i Johann Christian han sortit bons músics, encara que componen massa 'modern' pel meu gust."
+                    },
+
+                    {
+                        q: "Què és la Fuga?", answers: ["Fugir de la presó?", "Una salsa italiana?", "La Fuga és una persecució de veus?"], correct: 2,
+                        response: "És la forma més elevada. Un tema (subjecte) entra, i les altres veus el persegueixen, l'imiten, l'inverteixen... És arquitectura sonora pura."
+                    },
+
+                    {
+                        q: "T'agrada viatjar?", answers: ["Prefereixes quedar-te a Alemanya?", "T'encanta anar al Carib?", "Vius dins d'un avió?"], correct: 0,
+                        response: "Vaig caminar 400km per veure Buxtehude tocar l'orgue. Però fora d'això... sóc un home de casa. Tinc molta feina a l'església de Leipzig."
+                    },
+
+                    {
+                        q: "Què és el 'Baix Continu'?", answers: ["El Baix Continu és un instrument greu?", "És la base de tota la teva música?", "És una cançó molt curta?"], correct: 1,
+                        response: "És el fonament. El clavecí i el violoncel aguanten l'edifici. Sense uns bons fonaments, la música (i la fe) s'enfonsa."
+                    },
+
+                    {
+                        q: "T'has barallat algun cop?", answers: ["És cert que vas treure l'espasa un cop?", "Mai, tu ets un sant?", "Sempre acabes plorant?"], correct: 0,
+                        response: "Una vegada un fagotista em va insultar i... bé, diguem que la meva espasa va sortir de la beina. Tinc caràcter, saps? La perfecció exigeix disciplina."
+                    },
+
+                    {
+                        q: "L'orgue o el clavecí?", answers: ["El tambor?", "La guitarra elèctrica?", "Et quedes amb l'orgue?"], correct: 2,
+                        response: "L'orgue és el rei. Pots fer sonar tots els tubs i sentir el poder del cel. Tocar, per mi, i Pels Angels."
+                    },
+
+                    {
+                        q: "Com vols ser recordat?", answers: ["Com un home ric?", "Amb les sigles 'Soli Deo Gloria'?", "Com un rei de la música?"], correct: 1,
+                        response: "No m'importa la fama. Al final de cada partitura escric 'S.D.G.' (Soli Deo Gloria). Si la meva música agrada a Déu, ja he complert."
+                    }
+                ]
+            },
+            {
+                id: 'classicism', name: 'TEMPORADA 4: CLASSICISME', guest: 'Mozart', color: 'text-amber-500',
+                candidates: [
+                    { name: 'Mozart', correct: true, bio: "L'enfant terrible." },
+                    { name: 'Bach', correct: false, bio: "Massa seriós i antic." },
+                    { name: 'Guillaume de Machaut', correct: false, bio: "Poeta medieval." },
+                    { name: 'Claude Debussy', correct: false, bio: "Impressionista." }
+                ],
+                questions: [
+                    {
+                        q: "És cert que vas començar als 5 anys?", answers: ["Vas començar als 20 anys?", "Mai has tocat res?", "Vas començar de molt petit?"], correct: 2,
+                        response: "Als 3 anys ja tocava, als 5 componia. El meu pare em portava de gira per tota Europa com un mico de fira... però m'agradava ser el centre d'atenció!"
+                    },
+
+                    {
+                        q: "Què opines de Salieri?", answers: ["És un bon col·lega?", "El vas matar tu?", "Et cau malament?"], correct: 0,
+                        response: "Pobre Antonio! La gent dirà que em va enverinar, però en realitat ens respectem. Ell és molt seriós, jo... bé, jo sóc Mozart."
+                    },
+
+                    {
+                        q: "La Flauta Màgica és...", answers: ["Una missa solemne?", "Una cançó de bressol?", "Una òpera maçònica i popular?"], correct: 2,
+                        response: "És una festa! Té misteris maçònics, sí, però també ocells, reines enfadades i màgia. Volia que la gent del poble la gaudís, no només els rics avorrits."
+                    },
+
+                    {
+                        q: "Com compons tan ràpid?", answers: ["Ja ho tens tot al cap?", "Copies d'internet?", "Tires els daus?"], correct: 0,
+                        response: "La música se m'apareix completa al cap. 'Escriure-la' és només un tràmit. És com si algú me la dictés des de dalt... o des de dins."
+                    },
+
+                    {
+                        q: "T'agrada el Rèquiem que estàs fent?", answers: ["Et fa por perquè sembla per a tu?", "És divertit?", "És una òpera còmica?"], correct: 0,
+                        response: "Aquest encàrrec em té espantat. L'home de gris que ve a portar-me diners... sento que l'estic escrivint per al meu propi funeral. Massa fosc..."
+                    },
+
+                    {
+                        q: "Sonata o Simfonia?", answers: ["Només piano?", "De tot, tant sonates com simfonies?", "Només orquestra?"], correct: 1,
+                        response: "Tot! Una sonata per lligar a les festes, una simfonia per demostrar qui mana a Viena. L'important és que la melodia sigui enganxosa."
+                    },
+
+                    {
+                        q: "Ets ric?", answers: ["Gastes més del que guanyes?", "Ets milionari?", "Estalvies molt?"], correct: 0,
+                        response: "Guanyo molt, però m'agrada la bona vida, les billes, la roba cara... Digues-li a Haydn que em deixi 50 florins, va."
+                    },
+
+                    {
+                        q: "Per què les teves òperes són especials?", answers: ["Pels efectes especials?", "Perquè són curtes?", "Pels personatges tan humans?"], correct: 2,
+                        response: "Perquè tracten de gent real. Fígaro, Don Giovanni... tenen passions, vicis, amor. No són déus de l'Olimp, són com tu i jo. Bé, com jo no, jo sóc únic."
+                    }
+                ]
+            },
+            {
+                id: 'romanticism', name: 'TEMPORADA 5: ROMANTICISME', guest: 'Beethoven', color: 'text-amber-500',
+                candidates: [
+                    { name: 'Beethoven', correct: true, bio: "El geni tempestuós." },
+                    { name: 'Palestrina', correct: false, bio: "Mestre de capella (s.XVI)." },
+                    { name: 'Vivaldi', correct: false, bio: "El Barroc italià." },
+                    { name: 'Louis Armstrong', correct: false, bio: "Trompetista de Jazz." }
+                ],
+                questions: [
+                    {
+                        q: "Ludwig, estàs enfadat?", answers: ["Estàs bé, Ludwig?", "Depèn del dia?", "Sempre estàs enfadat!?"], correct: 2,
+                        response: "QUÈ?! NO CRIDIS! No estic enfadat, estic INTENS. La vida és lluita. El destí truca a la porta i jo no li obriré de bon grat!"
+                    },
+
+                    {
+                        q: "Com compons estant sord?", answers: ["Llegeixes els llavis?", "Sents la vibració interior?", "T'ho inventes?"], correct: 1,
+                        response: "La música sona dins del meu cap més forta que qualsevol orquestra. Quan vaig perdre l'oïda, vaig pensar en suïcidar-me... però l'Art em va salvar."
+                    },
+
+                    {
+                        q: "La 9a Sinfonia...", answers: ["És dolenta?", "Va ser revolucionari posar cor?", "És curta?"], correct: 1,
+                        response: "Vaig trencar les regles. Una simfonia amb veus?! Sí! L'Alegria necessita paraules. 'Alle Menschen werden Brüder' (Tots els homes seran germans)."
+                    },
+
+                    {
+                        q: "Què en penses de Napoleó?", answers: ["Et va decebre que es coronés?", "És el teu heroi?", "És molt alt?"], correct: 0,
+                        response: "Li vaig dedicar l'Heroica... i després es va coronar Emperador! Un tirà més! Vaig estripar la partitura amb tanta ràbia que vaig foradar el paper."
+                    },
+
+                    {
+                        q: "Per a qui és la 'Para Elisa'?", answers: ["Per a la teva mare?", "Per al teu gos?", "És un misteri amorós?"], correct: 2,
+                        response: "Bah! Bagatelles... Coses petites. Sóc un home desgraciat en l'amor. La meva 'Estimada Immortal'... mai sabreu qui és."
+                    },
+
+                    {
+                        q: "Ets Clàssic o Romàntic?", answers: ["Sóc el pont entre els dos?", "Clàssic pur?", "Romàntic pur?"], correct: 0,
+                        response: "Vaig començar com Mozart, però he acabat dinamitant les formes. Amb mi neix el Romanticisme. L'emoció per sobre de la forma!"
+                    },
+
+                    {
+                        q: "Per què la natura t'agrada tant?", answers: ["Et dóna pau?", "Odies els insectes?", "Ets al·lèrgic?"], correct: 0,
+                        response: "Al bosc ningú em critica, ningú em recorda que sóc sord. Els arbres m'entenen. La meva 6a Simfonia (Pastoral) és el meu amor per la natura."
+                    },
+
+                    {
+                        q: "Últim missatge al món?", answers: ["La comèdia s'ha acabat?", "Que us bombin?", "Compreu el meu CD?"], correct: 0,
+                        response: "'Plaudite, amici, comedia finita est'. La comèdia s'ha acabat. Però la meva música viurà per sempre, més enllà del silenci."
+                    }
+                ]
+            },
+            {
+                id: '20th', name: 'TEMPORADA 6: SEGLE XX', guest: 'John Cage', color: 'text-amber-500',
+                candidates: [
+                    { name: 'John Cage', correct: true, bio: "L'inventor del silenci." },
+                    { name: 'G.F. Händel', correct: false, bio: "Barroc Hallelujah." },
+                    { name: 'F. Schubert', correct: false, bio: "Romàntic." },
+                    { name: 'Josquin des Prez', correct: false, bio: "Renaixement." }
+                ],
+                questions: [
+                    {
+                        q: "4 minuts i 33 segons de...", answers: ["Soroll blanc?", "Rock and Roll?", "Silenci total?"], correct: 2,
+                        response: "Silenci? No existeix el silenci. A 4'33'' escoltes la tos del públic, l'aire condicionat, el teu cor... La vida ÉS música."
+                    },
+
+                    {
+                        q: "Per què poses caragols al piano?", answers: ["Estava trencat?", "Per fer un Piano Preparat?", "Per fer bricolatge?"], correct: 1,
+                        response: "Volia una orquestra de percussió però només tenia un piano i poc espai. Vaig posar gomes i caragols entre les cordes. Voilà! El Piano Preparat."
+                    },
+
+                    {
+                        q: "El 'atzar' en la música és...", answers: ["Aleatorietat pura?", "Un error?", "Mala planificació?"], correct: 0,
+                        response: "L'I Ching, les monedes, els mapes estel·lars... Deixo que l'atzar decideixi les notes. Jo només faig les preguntes, la natura dóna les respostes."
+                    },
+
+                    {
+                        q: "La música ha de transmetre emocions?", answers: ["Sempre?", "Només tristesa?", "No necessàriament?"], correct: 2,
+                        response: "La música són sons. Els sons no tenen emocions, ells simplement 'són'. Tu els poses l'emoció. Jo vull que els sons siguin lliures."
+                    },
+
+                    {
+                        q: "Què opines del soroll de carrer?", answers: ["És molest?", "És fascinant?", "Et poses taps?"], correct: 1,
+                        response: "Si l'escoltes com a soroll, molesta. Si l'escoltes com a música, és fascinant. El camió que passa té un ritme complexíssim!"
+                    },
+
+                    {
+                        q: "Ets un boletaire?", answers: ["Odies els bolets?", "No t'agrada el bosc?", "Ets un expert micòleg?"], correct: 2,
+                        response: "Sí! Vaig guanyar un concurs de tele a Itàlia contestant preguntes sobre bolets. La música i els bolets tenen molt en comú: creixen on volen."
+                    },
+
+                    {
+                        q: "A qui admires?", answers: ["Beethoven?", "Elvis?", "Duchamp i Satie?"], correct: 2,
+                        response: "Erik Satie i Marcel Duchamp. Ells entenien que l'art pot ser un joc, una idea, no només una 'obra mestra' seriosa."
+                    },
+
+                    {
+                        q: "Com definim 'l'art'?", answers: ["Tot és art si pares atenció?", "Només els museus?", "Només la pintura?"], correct: 0,
+                        response: "L'art és una manera de despertar-nos a la vida mateixa. No es tracta de fer coses boniques, sinó d'obrir les orelles i els ulls."
+                    }
+                ]
+            }
+        ];
+
+        // --- COMPONENTS ---
+
+        const StartScreen = ({ onStart }) => (
+            <div className="w-full h-screen flex flex-col items-center justify-center bg-black relative overflow-hidden">
+                <div className="scanlines"></div>
+
+                {/* LOGO */}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="z-20 text-center mb-16"
+                >
+                    <div className="text-8xl mb-4">🎙️</div>
+                    <h1 className="text-7xl md:text-9xl font-brand text-white italic tracking-tighter neon-text uppercase">
+                        The <span className="text-amber-500">History</span><br />Project
+                    </h1>
+                    <p className="text-amber-300 text-xl md:text-2xl mt-4 font-mono uppercase tracking-[0.5em]">
+                        Presentat per Tu
+                    </p>
+                </motion.div>
+
+                {/* PLAY BUTTON */}
+                <motion.button
+                    whileHover={{ scale: 1.1, textShadow: "0 0 20px #eab308" }}
+                    onClick={onStart}
+                    className="z-20 px-16 py-6 border-4 border-amber-500 text-amber-500 text-3xl font-black uppercase font-brand tracking-widest hover:bg-amber-500 hover:text-black transition-all shadow-[0_0_30px_rgba(234,179,8,0.3)]"
+                >
+                    EN DIRECTE
+                </motion.button>
+            </div>
+        );
+
+        const EraSelector = ({ onSelect, completedEpisodes }) => (
+            <div className="w-full h-screen bg-black flex flex-col items-center justify-center p-8 relative">
+                <div className="scanlines"></div>
+                <h2 className="text-5xl font-brand text-white mb-12 uppercase italic neon-text z-20">Selecciona Temporada</h2>
+
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-6xl z-20 w-full">
+                    {ERAS.map(era => {
+                        const isDone = completedEpisodes.includes(era.id);
+                        return (
+                            <motion.button
+                                key={era.id}
+                                whileHover={{ scale: 1.05, borderColor: '#eab308' }}
+                                onClick={() => onSelect(era)}
+                                className={`h-40 border-2 border-gray-800 bg-gray-900/50 flex flex-col items-center justify-center relative overflow-hidden group hover:bg-gray-800 transition-colors ${isDone ? 'border-green-500' : ''}`}
+                            >
+                                <h3 className="text-2xl font-brand text-gray-300 group-hover:text-amber-500 transition-colors uppercase italic">{era.name}</h3>
+                                {isDone && (
+                                    <div className="absolute top-2 right-2 bg-green-500 text-black text-xs font-bold px-2 py-1 rounded">
+                                        EPISODI DISPONIBLE
+                                    </div>
+                                )}
+                            </motion.button>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+
+        const GuestSelector = ({ era, onSelectGuest }) => (
+            <div className="w-full h-screen bg-black flex flex-col items-center justify-center p-8 relative">
+                <div className="scanlines"></div>
+                <h2 className="text-4xl font-brand text-white mb-4 uppercase italic">Qui és el convidat per <span className="text-amber-500">{era.name}</span>?</h2>
+                <p className="text-gray-400 mb-12 font-mono text-sm max-w-2xl text-center">ALERTA: Triar el convidat incorrecte tancarà el programa.</p>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl w-full z-20">
+                    {era.candidates.map((cand, idx) => (
+                        <motion.button
+                            key={idx}
+                            whileHover={{ scale: 1.05 }}
+                            onClick={() => onSelectGuest(cand)}
+                            className="aspect-[3/4] bg-gray-900 border-2 border-gray-700 hover:border-amber-500 flex flex-col items-center p-4 relative group"
+                        >
+                            {/* Placeholder Profile Pic */}
+                            <div className="w-32 h-32 rounded-full bg-gray-800 mb-6 border-4 border-gray-700 group-hover:border-amber-500 flex items-center justify-center text-4xl grayscale group-hover:grayscale-0 transition-all">
+                                👤
+                            </div>
+                            <h3 className="text-2xl font-brand text-white uppercase text-center">{cand.name}</h3>
+                            <p className="text-gray-500 text-sm text-center mt-2 font-mono">{cand.bio}</p>
+                        </motion.button>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const PodcastStudio = ({ era, guest, onFinish }) => (
+            <PodcastEngine era={era} correctGuest={guest} onFinish={onFinish} />
+        );
+
+        const PodcastEngine = ({ era, correctGuest, onFinish }) => {
+            const [qIndex, setQIndex] = useState(0);
+            const [strikes, setStrikes] = useState(0);
+            const [transcript, setTranscript] = useState([]); // Array of {speaker: 'Host'|'Guest', text: string}
+            const [gameState, setGameState] = useState('playing'); // playing, won, lost
+
+            const currentQ = era.questions[qIndex];
+            const bottomRef = useRef(null);
+
+            useEffect(() => {
+                if (gameState === 'playing') {
+                    // Initial host question prompt
+                    // Actually, we wait for user to select question
+                }
+                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, [transcript, gameState]);
+
+            const handleAnswer = (ansIndex) => {
+                // Add Host Question to Transcript
+                const newTranscript = [...transcript, { speaker: 'Jordi', text: currentQ.answers[ansIndex], type: 'host' }];
+
+                if (ansIndex === currentQ.correct) {
+                    // Correct
+                    newTranscript.push({ speaker: correctGuest.name, text: currentQ.response, type: 'guest' });
+                    setTranscript(newTranscript);
+
+                    if (qIndex + 1 >= era.questions.length) {
+                        setGameState('won');
+                        setTimeout(() => onFinish(true), 4000);
+                    } else {
+                        setQIndex(prev => prev + 1);
+                    }
+                } else {
+                    // Incorrect -> Strike
+                    const newStrikes = strikes + 1;
+                    setStrikes(newStrikes);
+
+                    if (newStrikes >= 3) {
+                        newTranscript.push({ speaker: correctGuest.name, text: "Això és un insult. No tens ni idea. Me'n vaig.", type: 'guest_angry' });
+                        setTranscript(newTranscript);
+                        setGameState('lost');
+                        setTimeout(() => onFinish(false), 4000);
+                    } else {
+                        // Annoyed response
+                        const annoyed = ["No...", "Fals.", "De debò em preguntes això?"][strikes];
+                        newTranscript.push({ speaker: correctGuest.name, text: annoyed + " Prova una altra vegada.", type: 'guest' });
+                        setTranscript(newTranscript);
+                    }
+                }
+            };
+
+            return (
+                <div className="w-full h-screen flex flex-col bg-[#0a0a0a] relative">
+                    {/* Header */}
+                    <div className="h-20 border-b border-gray-800 flex items-center justify-between px-8 bg-black z-20">
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                            <span className="text-red-500 font-mono font-bold tracking-widest">EN DIRECTE</span>
+                            <span className="text-gray-500 font-brand uppercase text-xl ml-4">{era.name} ft. {correctGuest.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            {[...Array(3)].map((_, i) => (
+                                <div key={i} className={`w-8 h-8 rounded border-2 border-red-900 flex items-center justify-center text-red-600 font-bold ${i < strikes ? 'bg-red-900/50' : ''}`}>
+                                    {i < strikes ? 'X' : ''}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Main Studio View */}
+                    <div className="flex-1 flex overflow-hidden">
+
+                        {/* Left: Chat/Transcript */}
+                        <div className="w-2/3 p-8 overflow-y-auto flex flex-col gap-6" style={{ scrollBehavior: 'smooth' }}>
+                            {transcript.map((msg, i) => (
+                                <motion.div
+                                    key={i}
+                                    initial={{ opacity: 0, x: msg.type === 'host' ? -20 : 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    className={`flex ${msg.type === 'host' ? 'justify-end' : 'justify-start'}`}
+                                >
+                                    <div className={`max-w-[80%] p-6 rounded-lg border-l-4 ${msg.type === 'host' ? 'bg-gray-900 border-amber-500 rounded-tr-none' :
+                                            msg.type === 'guest_angry' ? 'bg-red-900/20 border-red-500' : 'bg-black border-white rounded-tl-none border-l-4'
+                                        }`}>
+                                        <h4 className={`text-xs font-bold uppercase mb-2 ${msg.type === 'host' ? 'text-amber-500 text-right' : 'text-gray-400'}`}>
+                                            {msg.speaker}
+                                        </h4>
+                                        <p className="text-lg md:text-xl font-light leading-relaxed">{msg.text}</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                            <div ref={bottomRef}></div>
+                        </div>
+
+                        {/* Right: NPC & Controls */}
+                        <div className="w-1/3 border-l border-gray-800 bg-black relative flex flex-col">
+                            {/* NPC Image Placeholder */}
+                            <div className="flex-1 relative flex items-center justify-center p-8">
+                                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
+                                <div className="w-64 h-64 rounded-full bg-gray-900 border-4 border-gray-800 flex items-center justify-center text-6xl grayscale relative overflow-hidden">
+                                    <div className="absolute inset-0 bg-cover bg-center opacity-50" style={{ backgroundImage: `url('https://www.transparenttextures.com/patterns/dark-matter.png')` }}></div>
+                                    👤
+                                    {/* Audio Visualizer Effect */}
+                                    <div className="absolute bottom-4 left-0 right-0 h-10 flex items-end justify-center gap-1">
+                                        {[...Array(10)].map((_, i) => (
+                                            <motion.div
+                                                key={i}
+                                                animate={{ height: [10, 30, 10] }}
+                                                transition={{ repeat: Infinity, duration: 0.5, delay: i * 0.1 }}
+                                                className="w-2 bg-amber-500"
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Interaction Area */}
+                            <div className="h-2/3 bg-gray-900 p-6 flex flex-col gap-4 border-t-4 border-amber-500">
+                                {gameState === 'playing' ? (
+                                    <>
+                                        <h3 className="text-amber-500 font-mono text-sm uppercase mb-2">Selecciona la Pregunta:</h3>
+                                        {currentQ.answers.map((ans, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => handleAnswer(idx)}
+                                                className="w-full text-left p-4 bg-black border border-gray-700 hover:border-amber-500 hover:text-amber-500 transition-all rounded text-sm md:text-md font-bold"
+                                            >
+                                                {ans}
+                                            </button>
+                                        ))}
+                                    </>
+                                ) : gameState === 'won' ? (
+                                    <div className="text-center text-green-500 text-2xl font-brand uppercase animate-bounce">
+                                        Entrevista Completada!
+                                    </div>
+                                ) : (
+                                    <div className="text-center text-red-500 text-2xl font-brand uppercase">
+                                        El Convidat ha marxat.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        };
+
+
+        const App = () => {
+            const [view, setView] = useState('start'); // start, eras, guest_select, studio
+            const [selectedEra, setSelectedEra] = useState(null);
+            const [completedEpisodes, setCompletedEpisodes] = useState([]);
+
+            const handleStart = () => setView('eras');
+
+            const handleEraSelect = (era) => {
+                setSelectedEra(era);
+                setView('guest_select');
+            };
+
+            const handleGuestSelect = (candidate) => {
+                if (candidate.correct) {
+                    setView('studio');
+                } else {
+                    // Logic for Wrong Guest Selection (Maybe simple alert or shake for now)
+                    alert("Convidat incorrecte! La línia temporal rebutja aquesta elecció.");
+                }
+            };
+
+            const handlePodcastFinish = (success) => {
+                if (success) {
+                    if (!completedEpisodes.includes(selectedEra.id)) {
+                        setCompletedEpisodes([...completedEpisodes, selectedEra.id]);
+                    }
+                }
+                setView('eras');
+                setSelectedEra(null);
+            };
+
+            return (
+                <>
+                    {view === 'start' && <StartScreen onStart={handleStart} />}
+                    {view === 'eras' && <EraSelector onSelect={handleEraSelect} completedEpisodes={completedEpisodes} />}
+                    {view === 'guest_select' && selectedEra && <GuestSelector era={selectedEra} onSelectGuest={handleGuestSelect} />}
+                    {view === 'studio' && selectedEra && <PodcastStudio era={selectedEra} guest={selectedEra.candidates.find(c => c.correct)} onFinish={handlePodcastFinish} />}
+                </>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>

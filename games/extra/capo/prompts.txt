@@ -1,0 +1,19 @@
+# PROMPTS PER A LES IMATGES DEL JOC "THE CAPO"
+
+Aquí tens els prompts per generar les imatges. Pots utilitzar Midjourney, Dall-E 3 o Adobe Firefly.
+
+## 1. FONS DE L'ESTADI (Atmosphere)
+**Prompt:** `first person view from the stands of a massive football stadium at night, ultra realistic, cinematic lighting, thousands of fans holding flares, red and orange smoke, intense atmosphere, hooligan aesthetic, dark moody sky, floodlights beaming down, 8k resolution --ar 16:9`
+**Nom del fitxer:** `stadium_bg_placeholder.jpg`
+
+## 2. EL CAPO (TEU PERSONATGE)
+**Prompt:** `back view of a soccer ultra leader (capo) standing on a fence megaphones in hand facing a crowd of supporters, wearing a black hoodie, silhouette against the bright stadium lights and flares, intense energy, hyperrealistic, cinematic --ar 1:1`
+**Nom del fitxer:** `capo_placeholder.png`
+
+## 3. EL SEGON DE LA GRADA (NPC / NARRADOR)
+**Prompt:** `close up portrait of a tough soccer ultra fan shouting commands, intense expression, sweat on face, wearing a scarf covering half face, standing right next to the camera, stadium lights in background, cinematic depth of field, hyperrealistic style --ar 1:1`
+**Nom del fitxer:** `npc_placeholder.png`
+
+## 4. FEEDBACK POSITIU (GOL/FESTA)
+**Prompt:** `explosive celebration in a football stadium, red flares illuminating the night, confetti, dynamic motion blur, extreme hype, triumphant atmosphere, ultra realistic --ar 16:9`
+**Nom del fitxer:** `win_bg.jpg`

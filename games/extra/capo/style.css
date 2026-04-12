@@ -1,0 +1,387 @@
+:root {
+    --bg: #050505;
+    --neon-red: #ff3300;
+    --neon-orange: #ffaa00;
+    --glass: rgba(0, 0, 0, 0.7);
+    --border: rgba(255, 255, 255, 0.2);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: white;
+    font-family: 'Roboto Condensed', sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+
+.game-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: url('assets/fons.jpg') no-repeat center center/cover;
+    position: relative;
+}
+
+/* Fallback if no image */
+.game-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(20, 0, 0, 0.4) 0%, #000 90%);
+    z-index: 1;
+}
+
+/* HUD */
+.hud {
+    position: relative;
+    z-index: 10;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+}
+
+.label {
+    font-size: 0.9rem;
+    color: #aaa;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.meter {
+    width: 300px;
+    height: 25px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid #444;
+    transform: skewX(-20deg);
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffaa00, #ff3300);
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 0 15px var(--neon-red);
+}
+
+#minute {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2.2rem;
+    color: var(--neon-red);
+    text-shadow: 0 0 10px rgba(255, 51, 0, 0.5);
+}
+
+/* STADIUM VIEW & CAPO */
+.stadium-view {
+    flex: 1;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+/* START SCREEN */
+#start-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    color: white;
+}
+
+.start-content h1 {
+    font-family: 'Black Ops One', cursive;
+    font-size: 4rem;
+    color: var(--neon-red);
+    text-shadow: 0 0 20px var(--neon-red);
+    margin-bottom: 20px;
+}
+
+.start-content p {
+    font-size: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto 40px auto;
+    color: #ccc;
+    line-height: 1.6;
+}
+
+.start-btn {
+    background: var(--neon-orange);
+    color: black;
+    border: none;
+    padding: 20px 50px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 2rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px var(--neon-orange);
+    transition: transform 0.2s;
+}
+
+.start-btn:hover {
+    transform: scale(1.1);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Crowd Emojis */
+.crowd {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 50%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-end;
+    font-size: 2.5rem;
+    opacity: 0.7;
+    filter: blur(2px) grayscale(0.7);
+    z-index: 2;
+}
+
+.stadium-view.hyped .crowd {
+    filter: blur(0) grayscale(0) contrast(1.2);
+    animation: crowd-jump 0.5s infinite alternate;
+}
+
+@keyframes crowd-jump {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-10px);
+    }
+}
+
+/* FLARES & FX */
+.flare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    background: radial-gradient(circle at center, rgba(255, 50, 0, 0.6) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    mix-blend-mode: screen;
+}
+
+.stadium-view.hyped .flare {
+    opacity: 1;
+    animation: flicker 0.1s infinite;
+}
+
+@keyframes flicker {
+    0% {
+        opacity: 0.8;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.9;
+    }
+}
+
+/* CONTROLS - TACTICAL CARDS */
+.controls {
+    position: relative;
+    z-index: 20;
+    background: linear-gradient(to top, #000 90%, transparent);
+    padding: 30px;
+}
+
+/* NPC & SPEECH BUBBLE */
+.npc-container {
+    padding-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto 20px auto;
+}
+
+.npc-portrait {
+    width: 120px;
+    height: 120px;
+    background: #333 url('assets/segon.jpg') center/cover;
+    border: 3px solid var(--neon-orange);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--neon-orange);
+    flex-shrink: 0;
+}
+
+.speech-bubble {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 20px;
+    border-bottom-left-radius: 0;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 1.2rem;
+    font-weight: bold;
+    line-height: 1.4;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    max-width: 600px;
+}
+
+.speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -10px;
+    width: 0;
+    height: 0;
+    border: 15px solid transparent;
+    border-right-color: white;
+    border-bottom: 0;
+    margin-bottom: 0;
+}
+
+.options-grid {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+button {
+    flex: 1;
+    background: rgba(30, 30, 30, 0.9);
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: #eee;
+    padding: 25px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #444;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #252525;
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    border-color: #777;
+}
+
+button:hover::before {
+    background: var(--neon-orange);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* FEEDBACK */
+.feedback-msg {
+    position: absolute;
+    top: 40%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-family: 'Black Ops One', cursive;
+    font-size: 5rem;
+    color: white;
+    text-shadow: 0 0 30px var(--neon-red), 0 0 10px black;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 100;
+}
+
+.feedback-msg.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* CAMERA SHAKE for Hype */
+@keyframes shake {
+    0% {
+        transform: translate(1px, 1px) rotate(0deg);
+    }
+
+    10% {
+        transform: translate(-1px, -2px) rotate(-1deg);
+    }
+
+    20% {
+        transform: translate(-3px, 0px) rotate(1deg);
+    }
+
+    30% {
+        transform: translate(3px, 2px) rotate(0deg);
+    }
+
+    40% {
+        transform: translate(1px, -1px) rotate(1deg);
+    }
+
+    50% {
+        transform: translate(-1px, 2px) rotate(-1deg);
+    }
+
+    60% {
+        transform: translate(-3px, 1px) rotate(0deg);
+    }
+
+    70% {
+        transform: translate(3px, 1px) rotate(-1deg);
+    }
+
+    80% {
+        transform: translate(-1px, -1px) rotate(1deg);
+    }
+
+    90% {
+        transform: translate(1px, 2px) rotate(0deg);
+    }
+
+    100% {
+        transform: translate(1px, -2px) rotate(-1deg);
+    }
+}
+
+.hyped-shake {
+    animation: shake 0.5s;
+    animation-iteration-count: infinite;
+}

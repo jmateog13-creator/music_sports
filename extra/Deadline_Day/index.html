@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deadline Day — Mercato Musical</title>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --glass: rgba(255,255,255,0.06);
+            --glass-border: rgba(255,255,255,0.12);
+            --glass-hover: rgba(255,255,255,0.10);
+            --green: #00e676;
+            --green-dim: rgba(0,230,118,0.15);
+            --red: #ff1744;
+            --red-dim: rgba(255,23,68,0.15);
+            --gold: #FFD600;
+            --text-muted: rgba(255,255,255,0.45);
+        }
+
+        html, body, #root {
+            width: 100%; height: 100%; overflow: hidden;
+            background: #060a12;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── NOISE GRAIN ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: 0.4;
+        }
+
+        /* ── AURORA BG ── */
+        .aurora {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            overflow: hidden;
+        }
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+        .aurora-blob:nth-child(1) { width: 600px; height: 600px; background: #1a56ff; top: -200px; left: -100px; animation-delay: 0s; }
+        .aurora-blob:nth-child(2) { width: 500px; height: 500px; background: #00e676; bottom: -150px; right: -100px; animation-delay: -6s; }
+        .aurora-blob:nth-child(3) { width: 400px; height: 400px; background: #7c3aed; top: 40%; left: 40%; animation-delay: -12s; }
+        @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(40px, 30px) scale(1.08); } }
+
+        /* ── GLASS PANEL ── */
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        /* ── SCREEN WRAPPER ── */
+        .screen {
+            position: relative; z-index: 1;
+            width: 100vw; height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ══════════════════════════════════════
+           START SCREEN
+        ══════════════════════════════════════ */
+        .start-logo {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(72px, 9vw, 120px);
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 0.9;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.5));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .start-subtitle {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(18px, 2.5vw, 28px);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        .start-divider {
+            width: 60px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 28px auto;
+        }
+        .start-instruction {
+            font-size: 15px; color: var(--text-muted);
+            letter-spacing: 1px; text-align: center;
+            margin-bottom: 40px;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+        .epoch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 760px; width: 90%;
+        }
+        .epoch-btn {
+            position: relative;
+            padding: 20px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+            overflow: hidden;
+            text-align: left;
+        }
+        .epoch-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--epoch-color, #fff) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .epoch-btn:hover { transform: translateY(-3px) scale(1.02); border-color: rgba(255,255,255,0.28); }
+        .epoch-btn:hover::before { opacity: 0.1; }
+        .epoch-btn:active { transform: scale(0.97); }
+        .epoch-btn-name {
+            font-family: 'Teko', sans-serif;
+            font-size: 22px; font-weight: 600;
+            text-transform: uppercase;
+            color: #fff;
+            display: block;
+        }
+        .epoch-btn-team {
+            font-size: 11px; color: var(--text-muted);
+            letter-spacing: 1px; text-transform: uppercase;
+            margin-top: 2px; display: block;
+        }
+        .epoch-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--epoch-color, #fff);
+            display: inline-block; margin-right: 8px;
+            box-shadow: 0 0 8px var(--epoch-color, #fff);
+        }
+
+        /* HOW TO PLAY PILLS */
+        .how-to-play {
+            display: flex; gap: 20px; margin-bottom: 32px;
+            flex-wrap: wrap; justify-content: center;
+        }
+        .htp-pill {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 18px; border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            font-size: 13px; color: rgba(255,255,255,0.7);
+        }
+        .htp-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 700;
+        }
+        .htp-icon.green { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+        .htp-icon.red   { background: var(--red-dim);   color: var(--red);   border: 1px solid var(--red); }
+
+        /* ══════════════════════════════════════
+           GAME SCREEN
+        ══════════════════════════════════════ */
+        .hud {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+            padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 24px;
+        }
+        .hud-block {
+            display: flex; flex-direction: column; gap: 2px;
+        }
+        .hud-label {
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .hud-value {
+            font-family: 'Teko', sans-serif;
+            font-size: 28px; font-weight: 600;
+            line-height: 1; color: #fff;
+        }
+        .hud-center {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .hud-team {
+            font-family: 'Teko', sans-serif;
+            font-size: 18px; font-weight: 600; letter-spacing: 2px;
+            text-transform: uppercase; color: rgba(255,255,255,0.8);
+        }
+        .progress-bar {
+            width: 100%; max-width: 320px; height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a56ff, var(--green));
+            border-radius: 2px;
+            transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        .hud-roster {
+            font-size: 12px; color: var(--text-muted);
+        }
+        .hud-roster span { color: #fff; font-weight: 600; }
+        .budget-pill {
+            padding: 6px 14px; border-radius: 100px;
+            border: 1px solid rgba(255,214,0,0.3);
+            background: rgba(255,214,0,0.08);
+            font-family: 'Teko', sans-serif;
+            font-size: 22px; color: var(--gold);
+            font-weight: 600;
+        }
+        .budget-pill.low {
+            border-color: rgba(255,23,68,0.4);
+            background: rgba(255,23,68,0.1);
+            color: var(--red);
+            animation: pulse-red 1s ease-in-out infinite;
+        }
+        @keyframes pulse-red { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+        /* ── CARD AREA ── */
+        .card-stage {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            flex: 1; width: 100%;
+        }
+
+        /* Stack illusion: ghost cards behind */
+        .card-ghost {
+            position: absolute;
+            width: 340px; height: 480px; border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            pointer-events: none;
+        }
+        .card-ghost-1 { background: rgba(255,255,255,0.03); transform: translateY(8px) scale(0.97); }
+        .card-ghost-2 { background: rgba(255,255,255,0.015); transform: translateY(16px) scale(0.94); }
+
+        /* THE CARD */
+        .player-card {
+            width: 340px; height: 480px;
+            border-radius: 28px;
+            position: relative; overflow: hidden;
+            cursor: default;
+            user-select: none;
+            transition: transform 0.15s ease;
+            box-shadow: 0 30px 80px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.1);
+        }
+        .card-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(145deg, var(--card-color1, #1a1a2e), var(--card-color2, #16213e));
+        }
+        .card-bg-pattern {
+            position: absolute; inset: 0; opacity: 0.06;
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent, transparent 10px,
+                rgba(255,255,255,0.5) 10px, rgba(255,255,255,0.5) 11px
+            );
+        }
+        .card-shine {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 50%, rgba(255,255,255,0.04) 100%);
+        }
+        .card-content {
+            position: relative; z-index: 1;
+            height: 100%; display: flex; flex-direction: column;
+            padding: 24px 22px 20px;
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .card-rating {
+            font-family: 'Teko', sans-serif;
+            font-size: 64px; font-weight: 700; line-height: 1;
+            color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .card-pos {
+            font-family: 'Teko', sans-serif;
+            font-size: 20px; letter-spacing: 2px;
+            color: rgba(255,255,255,0.7);
+            margin-top: -4px;
+        }
+        .card-badge {
+            padding: 6px 12px; border-radius: 100px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+            font-weight: 600;
+        }
+        .card-avatar {
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 54px; margin: 0 auto 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .card-name {
+            font-family: 'Teko', sans-serif;
+            font-size: 30px; font-weight: 600;
+            text-transform: uppercase; text-align: center;
+            line-height: 1.1; letter-spacing: 0.5px;
+            color: #fff;
+        }
+        .card-desc {
+            font-size: 12px; letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            text-align: center; margin-top: 6px;
+        }
+        .card-stats {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 8px; margin-top: auto; padding-top: 16px;
+        }
+        .stat-item {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 8px 4px; border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .stat-val {
+            font-family: 'Teko', sans-serif;
+            font-size: 22px; font-weight: 600; color: #fff; line-height: 1;
+        }
+        .stat-lbl {
+            font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+        /* Glowing bar top */
+        .card-topbar {
+            position: absolute; top: 0; left: 20%; right: 20%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            border-radius: 0 0 4px 4px;
+        }
+        /* CORRECT / TRAP tag */
+        .card-era-pill {
+            padding: 4px 10px; border-radius: 100px;
+            font-size: 10px; letter-spacing: 1.5px;
+            font-weight: 600; text-transform: uppercase;
+        }
+
+        /* ── DECISION BUTTONS ── */
+        .decision-row {
+            display: flex; gap: 48px;
+            align-items: center; justify-content: center;
+            padding: 24px 0 20px;
+        }
+        .dec-btn {
+            width: 68px; height: 68px; border-radius: 50%;
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; font-weight: 700;
+            transition: all 0.15s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative;
+        }
+        .dec-btn::before {
+            content: '';
+            position: absolute; inset: -4px;
+            border-radius: 50%; opacity: 0.3;
+            transition: opacity 0.15s;
+        }
+        .dec-btn:hover { transform: scale(1.18); }
+        .dec-btn:active { transform: scale(0.92); }
+        .dec-btn.reject {
+            background: var(--red-dim);
+            border: 2px solid var(--red);
+            color: var(--red);
+            box-shadow: 0 0 24px rgba(255,23,68,0.3);
+        }
+        .dec-btn.reject::before { background: var(--red); }
+        .dec-btn.reject:hover { background: var(--red); color: #fff; box-shadow: 0 0 40px rgba(255,23,68,0.6); }
+        .dec-btn.sign {
+            background: var(--green-dim);
+            border: 2px solid var(--green);
+            color: var(--green);
+            box-shadow: 0 0 24px rgba(0,230,118,0.3);
+        }
+        .dec-btn.sign::before { background: var(--green); }
+        .dec-btn.sign:hover { background: var(--green); color: #000; box-shadow: 0 0 40px rgba(0,230,118,0.6); }
+
+        .dec-label {
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--text-muted); text-align: center; margin-top: 8px;
+        }
+        .dec-group { display: flex; flex-direction: column; align-items: center; }
+
+        /* ── KEY HINT ── */
+        .key-hints {
+            display: flex; gap: 32px; justify-content: center;
+            padding-bottom: 16px;
+        }
+        .key-hint {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 11px; color: var(--text-muted); letter-spacing: 1px;
+        }
+        .key-chip {
+            padding: 2px 8px; border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.06);
+            font-family: 'Inter', monospace;
+            font-size: 11px; color: rgba(255,255,255,0.6);
+        }
+
+        /* ── FEEDBACK OVERLAY ── */
+        .feedback-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            pointer-events: none;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .feedback-stamp {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(52px, 8vw, 80px);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            padding: 16px 40px;
+            border-radius: 12px;
+            border-width: 4px;
+            border-style: solid;
+        }
+        .feedback-stamp.signed   { color: var(--green); border-color: var(--green); background: rgba(0,230,118,0.1); transform: rotate(-8deg); }
+        .feedback-stamp.dodged   { color: #64b5f6; border-color: #64b5f6; background: rgba(100,181,246,0.08); transform: rotate(6deg); }
+        .feedback-stamp.bad      { color: var(--red); border-color: var(--red); background: rgba(255,23,68,0.1); transform: rotate(8deg); }
+        .feedback-stamp.missed   { color: #ffb300; border-color: #ffb300; background: rgba(255,179,0,0.08); transform: rotate(-5deg); }
+
+        /* ── CARD SWIPE ANIMATION ── */
+        @keyframes swipe-right {
+            0%   { transform: translateX(0) rotate(0); opacity:1; }
+            100% { transform: translateX(160%) rotate(20deg); opacity:0; }
+        }
+        @keyframes swipe-left {
+            0%   { transform: translateX(0) rotate(0); opacity:1; }
+            100% { transform: translateX(-160%) rotate(-20deg); opacity:0; }
+        }
+        @keyframes card-in {
+            0%   { transform: translateY(40px) scale(0.9); opacity:0; }
+            100% { transform: translateY(0) scale(1); opacity:1; }
+        }
+        .card-anim-in    { animation: card-in 0.35s cubic-bezier(0.34,1.4,0.64,1) forwards; }
+        .card-anim-right { animation: swipe-right 0.45s cubic-bezier(0.4,0,1,1) forwards; }
+        .card-anim-left  { animation: swipe-left  0.45s cubic-bezier(0.4,0,1,1) forwards; }
+
+        /* ── FEEDBACK ANIM ── */
+        @keyframes stamp-in {
+            0%   { transform: rotate(-8deg) scale(0.3); opacity:0; }
+            60%  { transform: rotate(-8deg) scale(1.1); opacity:1; }
+            100% { transform: rotate(-8deg) scale(1); opacity:1; }
+        }
+        @keyframes stamp-out {
+            0%   { opacity:1; transform: rotate(-8deg) scale(1); }
+            100% { opacity:0; transform: rotate(-8deg) scale(0.8); }
+        }
+        .stamp-enter { animation: stamp-in 0.25s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+        .stamp-exit  { animation: stamp-out 0.2s ease-in forwards; }
+
+        /* ── END SCREEN ── */
+        .end-screen { text-align: center; padding: 40px; max-width: 600px; }
+        .end-icon { font-size: 96px; display: block; margin-bottom: 16px; }
+        .end-title {
+            font-family: 'Teko', sans-serif;
+            font-size: clamp(60px, 9vw, 96px);
+            font-weight: 700; text-transform: uppercase;
+            line-height: 0.95;
+        }
+        .end-title.win  { background: linear-gradient(135deg, var(--green), #69f0ae); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .end-title.lose { background: linear-gradient(135deg, var(--red), #ff80ab);   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .end-body { font-size: 16px; color: var(--text-muted); line-height: 1.7; margin: 20px 0 32px; }
+        .end-score-box {
+            display: inline-flex; gap: 24px; padding: 20px 40px;
+            border-radius: 20px; border: 1px solid var(--glass-border);
+            background: var(--glass); margin-bottom: 40px;
+        }
+        .score-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .score-num {
+            font-family: 'Teko', sans-serif; font-size: 44px;
+            font-weight: 700; color: #fff; line-height: 1;
+        }
+        .score-lbl { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+        .score-divider { width: 1px; background: var(--glass-border); align-self: stretch; }
+        .restart-btn {
+            padding: 16px 48px; border-radius: 100px;
+            border: 2px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.08);
+            color: #fff; cursor: pointer;
+            font-family: 'Teko', sans-serif;
+            font-size: 22px; letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .restart-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.05); border-color: rgba(255,255,255,0.4); }
+        .restart-btn:active { transform: scale(0.97); }
+
+        /* ── ROSTER INDICATOR ── */
+        .roster-dots {
+            display: flex; gap: 4px; flex-wrap: wrap;
+            max-width: 200px; justify-content: center;
+        }
+        .roster-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .roster-dot.filled { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .roster-dot.empty  { background: rgba(255,255,255,0.15); }
+        .roster-dot.need   { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); }
+    </style>
+
+    <script>
+        function autoEscalar() {
+            const anchoDiseno = 1920;
+            const escala = window.innerWidth / anchoDiseno;
+            document.body.style.zoom = escala < 1 ? escala : 1;
+        }
+        window.addEventListener('resize', autoEscalar);
+        window.addEventListener('DOMContentLoaded', autoEscalar);
+    </script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ═══════════════════════════════════════════════════
+   DATABASE
+═══════════════════════════════════════════════════ */
+const EPOCHS_DATA = {
+    "Edat Mitjana": {
+        team: "ATLÈTIC MEDIEVAL",
+        emoji: "⚔️",
+        color1: "#2d1b6b", color2: "#1a0f3d",
+        accent: "#a78bfa",
+        players: [
+            { name: "San Gregorio", nick: "'El Mur'", pos: "POR", price: 10, desc: "Cant Gregorià", rating: 78, stats: [72,88,65] },
+            { name: "Guido d'Arezzo", nick: "d'Assist",  pos: "MC",  price: 50, desc: "Solmisació & Do-Re-Mi", rating: 91, stats: [94,80,88] },
+            { name: "Trobador",      nick: "Trobadinho", pos: "EXT", price: 30, desc: "Poesia i Amor Cortès",  rating: 84, stats: [88,74,82] },
+            { name: "Neuma Jr.",     nick: "",           pos: "DFC", price: 5,  desc: "Notació Neumàtica",   rating: 72, stats: [60,85,70] },
+            { name: "Alfons X",      nick: "'El Capi'",  pos: "DC",  price: 100,desc: "Cantigues de Santa Maria", rating: 95, stats: [90,78,96] },
+            { name: "Mono-Dia",      nick: "",           pos: "LD",  price: 15, desc: "Monodia Medieval",    rating: 75, stats: [70,72,79] },
+            { name: "Léonin",        nick: "Messi",      pos: "MP",  price: 90, desc: "Organum (Notre Dame)",rating: 93, stats: [88,92,91] },
+        ]
+    },
+    "Renaixement": {
+        team: "RENAIXEMENT UNITED",
+        emoji: "🎨",
+        color1: "#7c2d12", color2: "#431407",
+        accent: "#fb923c",
+        players: [
+            { name: "Palestrina",   nick: "ovic",       pos: "MC",  price: 60, desc: "Contrapunt Perfecte",  rating: 93, stats: [96,88,90] },
+            { name: "La Impremta",  nick: "Gutenberg",  pos: "POR", price: 40, desc: "Difusió de Partitures",rating: 82, stats: [70,95,78] },
+            { name: "El Madrigal",  nick: "Madri-GOL",  pos: "EXT", price: 25, desc: "Música Profana",       rating: 80, stats: [82,75,80] },
+            { name: "T.L. de Victoria",nick:"'Winner'", pos: "DFC", price: 55, desc: "Polifonia Religiosa",  rating: 89, stats: [84,90,88] },
+            { name: "A Cappella",   nick: "",           pos: "MCD", price: 20, desc: "Veus sense Instruments",rating: 77, stats: [72,82,76] },
+            { name: "Josquin des Prez",nick:"Presi",    pos: "DC",  price: 80, desc: "Mestre del Renaixement",rating: 92, stats: [90,85,94] },
+            { name: "El Llaüt",     nick: "Llaütaro",   pos: "LD",  price: 35, desc: "Instrument de Moda",   rating: 83, stats: [80,78,88] },
+        ]
+    },
+    "Barroc": {
+        team: "REIAL CLUB BARROC",
+        emoji: "🎭",
+        color1: "#4a044e", color2: "#2d0030",
+        accent: "#e879f9",
+        players: [
+            { name: "J.S. Bach",    nick: "Bachbauer",  pos: "MC",  price: 120,desc: "Fuga & Contrapunt Màxim", rating: 99, stats: [99,97,99] },
+            { name: "Vivaldi",      nick: "inho",       pos: "EXT", price: 90, desc: "Les Quatre Estacions",  rating: 94, stats: [92,88,96] },
+            { name: "Händel",       nick: "ovic",       pos: "DC",  price: 85, desc: "L'Oratori i el Messies",rating: 93, stats: [90,86,94] },
+            { name: "El Clavecí",   nick: "'Metalls'",  pos: "MCO", price: 40, desc: "Instrument Rei del Barroc",rating: 82, stats: [80,85,80] },
+            { name: "Castrati",     nick: "Castro",     pos: "DC",  price: 100,desc: "Veu Virtuosa",          rating: 91, stats: [88,78,97] },
+            { name: "Baix Continu", nick: "Touré",      pos: "MCD", price: 30, desc: "Fonament Harmònic",     rating: 80, stats: [78,90,74] },
+            { name: "L'Òpera",      nick: "Opera-meg",  pos: "DC",  price: 95, desc: "Drama Musical Total",   rating: 96, stats: [94,92,98] },
+        ]
+    },
+    "Classicisme": {
+        team: "VIENA CITY FC",
+        emoji: "🎻",
+        color1: "#7f1d1d", color2: "#450a0a",
+        accent: "#f87171",
+        players: [
+            { name: "Mozart",       nick: "Wolfie",     pos: "MCO", price: 200,desc: "Geni Total de Viena",   rating: 99, stats: [99,96,99] },
+            { name: "Haydn",        nick: "Papa",       pos: "DFC", price: 80, desc: "Pare de la Simfonia",   rating: 90, stats: [85,94,88] },
+            { name: "El Clarinet",  nick: "Klarinet",   pos: "EXT", price: 45, desc: "Nou Instrument Estrella",rating: 82, stats: [82,76,86] },
+            { name: "Forma Sonata", nick: "Sonny",      pos: "POR", price: 60, desc: "Estructura Clàssica",   rating: 85, stats: [70,98,80] },
+            { name: "Quartet Corda",nick: "Quartet Team",pos:"MCD",price: 50, desc: "Diàleg a Quatre Veus",   rating: 84, stats: [80,88,84] },
+            { name: "Beethoven",    nick: "Jr.",        pos: "MC",  price: 90, desc: "Entre dos mons",        rating: 95, stats: [92,88,96] },
+            { name: "La Simfonia",  nick: "Simfo-dowski",pos:"DC",  price: 75, desc: "Màxima Expressió Orq.", rating: 88, stats: [86,80,92] },
+        ]
+    },
+    "Romanticisme": {
+        team: "SPORTING ROMÀNTIC",
+        emoji: "🌹",
+        color1: "#831843", color2: "#500724",
+        accent: "#f472b6",
+        players: [
+            { name: "Chopin",       nick: "'El Poeta'", pos: "MC",  price: 100,desc: "Poeta del Piano",       rating: 96, stats: [98,82,95] },
+            { name: "Wagner",       nick: "Vagner Love",pos: "DC",  price: 150,desc: "Gesamtkunstwerk Total", rating: 98, stats: [96,90,98] },
+            { name: "Verdi",        nick: "Giuseppe Verde",pos:"EXT",price: 90,desc: "L'Heroi de l'Òpera",    rating: 94, stats: [92,86,94] },
+            { name: "El Lied",      nick: "Liedson",    pos: "LD",  price: 20, desc: "Cançó amb Piano",       rating: 79, stats: [80,76,80] },
+            { name: "Virtuosisme",  nick: "Virtuoso",   pos: "MCO", price: 110,desc: "Tècnica al Límit",      rating: 91, stats: [96,74,92] },
+            { name: "Liszt",        nick: "Franz Listzto",pos:"MC", price: 95, desc: "Pianista Rockstar",     rating: 94, stats: [98,78,94] },
+            { name: "Nacionalisme", nick: "Naciona-le", pos: "DFC", price: 40, desc: "Música i Identitat",    rating: 82, stats: [80,86,80] },
+        ]
+    },
+    "Segle XX": {
+        team: "FUTUR INTER",
+        emoji: "⚡",
+        color1: "#0c4a6e", color2: "#082f49",
+        accent: "#38bdf8",
+        players: [
+            { name: "Stravinsky",   nick: "'El Trenca'",pos: "MC",  price: 95, desc: "La Consagració de la Primavera", rating: 95, stats: [94,88,96] },
+            { name: "Schoenberg",   nick: "",           pos: "MCO", price: 80, desc: "Dodecafonisme & Atonalisme",rating: 89, stats: [90,96,82] },
+            { name: "Guitarra Elèctrica",nick:"Rocker", pos: "EXT", price: 70, desc: "Rock i Contracultura",  rating: 87, stats: [92,68,90] },
+            { name: "John Cage",    nick: "Johnny Silence",pos:"POR",price: 0, desc: "4'33\" — El Silenci",   rating: 85, stats: [60,99,96] },
+            { name: "El Jazz",      nick: "Jazzy J",    pos: "MCD", price: 60, desc: "Improvisació i Llibertat",rating: 90, stats: [88,84,92] },
+            { name: "Disc de Vinil",nick: "Vinilicius", pos: "MC",  price: 50, desc: "Revolució de l'Àudio",  rating: 84, stats: [80,86,86] },
+            { name: "Atonalisme",   nick: "Atonal-dinho",pos:"MP",  price: 85, desc: "Trencament de la Tonalitat",rating: 88, stats: [86,92,86] },
+        ]
+    }
+};
+
+const EPOCHS = Object.keys(EPOCHS_DATA);
+
+/* Stat labels by position */
+const STAT_LABELS = {
+    POR: ["REF","POS","RXT"],
+    MC:  ["PAS","TAC","VIS"],
+    MCO: ["CRE","PAS","TEC"],
+    MCD: ["TAC","FÍS","INT"],
+    EXT: ["DRI","VEL","CRX"],
+    DC:  ["ACB","POT","GOL"],
+    DFC: ["DEF","FÍS","AER"],
+    LD:  ["ATK","DEF","VEL"],
+    MP:  ["TEC","VIS","PAS"],
+    default: ["TEC","VIS","FÍS"]
+};
+
+const getStatLabels = (pos) => STAT_LABELS[pos] || STAT_LABELS.default;
+
+/* Epoch colors map */
+const EPOCH_COLORS = {
+    "Edat Mitjana":  { c: "#a78bfa", bg: "rgba(167,139,250,0.12)" },
+    "Renaixement":   { c: "#fb923c", bg: "rgba(251,146,60,0.12)" },
+    "Barroc":        { c: "#e879f9", bg: "rgba(232,121,249,0.12)" },
+    "Classicisme":   { c: "#f87171", bg: "rgba(248,113,113,0.12)" },
+    "Romanticisme":  { c: "#f472b6", bg: "rgba(244,114,182,0.12)" },
+    "Segle XX":      { c: "#38bdf8", bg: "rgba(56,189,248,0.12)" },
+};
+
+/* ═══════════════════════════════════════════════════
+   AURORA
+═══════════════════════════════════════════════════ */
+const Aurora = () => (
+    <div className="aurora">
+        <div className="aurora-blob"></div>
+        <div className="aurora-blob"></div>
+        <div className="aurora-blob"></div>
+    </div>
+);
+
+/* ═══════════════════════════════════════════════════
+   START SCREEN
+═══════════════════════════════════════════════════ */
+const StartScreen = ({ onStart }) => (
+    <div className="screen">
+        <Aurora />
+        <div style={{ position:'relative', zIndex:1, display:'flex', flexDirection:'column', alignItems:'center', width:'100%' }}>
+
+            <div className="start-logo">Deadline<br/>Day</div>
+            <div className="start-subtitle">Mercato Musical · Inscripció Límit</div>
+            <div className="start-divider"></div>
+
+            <div className="how-to-play">
+                <div className="htp-pill">
+                    <div className="htp-icon green">✓</div>
+                    <div>
+                        <div style={{fontWeight:600, fontSize:14, color:'#fff'}}>FITXA</div>
+                        <div style={{fontSize:12, color:'var(--text-muted)'}}>Jugador de la teva era</div>
+                    </div>
+                </div>
+                <div className="htp-pill">
+                    <div className="htp-icon red">✕</div>
+                    <div>
+                        <div style={{fontWeight:600, fontSize:14, color:'#fff'}}>REBUTJA</div>
+                        <div style={{fontSize:12, color:'var(--text-muted)'}}>Jugador d'una altra era</div>
+                    </div>
+                </div>
+                <div className="htp-pill" style={{borderColor:'rgba(255,214,0,0.2)', background:'rgba(255,214,0,0.05)'}}>
+                    <div style={{fontSize:20}}>⚠️</div>
+                    <div>
+                        <div style={{fontWeight:600, fontSize:14, color:'#FFD600'}}>OBJECTIU</div>
+                        <div style={{fontSize:12, color:'var(--text-muted)'}}>Aconseguir 18 fitxes mínimes</div>
+                    </div>
+                </div>
+            </div>
+
+            <p className="start-instruction">
+                Selecciona una era musical. Apareixeran fitxes de jugadors: alguns pertanyen a la teva era, altres son trampes d'altres èpoques.
+                Decideix ràpid — el mercat tanca a mitjanit.
+            </p>
+
+            <div className="epoch-grid">
+                {EPOCHS.map(epoch => {
+                    const d = EPOCHS_DATA[epoch];
+                    const ec = EPOCH_COLORS[epoch];
+                    return (
+                        <button
+                            key={epoch}
+                            className="epoch-btn"
+                            style={{ '--epoch-color': ec.c }}
+                            onClick={() => onStart(epoch)}
+                        >
+                            <span style={{fontSize:22, marginBottom:6, display:'block'}}>{d.emoji}</span>
+                            <span className="epoch-btn-name">
+                                <span className="epoch-dot" style={{background:ec.c, boxShadow:`0 0 8px ${ec.c}`}}></span>
+                                {epoch}
+                            </span>
+                            <span className="epoch-btn-team">{d.team}</span>
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    </div>
+);
+
+/* ═══════════════════════════════════════════════════
+   PLAYER CARD
+═══════════════════════════════════════════════════ */
+const PlayerCard = ({ player, epochData, animClass }) => {
+    const labels = getStatLabels(player.pos);
+    return (
+        <div
+            className={`player-card ${animClass}`}
+            style={{ '--card-color1': epochData.color1, '--card-color2': epochData.color2 }}
+        >
+            <div className="card-bg"></div>
+            <div className="card-bg-pattern"></div>
+            <div className="card-shine"></div>
+            <div className="card-topbar"></div>
+            <div className="card-content">
+                <div className="card-header">
+                    <div>
+                        <div className="card-rating">{player.rating}</div>
+                        <div className="card-pos" style={{color: epochData.accent}}>{player.pos}</div>
+                    </div>
+                    <div className="card-badge" style={{borderColor: `${epochData.accent}44`, color: epochData.accent}}>
+                        {epochData.emoji}
+                    </div>
+                </div>
+
+                <div className="card-avatar">
+                    {epochData.emoji}
+                </div>
+
+                <div className="card-name">{player.name}</div>
+                {player.nick && <div className="card-desc" style={{color:`${epochData.accent}aa`}}>{player.nick}</div>}
+                <div className="card-desc" style={{marginTop:8, fontSize:11, color:'rgba(255,255,255,0.4)'}}>{player.desc}</div>
+
+                <div className="card-stats">
+                    {player.stats.map((val, i) => (
+                        <div className="stat-item" key={i}>
+                            <div className="stat-val" style={{color: epochData.accent}}>{val}</div>
+                            <div className="stat-lbl">{labels[i]}</div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/* ═══════════════════════════════════════════════════
+   GAME SCREEN
+═══════════════════════════════════════════════════ */
+const FEEDBACK_CONFIG = {
+    SIGNED:  { text: "FITXAT!", cls: "signed" },
+    DODGED:  { text: "REBUTJAT ✓", cls: "dodged" },
+    BAD:     { text: "PAQUET! 💸", cls: "bad" },
+    MISSED:  { text: "PERDUT! 😭", cls: "missed" },
+};
+
+const GameScreen = ({ epoch, onEnd }) => {
+    const [deck, setDeck] = useState([]);
+    const [idx, setIdx] = useState(0);
+    const [signed, setSigned] = useState(0);         // correct signings
+    const [budget, setBudget] = useState(250);
+    const [feedback, setFeedback] = useState(null);  // { type, stamp }
+    const [cardAnim, setCardAnim] = useState('card-anim-in');
+    const [stampPhase, setStampPhase] = useState(null); // 'enter' | 'exit'
+    const processing = useRef(false);
+
+    const epochData = EPOCHS_DATA[epoch];
+
+    useEffect(() => {
+        const correct = epochData.players.map(p => ({ ...p, isCorrect: true }));
+        const otherEpochs = EPOCHS.filter(e => e !== epoch);
+        let traps = [];
+        otherEpochs.forEach(e => {
+            traps = [...traps, ...EPOCHS_DATA[e].players.map(p => ({ ...p, isCorrect: false, epochSrc: e }))];
+        });
+        const finalDeck = [
+            ...correct,
+            ...traps.sort(() => 0.5 - Math.random()).slice(0, 7)
+        ].sort(() => 0.5 - Math.random());
+        setDeck(finalDeck);
+    }, [epoch]);
+
+    const advance = useCallback((nextIdx, newSigned) => {
+        if (nextIdx >= 14) {
+            onEnd({ signed: newSigned, budget });
+        } else {
+            setIdx(nextIdx);
+            setCardAnim('card-anim-in');
+            setFeedback(null);
+            setStampPhase(null);
+            processing.current = false;
+        }
+    }, [budget, onEnd]);
+
+    const decide = useCallback((sign) => {
+        if (processing.current || deck.length === 0) return;
+        processing.current = true;
+
+        const player = deck[idx];
+        let fbType;
+        let newSigned = signed;
+        let newBudget = budget;
+
+        if (sign) {
+            if (player.isCorrect) {
+                fbType = 'SIGNED';
+                newSigned = signed + 1;
+            } else {
+                fbType = 'BAD';
+                newBudget = budget - parseInt(player.price);
+            }
+        } else {
+            fbType = player.isCorrect ? 'MISSED' : 'DODGED';
+        }
+
+        setSigned(newSigned);
+        setBudget(newBudget);
+        setCardAnim(sign ? 'card-anim-right' : 'card-anim-left');
+        setFeedback(fbType);
+        setStampPhase('enter');
+
+        setTimeout(() => setStampPhase('exit'), 600);
+        setTimeout(() => advance(idx + 1, newSigned), 900);
+    }, [deck, idx, signed, budget, advance]);
+
+    // Keyboard
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'd') decide(true);
+            if (e.key === 'ArrowLeft'  || e.key === 'a') decide(false);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [decide]);
+
+    const player = deck[idx];
+    const progress = deck.length > 0 ? (idx / 14) * 100 : 0;
+    const rosterOk = signed >= 11;
+    const fb = feedback ? FEEDBACK_CONFIG[feedback] : null;
+
+    return (
+        <div className="screen" style={{justifyContent:'flex-start', paddingTop: '80px', gap: 0}}>
+            <Aurora />
+
+            {/* HUD */}
+            <div className="hud glass" style={{borderBottom:'1px solid var(--glass-border)', borderLeft:'none', borderRight:'none', borderTop:'none', borderRadius:0}}>
+                <div className="hud-block">
+                    <div className="hud-label">Era</div>
+                    <div className="hud-value" style={{color: EPOCH_COLORS[epoch].c}}>{epochData.emoji} {epoch}</div>
+                </div>
+
+                <div className="hud-center">
+                    <div className="hud-team">{epochData.team}</div>
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width:`${progress}%`}}></div>
+                    </div>
+                    <div className="hud-roster">
+                        Fitxes: <span style={{color: rosterOk ? 'var(--green)' : 'var(--red)'}}>{signed}</span>
+                        <span style={{color:'var(--text-muted)'}}> / mínim 11</span>
+                        {' · '}Card <span>{idx+1}</span><span style={{color:'var(--text-muted)'}}>/14</span>
+                    </div>
+                </div>
+
+                <div style={{display:'flex', flexDirection:'column', alignItems:'flex-end', gap:4}}>
+                    <div className="hud-label">Pressupost</div>
+                    <div className={`budget-pill ${budget < 50 ? 'low' : ''}`}>{budget}M €</div>
+                </div>
+            </div>
+
+            {/* Card Stage */}
+            <div className="card-stage" style={{flex:1}}>
+                {/* Ghost cards */}
+                <div className="card-ghost card-ghost-2"></div>
+                <div className="card-ghost card-ghost-1"></div>
+
+                {player && (
+                    <PlayerCard
+                        key={idx}
+                        player={player}
+                        epochData={epochData}
+                        animClass={cardAnim}
+                    />
+                )}
+
+                {/* Feedback stamp */}
+                {fb && stampPhase && (
+                    <div className="feedback-overlay">
+                        <div className={`feedback-stamp ${fb.cls} stamp-${stampPhase}`}>
+                            {fb.text}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Decision area */}
+            <div style={{position:'relative', zIndex:2, display:'flex', flexDirection:'column', alignItems:'center', paddingBottom:8}}>
+                <div className="decision-row">
+                    <div className="dec-group">
+                        <button className="dec-btn reject" onClick={() => decide(false)}>✕</button>
+                        <div className="dec-label">Rebutjar</div>
+                    </div>
+                    <div style={{display:'flex', flexDirection:'column', alignItems:'center', gap:4}}>
+                        <div style={{fontSize:11, color:'var(--text-muted)', letterSpacing:1}}>DECIDEIX</div>
+                        <div style={{fontSize:10, color:'rgba(255,255,255,0.2)', letterSpacing:0.5}}>No és de la teva era?</div>
+                    </div>
+                    <div className="dec-group">
+                        <button className="dec-btn sign" onClick={() => decide(true)}>✓</button>
+                        <div className="dec-label">Fitxar</div>
+                    </div>
+                </div>
+                <div className="key-hints">
+                    <div className="key-hint">
+                        <span className="key-chip">← A</span>
+                        <span>Rebutjar</span>
+                    </div>
+                    <div className="key-hint">
+                        <span className="key-chip">D →</span>
+                        <span>Fitxar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/* ═══════════════════════════════════════════════════
+   END SCREEN
+═══════════════════════════════════════════════════ */
+const EndScreen = ({ result, epoch, onRestart }) => {
+    const { signed, budget } = result;
+    const won = signed >= 11;
+
+    return (
+        <div className="screen">
+            <Aurora />
+            <div className="end-screen" style={{position:'relative', zIndex:1}}>
+                <span className="end-icon">{won ? '🏆' : '📉'}</span>
+                <div className={`end-title ${won ? 'win' : 'lose'}`}>
+                    {won ? 'INSCRIT!' : 'DESCENS!'}
+                </div>
+                <p className="end-body">
+                    {won
+                        ? `El fax ha arribat a La Lliga. ${EPOCHS_DATA[epoch].team} queda inscrit correctament amb els seus jugadors de l'era ${epoch}.`
+                        : `No hem completat la plantilla mínima. ${EPOCHS_DATA[epoch].team} baixa de categoria per manca de fitxes vàlides.`
+                    }
+                </p>
+
+                <div className="end-score-box">
+                    <div className="score-item">
+                        <div className="score-num" style={{color: won ? 'var(--green)' : 'var(--red)'}}>{signed}</div>
+                        <div className="score-lbl">Fitxes OK</div>
+                    </div>
+                    <div className="score-divider"></div>
+                    <div className="score-item">
+                        <div className="score-num" style={{color:'var(--gold)'}}>{budget}M</div>
+                        <div className="score-lbl">Pressupost final</div>
+                    </div>
+                    <div className="score-divider"></div>
+                    <div className="score-item">
+                        <div className="score-num">{won ? '✓' : '✗'}</div>
+                        <div className="score-lbl">Mínim 11</div>
+                    </div>
+                </div>
+
+                <button className="restart-btn" onClick={onRestart}>
+                    Tornar al despatx
+                </button>
+            </div>
+        </div>
+    );
+};
+
+/* ═══════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════ */
+const App = () => {
+    const [state, setState] = useState('START');
+    const [epoch, setEpoch] = useState(null);
+    const [result, setResult] = useState(null);
+
+    return (
+        <div style={{width:'100vw', height:'100vh', overflow:'hidden'}}>
+            {state === 'START' && (
+                <StartScreen onStart={ep => { setEpoch(ep); setState('PLAY'); }} />
+            )}
+            {state === 'PLAY' && (
+                <GameScreen
+                    epoch={epoch}
+                    onEnd={r => { setResult(r); setState('END'); }}
+                />
+            )}
+            {state === 'END' && (
+                <EndScreen
+                    result={result}
+                    epoch={epoch}
+                    onRestart={() => setState('START')}
+                />
+            )}
+        </div>
+    );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

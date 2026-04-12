@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISSION BRIEFING // STADIUM GOD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Outfit:wght@300;500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background: #020617;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 30%;
+            background: #0f172a;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #1e293b;
+        }
+
+        .main {
+            width: 70%;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #0f172a 0%, transparent 100%);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #10b981;
+            /* Sport Green */
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+        }
+
+        p {
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        .objective-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 3rem;
+        }
+
+        .objective-list li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .objective-list li::before {
+            content: "⚽";
+            color: #10b981;
+            font-size: 0.8rem;
+        }
+
+        .btn-start {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: transform 0.2s;
+            display: inline-block;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        .btn-start:hover {
+            transform: translateX(10px);
+            background: #059669;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SITUACIÓ D'APRENENTATGE 3</h2>
+        <h1>STADIUM GOD</h1>
+        <p>L'esport és emoció en estat pur, i la música n'és el combustible. Des dels himnes solemnes fins als càntics
+            hooligans, tot està dissenyat per unir o intimidar.</p>
+
+        <h3>OBJECTIUS DE LA MISSIÓ:</h3>
+        <ul class="objective-list">
+            <li>Analitzar la relació entre música i rendiment físic.</li>
+            <li>Conèixer els himnes històrics i la seva funció social.</li>
+            <li>Dissenyar la identitat sonora d'un club esportiu.</li>
+        </ul>
+
+        <a href="index.html" class="btn-start">XUT INICIAL ▶</a>
+    </div>
+    <div class="main">
+        <div class="overlay"></div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESTADI GENERATOR - MUSIC & SPORTS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Teko:wght@300;600&family=Roboto+Condensed:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/stadium.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- HEADER -->
+        <header>
+            <h1>CREADOR DE CLUBS <span style="color:var(--primary)">PRO</span></h1>
+            <button class="btn-quit" onclick="window.location.href='index.html'">SORTIR</button>
+        </header>
+
+        <div class="main-grid">
+
+            <!-- LEFT: EDITOR -->
+            <div class="editor-panel">
+                <!-- TAB NAV -->
+                <div class="editor-tabs">
+                    <button class="e-tab-btn active" onclick="switchEditorTab('id', event)">ID</button>
+                    <button class="e-tab-btn" onclick="switchEditorTab('hist', event)">LORE</button>
+                    <button class="e-tab-btn" onclick="switchEditorTab('kits', event)">KITS</button>
+                    <button class="e-tab-btn" onclick="switchEditorTab('music', event)">HIMNE</button>
+                </div>
+
+                <!-- TAB: IDENTITAT -->
+                <div id="e-tab-id" class="e-tab-content active">
+                    <h2>1. IDENTITAT DEL CLUB</h2>
+                    <div class="form-group">
+                        <label>NOM DEL CLUB</label>
+                        <input type="text" id="club-name" placeholder="EX: REIAL GIRONA FC" maxlength="20" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>LEMA (WAR CRY)</label>
+                        <input type="text" id="club-motto" placeholder="EX: JUNTS FINS AL FINAL" maxlength="30" oninput="updatePreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>ESTADI</label>
+                        <input type="text" id="stadium-name" placeholder="NOM DEL TEMPLE" oninput="updatePreview()">
+                    </div>
+                    <label>COLORS I ESCUT</label>
+                    <div class="color-picker">
+                        <input type="color" id="color-primary" value="#d4af37" onchange="updatePreview()">
+                        <input type="color" id="color-secondary" value="#000000" onchange="updatePreview()">
+                    </div>
+                    <div class="icon-picker">
+                        <button onclick="setIcon('🦁')">🦁</button>
+                        <button onclick="setIcon('🦅')">🦅</button>
+                        <button onclick="setIcon('⚔️')">⚔️</button>
+                        <button onclick="setIcon('⚓')">⚓</button>
+                        <button onclick="setIcon('👑')">👑</button>
+                        <button onclick="setIcon('🐲')">🐲</button>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #888; margin-top: 10px; border-top: 1px solid #333; padding-top: 10px;">
+                        🎨 <b>Nota:</b> Si preferiu no fer servir aquests icones, podeu <b>dibuixar l'escut a mà</b> o a <b>Canva</b> i enganxar el resultat al Press Kit final.
+                    </p>
+                </div>
+
+                <!-- TAB: HISTÒRIA -->
+                <div id="e-tab-hist" class="e-tab-content">
+                    <h2>2. EL RELAT SAGRAT</h2>
+                    <div id="hist-questions-container">
+                        <!-- JS Inject 10 Questions -->
+                    </div>
+                </div>
+
+                <!-- TAB: KITS -->
+                <div id="e-tab-kits" class="e-tab-content">
+                    <h2>3. L'ARMADURA (KITS)</h2>
+                    <div class="form-group">
+                        <label>EQUIPACIÓ LOCAL</label>
+                        <textarea id="kit-local" placeholder="Descriu els colors, franges, etc."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>EQUIPACIÓ VISITANT</label>
+                        <textarea id="kit-away" placeholder="Colors i disseny alternatiu."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>TERCERA (ALTERNATIVE)</label>
+                        <textarea id="kit-alt" placeholder="Disseny especial o futurista."></textarea>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #888; border-top: 1px solid #333; padding-top: 10px;">
+                        💡 <b>Consell:</b> Les equipacions també les podeu <b>dibuixar manualment</b> i pujar una foto al vostre tutor.
+                    </p>
+                </div>
+
+                <!-- TAB: MÚSICA -->
+                <div id="e-tab-music" class="e-tab-content">
+                    <h2>4. BANDA SONORA</h2>
+                    <div class="form-group">
+                        <label>ESTIL DE L'HIMNE</label>
+                        <input type="text" id="music-style" placeholder="Ex: Èpic, Rock, Trap...">
+                    </div>
+                    <div class="form-group">
+                        <label>LLETRA DEL CÀNTIC</label>
+                        <textarea id="music-lyrics" rows="5" placeholder="Escriu la lletra aquí..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ENLLAÇ BANDLAB</label>
+                        <input type="text" id="music-link" placeholder="https://www.bandlab.com/...">
+                    </div>
+                </div>
+
+                <button class="btn-generate" onclick="generatePressKit()">GENERAR PRESS KIT 🏆</button>
+            </div>
+
+            <!-- RIGHT: PREVIEW -->
+            <div class="preview-panel">
+                <div id="card-display" class="trading-card">
+                    <div class="card-header">
+                        <div class="card-logo" id="preview-logo">⚽</div>
+                        <div class="card-title" id="preview-name">NOM DEL CLUB</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-image">🏟️</div>
+                        <div class="card-motto" id="preview-motto">"LEMA DEL CLUB"</div>
+                        <div class="card-stadium" id="preview-stadium">ESTADI MUNICIPAL</div>
+                    </div>
+                    <div class="card-footer">
+                        FOUNDED 2026
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL: PRESS KIT -->
+    <div id="press-kit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePressKit()">&times;</span>
+            <div id="press-kit-report"></div>
+            <button class="btn-print" onclick="window.print()">IMPRIMIR PRESS KIT 🏆</button>
+        </div>
+    </div>
+
+    <script src="js/stadium.js"></script>
+
+</body>
+
+</html>
