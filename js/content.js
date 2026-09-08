@@ -1,965 +1,448 @@
-/**
- * CONTENT DATABASE: MÚSICA I ESPORT
- * Version: 3.0 — 10 sessions, Press Kit puzzle, anti-folio-blanc toolkit.
- *
- * ESTRUCTURA
- *   MISSION_DATA        · 10 sessions (S1..S10)
- *   HIMNE_RUBRIC        · 5 punts mínims que fan vàlid un himne
- *   PRESS_KIT_PIECES    · 6 peces del puzzle que omplen el Press Kit final
- *   CONTRAFACTUM        · Melodies base pre-fetes (anti-folio-blanc, nivell 1)
- *   MADLIBS_TEMPLATES   · Plantilles de lletra amb forats (nivell 2)
- *   RHYME_BANK          · Banc de paraules i rimes de domini (nivell 3)
- *   RESTRICTIONS        · Restriccions creatives OuLiPo (nivell 4)
- *   VAR_QUESTIONS       · Banc per al joc VAR Musical (repàs)
- *   MENTOR_DATA         · Diàleg del Cap de Grada
- */
+/* ============================================================
+   MÚSICA I ESPORT — "La banda sonora de l'estadi"
+   Press Kit · Expedient de Club · Contingut teòric (SA)
+   Model de dades del llibre interactiu.
+   ------------------------------------------------------------
+   Cada SESSIÓ = una jornada de l'expedient del club.
+   Cada sessió té "pages" (làmines) i cada làmina té "blocks".
+   Tipus de block:
+     lead     -> paràgraf d'entrada (destacat)
+     text     -> paràgraf normal (admet <strong>)
+     concept  -> targeta de concepte { icon, title, text }
+     grid     -> graella de concepts { items:[...] }
+     aside    -> "Sabies que...?" (nota al marge)
+     factbox  -> llista de dades clau { title, items:[...] }
+     flow     -> diagrama de procés { steps:[...] }
+     image    -> figura amb peu { src, alt, caption, credit, contain }
+     activity -> activitat pràctica { code, title, objectiu, enunciat }
+     game     -> accés a minijoc/simulador { icon, title, desc, url }
+     quote    -> cita destacada
+   ============================================================ */
 
-// =============================================================
-// RÚBRICA DEL HIMNE — declarada abans de començar la SA (S1)
-// =============================================================
-const HIMNE_RUBRIC = [
-    { id: "beat", text: "Té un beat reconeixible (pots picar de mans al ritme sense perdre'l)" },
-    { id: "name", text: "El nom del club apareix almenys 2 vegades a la lletra" },
-    { id: "lolo", text: "Inclou almenys una part de Lo-lo-lo (o equivalent fonètic universal)" },
-    { id: "dur",  text: "Dura entre 20 i 60 segons" },
-    { id: "kit",  text: "Incorpora almenys 1 element del Press Kit a la lletra (barri, lema, colors, símbol…)" }
-];
+const SA = {
+  id: "musica_esport",
+  title: "La banda sonora de l'estadi",
+  subtitle: "Música i Esport",
+  tag: "PRESS KIT · EXPEDIENT DE CLUB",
+  cta: "Saltar a l'estadi",
+  intro: "L'esport i la música són dos llenguatges universals que s'uneixen per transformar l'esforç físic en <strong>emoció col·lectiva</strong>. Descobrirem per què 50.000 persones canten alhora sense haver assajat mai, d'on surt l'himne de la Champions i com es fabriquen els càntics de grada de veritat.",
+  mission: "La nostra missió final serà <strong>fundar el nostre propi club</strong> i construir el seu <strong>Press Kit</strong> complet: escut, colors, lema, història... i un himne original produït a BandLab.",
 
-// =============================================================
-// PECES DEL PRESS KIT — el trencaclosques visible al sidebar.
-// L'ordre és l'ordre de producció. Cada peça s'enllaça a clubData
-// (localStorage.sports_club_project) perquè stadium.html ja l'usa.
-// =============================================================
-const PRESS_KIT_PIECES = [
-    {
-        id: "beat_pattern",
-        icon: "🥁",
-        name: "Ritme base",
-        desc: "El patró del teu ostinato.",
-        session: 1,          // S1
-        storageKey: "beat_pattern",
-        kind: "pattern"
-    },
-    {
-        id: "shield",
-        icon: "🛡️",
-        name: "Escut + colors",
-        desc: "Símbol i paleta del club.",
-        session: 3,          // S3
-        storageKey: "shield",
-        kind: "visual"
-    },
-    {
-        id: "lore",
-        icon: "📜",
-        name: "Nom + Lema + Història",
-        desc: "D'on surt i per què existeix.",
-        session: 4,          // S4
-        storageKey: "lore",
-        kind: "text"
-    },
-    {
-        id: "lyrics",
-        icon: "✍️",
-        name: "Lletra del càntic",
-        desc: "Esborrany generat amb plantilla.",
-        session: 5,          // S5
-        storageKey: "lyrics",
-        kind: "text"
-    },
-    {
-        id: "bandlab_beat",
-        icon: "🎛️",
-        name: "Beat BandLab",
-        desc: "Enllaç al beat produït.",
-        session: 6,          // S6
-        storageKey: "bandlab_beat",
-        kind: "link"
-    },
-    {
-        id: "bandlab_final",
-        icon: "🎤",
-        name: "Himne final BandLab",
-        desc: "Enllaç al himne amb veus.",
-        session: 8,          // S8
-        storageKey: "bandlab_final",
-        kind: "link"
-    }
-];
-
-// =============================================================
-// CONTRAFACTUM — melodies base per paròdia (editar lliurement).
-// El docent pot ajustar aquesta llista sense tocar res més del codi.
-// =============================================================
-const CONTRAFACTUM_MELODIES = [
-    {
-        id: "seven_nation",
-        name: "Seven Nation Army",
-        artist: "The White Stripes (2003)",
-        bpm: 124,
-        pattern: "PUM · PUM · PUM-PUM-PUM · PUM · PUM",
-        note: "Base universal de grada. No falla mai."
-    },
-    {
-        id: "go_west",
-        name: "Go West",
-        artist: "Pet Shop Boys / Village People",
-        bpm: 115,
-        pattern: "TA-ra-ra · TA · ra · TA-ra",
-        note: "Base del 'Vamos campeones'. 4/4 fàcil."
-    },
-    {
-        id: "lestaca",
-        name: "L'Estaca",
-        artist: "Lluís Llach (1968)",
-        bpm: 128,
-        pattern: "3/4 accentuat, tempo de marxa",
-        note: "Arrel local. Força èpica sense forçar-ho."
-    },
-    {
-        id: "yellow_sub",
-        name: "Yellow Submarine",
-        artist: "The Beatles (1966)",
-        bpm: 110,
-        pattern: "Coralla senzilla, 4 compassos",
-        note: "Molt fàcil de memoritzar. Ideal per a veus no entrenades."
-    },
-    {
-        id: "champions",
-        name: "Himne Champions (paròdia)",
-        artist: "Händel / Britten",
-        bpm: 96,
-        pattern: "Cadència V-I barroca",
-        note: "Paròdia directa del referent èpic universal."
-    }
-];
-
-// =============================================================
-// MAD LIBS — plantilles amb forats auto-reblerts des del clubData.
-// Els [[TOKEN]] es reemplacen dinàmicament al runtime.
-// Tokens admesos:
-//   NOM_CLUB, BARRI, SIMBOL, LEMA, COLOR_A, COLOR_B,
-//   VERB (lliure), ADJECTIU (lliure), OBJECTIU (lliure)
-// =============================================================
-const MADLIBS_TEMPLATES = [
-    {
-        id: "estrofa_lolo",
-        name: "Estrofa + Lo-lo-lo",
-        structure: [
-            "Des de [[BARRI]] fins al final,",
-            "portem el [[SIMBOL]] al pit.",
-            "Lo-lo-lo-lo, [[NOM_CLUB]],",
-            "[[VERB]] fins que es faci nit."
-        ]
-    },
-    {
-        id: "crit_resposta",
-        name: "Crit i resposta",
-        structure: [
-            "— Qui som? · [[NOM_CLUB]]!",
-            "— D'on venim? · De [[BARRI]]!",
-            "— Què volem? · [[OBJECTIU]]!",
-            "Lo-lo-lo, [[NOM_CLUB]]!"
-        ]
-    },
-    {
-        id: "himne_epic",
-        name: "Himne èpic curt",
-        structure: [
-            "[[NOM_CLUB]], [[ADJECTIU]] i immortal,",
-            "\"[[LEMA]]\" és el nostre senyal.",
-            "Lo-lo-lo, fins al final,",
-            "[[NOM_CLUB]], etern i lleial."
-        ]
-    }
-];
-
-// =============================================================
-// BANC DE RIMES — combinatòria, no invenció.
-// =============================================================
-const RHYME_BANK = {
-    "-al":    ["final", "lleial", "local", "mortal", "total", "senyal", "ritual", "colossal"],
-    "-or":    ["honor", "amor", "tambor", "valor", "tenor", "clamor", "dolor", "furor"],
-    "-ic":    ["èpic", "místic", "clàssic", "tràgic", "màgic", "pànic", "heroic"],
-    "-ent":   ["valent", "potent", "insolent", "ardent", "lent", "vent", "front"],
-    "-oria":  ["victòria", "glòria", "memòria", "història", "trajectòria"],
-    "-ins":   ["camins", "pins", "dins", "destins", "confins"],
-    "-oig":   ["roig", "boig", "desig"],
-    "-oc":    ["foc", "joc", "poc", "bloc", "xoc", "groc"]
-};
-
-const DOMAIN_WORDS = [
-    "gol", "grada", "himne", "colors", "glòria", "sang", "honor", "tro",
-    "bandera", "bufanda", "mural", "capo", "estadi", "tambor", "crit",
-    "ruta", "batec", "camí", "vespre", "llum", "pell", "ànima"
-];
-
-const READY_PHRASES = [
-    "aquest vespre escriurem història",
-    "som de [BARRI] fins a la mort",
-    "sang i honor",
-    "mai caminaràs sol",
-    "al cor portem el [SIMBOL]",
-    "la grada és el nostre altar"
-];
-
-// =============================================================
-// RESTRICCIONS CREATIVES — les 4 regles OuLiPo que maten el bloqueig.
-// =============================================================
-const RESTRICTIONS = [
-    { id: "max8",  text: "Màxim 8 paraules per vers" },
-    { id: "rima",  text: "Ha de rimar en parells (AABB) o creuada (ABAB)" },
-    { id: "name2", text: "El nom del club apareix ≥ 2 vegades" },
-    { id: "lolo",  text: "Inclou almenys 1 Lo-lo-lo" }
-];
-
-// =============================================================
-// JOCS DEL HUB — ara ancorats a sessió.
-// `hubGameKey` = clau per openLink() a app.js.
-// =============================================================
-const HUB_GAMES = [
-    { key: "capo",         name: "Capo Control",         icon: "📣", session: 1,  desc: "Dirigeix el batec de la grada." },
-    { key: "kings",        name: "Kings League Brand",   icon: "👑", session: 3,  desc: "Crea una identitat visual d'impacte." },
-    { key: "var_musical",  name: "VAR Musical",          icon: "🖥️", session: 5,  desc: "Analitza jugades rítmiques." },
-    { key: "press",        name: "Sala de Premsa",       icon: "🎤", session: 8,  desc: "Comunica les tàctiques del club." },
-    { key: "fake_o_no",    name: "Fake o No?",           icon: "🤖", session: 9,  desc: "Detector auditiu de veritat." },
-    { key: "mercat",       name: "Mercato d'Instruments",icon: "⚽", session: null, desc: "Sessió lliure: fitxa el teu onze orquestral." },
-    { key: "var_decision", name: "VAR Decision",         icon: "🚩", session: null, desc: "Sessió lliure: decideix jugades segons el reglament sonor." },
-    { key: "penalty",      name: "Rhythm Kick",          icon: "🧤", session: null, desc: "Sessió lliure: marca el gol al moment precís." }
-];
-
-// =============================================================
-// MISSION DATA — 10 sessions (S1..S10).
-// Cada sessió declara què genera i què ha de desar al Press Kit.
-// =============================================================
-const MISSION_DATA = [
-
-    // ---------- S0 ----------
-    {
-        id: "S0",
-        title: "BENVINGUTS A L'ESTADI",
-        desc: "Introducció a la Situació d'Aprenentatge i el trencaclosques del Press Kit.",
-        duration: "30 min",
-        pressKitPiece: null,
-        hubGameKey: null,
-        objectives: [
-            "Entendre la connexió entre música i esport",
-            "Conèixer els 6 passos del projecte",
-            "Interioritzar les 5 regles de l'himne vàlid"
-        ],
-        briefing: `
-            <h4>🏁 LA CONNEXIÓ: MÚSICA I ESPORT</h4>
-            <p>L'esport i la música són dos llenguatges universals que s'uneixen per transformar l'esforç físic en emoció col·lectiva i identitat imbatible.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>🧩 ELS 6 PASSOS DEL TEU PRESS KIT</h4>
-                <p>Durant aquest curs construiràs un dossier professional (Press Kit) en 6 etapes clau:</p>
-                <ul class="steps-list">
-                    <li><strong>1. Ritme Base</strong>: El batec inicial.</li>
-                    <li><strong>2. Identitat Visual</strong>: Escut i colors.</li>
-                    <li><strong>3. Relat Sagrat</strong>: Nom, lema i història.</li>
-                    <li><strong>4. La Lletra</strong>: El càntic escrit.</li>
-                    <li><strong>5. Producció Beat</strong>: El ritme a BandLab.</li>
-                    <li><strong>6. L'Himne Final</strong>: Veu i música fusionades.</li>
-                </ul>
-            </div>
-
-            <div class="sa-callout sa-rubric">
-                <h4>🏆 EL TEU OBJECTIU FINAL (llegeix-ho ara, servirà tot el curs)</h4>
-                <p>Dins del Press Kit hi haurà un <strong>himne original</strong>. Per ser vàlid, ha de complir aquestes 5 coses:</p>
-                <ol class="rubric-list">
-                    <li>Té un <strong>beat reconeixible</strong> (pots picar de mans al ritme).</li>
-                    <li>El <strong>nom del club</strong> apareix almenys 2 vegades.</li>
-                    <li>Inclou un <strong>Lo-lo-lo</strong> (o equivalent fonètic universal).</li>
-                    <li>Dura entre <strong>20 i 60 segons</strong>.</li>
-                    <li>Incorpora ≥ 1 element del <strong>Press Kit</strong> (barri, lema, símbol...).</li>
-                </ol>
-                <p class="rubric-foot">Si compleix els 5, és vàlid. No ha de ser genial. Ha de ser <em>teu</em>.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Què és el Press Kit?", options: ["Un equip de música", "Un dossier professional del club", "Una pilota"], correct: 1 },
-            { q: "Quantes regles ha de complir el teu himne per ser vàlid?", options: ["Cap", "3", "5"], correct: 2 },
-            { q: "Quina és la durada mínima de l'himne?", options: ["10 segons", "20 segons", "1 minut"], correct: 1 }
-        ]
-    },
-
-    // ---------- S1 ----------
-    {
-        id: "S1",
-        title: "EL BATEC DE LA GRADA",
-        desc: "Psicoacústica, ostinato i el primer ritme del teu club.",
-        duration: "1h",
-        pressKitPiece: "beat_pattern",
-        hubGameKey: "capo",
-        objectives: [
-            "Entendre per què una grada sincronitza sola",
-            "Dominar el concepte d'Ostinato i BPM",
-            "Crear el patró rítmic base del TEU club",
-            "🥁 Peça Press Kit: RITME BASE"
-        ],
-        briefing: `
-            <h4>📢 INTEL · PSICOACÚSTICA I INSTINT DE RAMAT</h4>
-            <p>Per què 50.000 persones canten igual sense haver assajat? Per la <strong>Sincronia de Fase</strong> auricular. Quan el cervell detecta un ritme clar (<strong>BPM</strong> estable), activa el mode ramat: el "jo" s'apaga per ressonància col·lectiva.</p>
-            <p>L'<strong>Ostinato</strong> és el motor: un patró curt que es repeteix i crea estat de trànsit. No és música decorativa — és <strong>energia mecànica</strong>.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">BPM</span><span class="nb-def">Beats Per Minut. Mesura la velocitat d'un ritme. <em>Ex: cor en repòs ≈ 70 BPM · marxa militar ≈ 120 BPM</em></span></li>
-                    <li><span class="nb-term">Ostinato</span><span class="nb-def">Patró rítmic curt que es repeteix sense parar. <em>Ex: PUM-PUM-CLAP de "We Will Rock You" (Queen)</em></span></li>
-                    <li><span class="nb-term">Psicoacústica</span><span class="nb-def">Ciència que estudia com el so afecta el cervell i el comportament humà.</span></li>
-                    <li><span class="nb-term">Sincronia de fase</span><span class="nb-def">Quan el cervell detecta un BPM estable, la gent s'uneix al ritme de forma automàtica (instint de ramat).</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎸 SEQUENCIADOR OSTINATO · Crea el TEU ritme base</h3>
-                <p>Selecciona els cops (bombo i clap) i prem PLAY. Quan tinguis un patró que t'agradi, el desaràs com la <strong>primera peça del teu Press Kit</strong>.</p>
-                <div id="ostinato-sequencer" class="sequencer-container">
-                    <div class="seq-bar-headers">
-                        <div class="seq-label-void"></div>
-                        <div class="seq-bar-tag">COMPÀS 1</div>
-                        <div class="seq-bar-sep-void"></div>
-                        <div class="seq-bar-tag">COMPÀS 2</div>
-                    </div>
-                    <div class="seq-grid">
-                        <div class="seq-row" data-sound="kick">
-                            <span class="seq-label">BOMBO</span>
-                            <div class="seq-steps">
-                                <button class="step active"></button><button class="step"></button><button class="step active"></button><button class="step"></button>
-                            </div>
-                            <div class="seq-bar-div">║</div>
-                            <div class="seq-steps">
-                                <button class="step active"></button><button class="step"></button><button class="step active"></button><button class="step"></button>
-                            </div>
-                        </div>
-                        <div class="seq-row" data-sound="clap">
-                            <span class="seq-label">CLAP</span>
-                            <div class="seq-steps">
-                                <button class="step"></button><button class="step active"></button><button class="step"></button><button class="step active"></button>
-                            </div>
-                            <div class="seq-bar-div">║</div>
-                            <div class="seq-steps">
-                                <button class="step"></button><button class="step active"></button><button class="step"></button><button class="step active"></button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="seq-controls">
-                        <button class="btn-glitch" onclick="toggleSequencer()">▶ PLAY / STOP</button>
-                    </div>
-                </div>
-                <p class="save-hint">💾 Quan passis el test, el patró es desarà automàticament com a <strong>RITME BASE</strong>.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Què és un Ostinato?", options: ["Un instrument de vent", "Un patró rítmic que es repeteix", "Un tipus de gol"], correct: 1 },
-            { q: "Quin és l'ostinato de Queen a 'We Will Rock You'?", options: ["PUM-CLAP-PUM", "PUM-PUM-CLAP", "CLAP-CLAP-PUM"], correct: 1 },
-            { q: "Per què 50.000 persones canten alhora?", options: ["Sincronia de fase auricular", "Per avorriment", "Per compromís social"], correct: 0 },
-            { q: "Què és BPM?", options: ["Beats Per Minut (velocitat)", "Bombos Per Minut", "Banda Pop Moderna"], correct: 0 }
-        ]
-    },
-
-    // ---------- S2 ----------
-    {
-        id: "S2",
-        title: "NAIX UNA LLEGENDA",
-        desc: "D'on surt l'himne de la Champions: Händel, Barroc i èpica.",
-        duration: "1h",
-        pressKitPiece: null,
-        hubGameKey: null,
-        objectives: [
-            "Reconèixer la cadència V-I de l'himne Champions",
-            "Entendre per què el Barroc sona 'èpic'",
-            "Escoltar activament 3 himnes de referència",
-            "Preparar munició emocional per al teu propi himne"
-        ],
-        briefing: `
-            <h4>🏛️ INTEL · BARROC, CADÈNCIA V-I I TROMPETES NATURALS</h4>
-            <p>L'himne de la Champions és una adaptació de <strong>Händel</strong> ("Zadok the Priest", 1727). Musicalment acaba amb una <strong>cadència autèntica V-I</strong>: el cervell la interpreta com a "triomf absolut" perquè resol la tensió al lloc més estable possible.</p>
-            <p>El so barroc d'estadi es construeix amb dos trucs:</p>
-            <ul>
-                <li><strong>Contrast dinàmic</strong> brutal (piano → forte sobtat).</li>
-                <li><strong>Trompetes naturals</strong>: sense pistons, sonen brillants i tallen el soroll de la gent.</li>
-            </ul>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Barroc</span><span class="nb-def">Estil musical (1600–1750). Sons brillants, contrast fort i molt expressiu. <em>Ex: Händel, Bach, Vivaldi</em></span></li>
-                    <li><span class="nb-term">Cadència V-I</span><span class="nb-def">Seqüència de dos acords que resol la tensió musical. L'oïda la percep com a "triomf" o "final feliç". <em>Sona a: "ja hem guanyat!"</em></span></li>
-                    <li><span class="nb-term">Contrast dinàmic</span><span class="nb-def">Canvi brusc de volum de piano (suau) a forte (fort). Crea efecte dramàtic i emoció sobtada.</span></li>
-                    <li><span class="nb-term">Trompetes naturals</span><span class="nb-def">Sense pistons. So brillant i penetrant que "talla" el soroll de 50.000 persones.</span></li>
-                    <li><span class="nb-term">Zadok the Priest</span><span class="nb-def">Peça de Händel (1727) adaptada per Tony Britten el 1992 → himne oficial de la UEFA Champions League.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎧 ESCOLTA ACTIVA · 3 referents</h3>
-                <p>A classe, el/la docent posarà 3 talls. Anota mentalment on notes el "clímax èpic" de cadascun:</p>
-                <ul class="listen-list">
-                    <li><strong>1.</strong> Händel · <em>Zadok the Priest</em> — fixa't en la pujada lenta inicial.</li>
-                    <li><strong>2.</strong> Tony Britten · <em>UEFA Champions Anthem</em> — troba la V-I final.</li>
-                    <li><strong>3.</strong> Pachelbel · <em>Cànon en D</em> — detecta el cicle repetitiu.</li>
-                </ul>
-                <p class="save-hint">📝 Aquesta sessió no genera cap peça del Press Kit. És munició mental per quan facis el teu propi himne.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Origen de l'himne Champions?", options: ["Rock dels 80", "Barroc (Händel)", "Trap modern"], correct: 1 },
-            { q: "Què és una cadència V-I?", options: ["Una pausa llarga", "Una resolució de tensió cap a l'acord estable", "Un tipus de bombo"], correct: 1 },
-            { q: "Per què trompetes naturals a estadi?", options: ["Són barates", "Tallen el soroll per brillantor tímbrica", "Són lleugeres"], correct: 1 }
-        ]
-    },
-
-    // ---------- S3 ----------
-    {
-        id: "S3",
-        title: "EL SEGELL I · ESCUT I COLORS",
-        desc: "Identitat visual: símbol, paleta i timbre visual.",
-        duration: "1h",
-        pressKitPiece: "shield",
-        hubGameKey: "kings",
-        objectives: [
-            "Triar el simbolisme del club",
-            "Dissenyar l'escut (IA, Canva o llapis)",
-            "Fixar la paleta de 2 colors",
-            "🛡️ Peça Press Kit: ESCUT + COLORS"
-        ],
-        briefing: `
-            <h4>🛡️ INTEL · PSICOLOGIA DEL COLOR I TIMBRE VISUAL</h4>
-            <p>L'escut és la "cara sonora" visual del club. Igual que un timbre instrumental, ha de ser <strong>reconeixible en 1 segon</strong> i resistir la distància (distingir-se a 100 metres de la grada).</p>
-            <p>Regles pràctiques:</p>
-            <ul>
-                <li><strong>2 colors dominants</strong> com a màxim (tercer només com a accent).</li>
-                <li><strong>Contrast alt</strong> entre primari i secundari (com piano vs forte a S2).</li>
-                <li><strong>1 símbol clar</strong>, no sis coses apilades.</li>
-            </ul>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Timbre visual</span><span class="nb-def">La "personalitat" d'un logotip: allò que el fa reconeixible en menys d'1 segon, com el so d'un instrument. <em>Ex: la ratlla d'Adidas, la poma d'Apple</em></span></li>
-                    <li><span class="nb-term">Regla dels 2 colors</span><span class="nb-def">Màxim 2 colors dominants + 1 accent opcional. Més colors = menys impacte visual.</span></li>
-                    <li><span class="nb-term">Contrast</span><span class="nb-def">Diferència de lluminositat entre colors. Alt contrast = l'escut es llegeix a 100 metres. <em>Ex: vermell + blanc, blau + groc</em></span></li>
-                    <li><span class="nb-term">Símbol</span><span class="nb-def">1 element dominant al centre de l'escut. Ha de tenir significat: força (lleó), llibertat (àliga), resistència (castell).</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎨 ESTUDI DEL SÍMBOL</h3>
-                <div class="symbol-grid">
-                    <div class="symbol-item"><span>🦁</span><p>Força</p></div>
-                    <div class="symbol-item"><span>🦅</span><p>Llibertat</p></div>
-                    <div class="symbol-item"><span>🏰</span><p>Resistència</p></div>
-                    <div class="symbol-item"><span>⚔️</span><p>Honor</p></div>
-                    <div class="symbol-item"><span>⚓</span><p>Arrels</p></div>
-                    <div class="symbol-item"><span>🐲</span><p>Llegenda</p></div>
-                </div>
-
-                <h3 style="margin-top:20px;">🛠️ MÈTODE DE CREACIÓ</h3>
-                <div class="method-row">
-                    <div class="method-card"><strong>IA / Canva</strong><br><small>Ràpid i net. Bo per a esborranys.</small></div>
-                    <div class="method-card"><strong>Llapis i paper</strong><br><small>Foto i puja-la. Més personal.</small></div>
-                </div>
-
-                <p class="save-hint">💾 Ves al Press Kit complet (<strong>MATCH DAY</strong>) quan vulguis registrar-hi els colors i el símbol triat. Aquesta sessió només et demanarà triar el símbol aquí.</p>
-
-                <div class="inline-input-row">
-                    <label>SÍMBOL TRIAT:</label>
-                    <div class="icon-picker" id="s3-icon-picker">
-                        <button onclick="saveInlineIcon('🦁')">🦁</button>
-                        <button onclick="saveInlineIcon('🦅')">🦅</button>
-                        <button onclick="saveInlineIcon('🏰')">🏰</button>
-                        <button onclick="saveInlineIcon('⚔️')">⚔️</button>
-                        <button onclick="saveInlineIcon('⚓')">⚓</button>
-                        <button onclick="saveInlineIcon('🐲')">🐲</button>
-                    </div>
-                    <div class="color-pick-row">
-                        <label>COLOR A:</label><input type="color" id="s3-col-a" value="#ff3300" onchange="saveInlineColor('a', this.value)">
-                        <label>COLOR B:</label><input type="color" id="s3-col-b" value="#000000" onchange="saveInlineColor('b', this.value)">
-                    </div>
-                </div>
-            </div>
-        `,
-        quiz: [
-            { q: "Quants colors dominants ha de tenir un escut?", options: ["Un sol", "Màxim 2 (+1 accent)", "Com més millor"], correct: 1 },
-            { q: "Com ha de ser un bon escut?", options: ["Molt detallat de prop", "Reconeixible a 100 m", "Fet amb moltes tipografies"], correct: 1 },
-            { q: "Què és el 'timbre visual'?", options: ["Una tipografia", "La personalitat reconeixible en 1 segon", "Un tipus de color"], correct: 1 }
-        ]
-    },
-
-    // ---------- S4 ----------
-    {
-        id: "S4",
-        title: "EL SEGELL II · NOM, LEMA I HISTÒRIA",
-        desc: "La mitologia fundacional del teu club.",
-        duration: "1h",
-        pressKitPiece: "lore",
-        hubGameKey: null,
-        objectives: [
-            "Decidir el nom definitiu del club",
-            "Escriure el lema (war cry) en ≤ 6 paraules",
-            "Generar 3 peces de relat fundacional",
-            "📜 Peça Press Kit: NOM + LEMA + HISTÒRIA"
-        ],
-        briefing: `
-            <h4>📜 INTEL · MITOLOGIA I MOTIU RECURRENT (LEITMOTIV)</h4>
-            <p>Els clubs amb ànima tenen un <strong>relat fundacional</strong> clar: qui els va fundar, per què, contra qui, amb quin somni. Aquest relat funciona com un <strong>leitmotiv</strong> — una idea curta que es repeteix i dona caràcter a tot allò que fa el club.</p>
-            <p><strong>Exemples de leitmotiv que ja coneixes:</strong> la marxa imperial de Darth Vader a <em>Star Wars</em> (quan sona, saps que és el dolent sense veure'l), o els 4 acords de <em>Jurassic Park</em> (quan sonen, saps que ve el dinosaure). Al futbol: quan sones "Barça Barça Barça", la gent sap exactament qui ets sense que ho diguis.</p>
-            <p>Per al lema, la regla és brutal: <strong>≤ 6 paraules</strong>. Si no ho pots dir en 6, no és un lema, és un discurs.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Leitmotiv</span><span class="nb-def">Motiu musical o narratiu curt que es repeteix per identificar un personatge o idea. <em>Ex: marxa imperial = Darth Vader apareix</em></span></li>
-                    <li><span class="nb-term">Relat fundacional</span><span class="nb-def">La historia d'origen d'un club: qui el va fundar + per què + contra qui. Dona ànima a tot allò que fa el club.</span></li>
-                    <li><span class="nb-term">Lema (War Cry)</span><span class="nb-def">Frase de ≤6 paraules que resumeix l'essència del club. Ha de poder cridar-se. <em>Ex: "Mai caminaràs sol" (Liverpool)</em></span></li>
-                    <li><span class="nb-term">Mitologia de club</span><span class="nb-def">La narrativa compartida (rivals, miracles, tradicions) que fa sentir els seguidors part d'una cosa més gran que el futbol.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>📝 GENERADOR DE RELAT</h3>
-                <p>Omple aquests camps. Es guarden automàticament al teu Press Kit.</p>
-                <div class="lore-form">
-                    <label>NOM DEL CLUB</label>
-                    <input type="text" id="s4-name" placeholder="Ex: Reial Badalona FC" maxlength="30" oninput="saveInlineLore('name', this.value)">
-
-                    <label>LEMA (≤ 6 paraules)</label>
-                    <input type="text" id="s4-motto" placeholder="Ex: Junts fins al final" maxlength="40" oninput="saveInlineLore('motto', this.value)">
-
-                    <label>ORIGEN · Qui va fundar el club i per què?</label>
-                    <textarea id="s4-origin" rows="2" placeholder="Ex: Un grup d'obrers del port..." oninput="saveInlineLore('origin', this.value)"></textarea>
-
-                    <label>GUERRA SAGRADA · Quin és el rival històric?</label>
-                    <textarea id="s4-rival" rows="2" placeholder="Ex: El club del barri veí..." oninput="saveInlineLore('rival', this.value)"></textarea>
-
-                    <label>BARRI / CIUTAT (t'ho demanaré a S5 per al càntic)</label>
-                    <input type="text" id="s4-barri" placeholder="Ex: La Salut" oninput="saveInlineLore('barri', this.value)">
-                </div>
-                <p class="save-hint">💾 Cadascun d'aquests camps alimenta directament la <strong>plantilla Mad Libs</strong> de la sessió 5. No ho perdis.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Quina longitud màxima té un bon lema?", options: ["≤ 6 paraules", "Una frase llarga explicativa", "Un paràgraf"], correct: 0 },
-            { q: "Què és un leitmotiv?", options: ["Un instrument", "Una idea curta que es repeteix i dona caràcter", "Una nota final"], correct: 1 },
-            { q: "Per què importa el relat fundacional?", options: ["Per ocupar espai al dossier", "Dona munició emocional al càntic", "És un requisit legal"], correct: 1 }
-        ]
-    },
-
-    // ---------- S5 ----------
-    {
-        id: "S5",
-        title: "LA FÀBRICA DE CÀNTICS",
-        desc: "Escriu la lletra del teu himne. Sense folis en blanc.",
-        duration: "1h",
-        pressKitPiece: "lyrics",
-        hubGameKey: "var_musical",
-        objectives: [
-            "Triar una melodia base (contrafactum)",
-            "Omplir una plantilla Mad Libs amb dades del Press Kit",
-            "Validar la lletra contra les 4 restriccions",
-            "✍️ Peça Press Kit: LLETRA DEL CÀNTIC"
-        ],
-        briefing: `
-            <h4>🥁 INTEL · COM ES FAN ELS CÀNTICOS REALS</h4>
-            <p>Secret que ningú explica: <strong>quasi cap càntic de grada és original</strong>. Tots agafen una melodia coneguda i li canvien la lletra. Això es diu <strong>contrafactum</strong> i té 500 anys d'història (el feien ja al Renaixement).</p>
-            <p>Avui faràs exactament això. No inventes la melodia — la <strong>reutilitzes</strong>. I la lletra no la crees del no-res — l'<strong>omples</strong> amb dades que ja tens del teu Press Kit.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Contrafactum</span><span class="nb-def">Posar lletra nova sobre una melodia ja existent. Tècnica de 500 anys (Renaixement → avui). <em>Ex: "Go West" dels Pet Shop Boys → càntic de "Vamos campeones"</em></span></li>
-                    <li><span class="nb-term">Mad Libs</span><span class="nb-def">Plantilla amb forats ([NOM_CLUB], [BARRI]...) que s'omple automàticament amb les dades del teu Press Kit.</span></li>
-                    <li><span class="nb-term">Restricció creativa</span><span class="nb-def">Regla que limita les opcions i elimina el bloqueig del foli en blanc. <em>Ex: "màxim 8 paraules per vers"</em></span></li>
-                    <li><span class="nb-term">Rima AABB</span><span class="nb-def">Versos parells rimen entre si (1-2, 3-4). <em>vs</em> Rima ABAB: versos alterns (1-3, 2-4).</span></li>
-                </ul>
-            </div>
-
-            <div class="sa-callout sa-antiblank">
-                <h4>🧱 LES 4 MULETES ANTI-FOLI-EN-BLANC</h4>
-                <ol>
-                    <li><strong>Melodia base</strong> → tria 1 de 5 (pas 1 aquí sota)</li>
-                    <li><strong>Plantilla Mad Libs</strong> → tria 1 de 3 i es reblira sola (pas 2)</li>
-                    <li><strong>Banc de rimes</strong> → tens vocabulari servit (pas 3)</li>
-                    <li><strong>Restriccions</strong> → 4 regles que has de complir (pas 4)</li>
-                </ol>
-                <p>Quan arribis al pas 4, ja tindràs el càntic escrit. No "crees" — <em>executes</em>.</p>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎵 PAS 1 · MELODIA BASE (contrafactum)</h3>
-                <div id="contrafactum-list" class="contrafactum-list">
-                    <!-- JS INJECTA -->
-                </div>
-
-                <h3 style="margin-top:25px;">📐 PAS 2 · PLANTILLA</h3>
-                <div id="madlibs-templates" class="madlibs-templates">
-                    <!-- JS INJECTA -->
-                </div>
-
-                <h3 style="margin-top:25px;">📚 PAS 3 · BANC DE RIMES (consulta quan t'encallis)</h3>
-                <div id="rhyme-bank" class="rhyme-bank">
-                    <!-- JS INJECTA -->
-                </div>
-
-                <h3 style="margin-top:25px;">✅ PAS 4 · REVISIÓ FINAL</h3>
-                <textarea id="lyrics-final" class="lyrics-final" rows="6" placeholder="Aquí apareixerà la teva lletra generada. Pots editar-la abans de lliurar-la." oninput="saveInlineLyrics(this.value)"></textarea>
-                <div id="restrictions-check" class="restrictions-check">
-                    <!-- JS INJECTA checklist -->
-                </div>
-
-                <p class="save-hint">💾 Quan passis totes 4 restriccions, lliura la peça i passa a la sessió 6 (BandLab Beat).</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Què és un contrafactum?", options: ["Un himne nou de zero", "Una lletra nova sobre una melodia coneguda", "Un tipus de percussió"], correct: 1 },
-            { q: "Per què funcionen les restriccions creatives?", options: ["Redueixen opcions i maten el bloqueig", "Fan la feina més difícil", "És un capritx docent"], correct: 0 },
-            { q: "D'on surten les dades per omplir la plantilla?", options: ["Te les inventes ara", "Del Press Kit que has fet a S3-S4", "Del company del costat"], correct: 1 }
-        ]
-    },
-
-    // ---------- S6 ----------
-    {
-        id: "S6",
-        title: "BANDLAB · EL BEAT",
-        desc: "Converteix el teu ritme en un beat produït.",
-        duration: "1h (intro + producció a BandLab)",
-        pressKitPiece: "bandlab_beat",
-        hubGameKey: null,
-        objectives: [
-            "Obrir un projecte nou a BandLab",
-            "Replicar el patró ostinato de S1 amb la Drum Machine",
-            "Exportar i enganxar l'enllaç al Press Kit",
-            "🎛️ Peça Press Kit: BEAT BANDLAB"
-        ],
-        briefing: `
-            <h4>🎛️ INTEL · DE L'OSTINATO AL BEAT PRODUÏT</h4>
-            <p>A S1 vas crear un patró ostinato. A BandLab el reproduiràs amb sons de <strong>drum machine</strong> reals: bombo, caixa, charles i clap. Mateix patró, més cos.</p>
-            <p>Regla pràctica: <strong>120 BPM</strong> és el tempo de marxa universal. Qualsevol cosa entre 100 i 130 funciona per a grada. No passis mai de 140 — la gent no pot picar tan ràpid.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Drum machine</span><span class="nb-def">Instrument electrònic (o programa) que simula percussió de forma programable. <em>Ex: Beat Maker de BandLab</em></span></li>
-                    <li><span class="nb-term">Passos / Steps</span><span class="nb-def">Cada casella de la graella rítmica = un temps de la divisió del compàs. Activar = so; desactivar = silenci.</span></li>
-                    <li><span class="nb-term">Tempo de grada</span><span class="nb-def">Entre 100-130 BPM. 120 BPM = tempo de marxa (el més universal). Per sobre de 140 BPM la gent no pot seguir el ritme picant de mans.</span></li>
-                    <li><span class="nb-term">BandLab</span><span class="nb-def">Estudi de gravació online i gratuït. Permet crear beats, gravar veu i compartir amb un enllaç públic.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>📋 PASSOS A BANDLAB</h3>
-                <ol class="step-list">
-                    <li>Obre <a href="https://www.bandlab.com/" target="_blank"><strong>bandlab.com</strong></a> i crea un projecte nou ("Beat Maker").</li>
-                    <li>Fixa el tempo a <strong>120 BPM</strong>.</li>
-                    <li>Replica el patró que vas fer a S1 (bombo als passos 1 i 3, clap als passos 2 i 4).</li>
-                    <li>Afegeix 1 capa més (charles o percussió secundària) per donar-li vida.</li>
-                    <li>Exporta o copia l'<strong>enllaç públic</strong> del projecte.</li>
-                </ol>
-
-                <h3 style="margin-top:20px;">🔗 ENLLAÇ DEL TEU BEAT</h3>
-                <input type="text" id="s6-link" class="link-input" placeholder="https://www.bandlab.com/revision/..." oninput="saveInlineLink('bandlab_beat', this.value)">
-                <p class="save-hint">💾 Enganxa aquí l'enllaç del teu beat. Es desarà com la peça 5 del Press Kit.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "A quin tempo funciona millor una grada?", options: ["60 BPM", "120 BPM (tempo de marxa)", "180 BPM"], correct: 1 },
-            { q: "Per què el mateix patró de S1 serveix a BandLab?", options: ["Perquè la web i BandLab són el mateix", "Perquè l'ostinato és agnòstic de les eines", "Per casualitat"], correct: 1 }
-        ]
-    },
-
-    // ---------- S7 ----------
-    {
-        id: "S7",
-        title: "LA VEU DE L'ESTADI",
-        desc: "Famílies instrumentals, freqüència de tall i 'Lo-lo-lo'.",
-        duration: "1h",
-        pressKitPiece: null,
-        hubGameKey: null,
-        objectives: [
-            "Entendre per què certs instruments 'tallen' el soroll",
-            "Saber per què el 'Lo-lo-lo' funciona universalment",
-            "Preparar la gravació de veus de S8",
-            "Fer una micro-prova de capes vocals"
-        ],
-        briefing: `
-            <h4>🎺 INTEL · FREQÜÈNCIA DE TALL</h4>
-            <p>Per què trompetes i no flautes a un estadi? Per la <strong>freqüència de tall</strong>. Cada instrument ocupa una franja de freqüències (Hz = vibracions per segon). Quan hi ha molt soroll ambient (50.000 persones cridant), els sons greus s'ofeguen primer. Els aguts es colen per damunt.</p>
-            <ul>
-                <li><strong>Bombos i graves</strong>: 40-100 Hz. No els <em>sents</em> — els <em>notes al pit</em>. Com als cinemes quan hi ha una explosió.</li>
-                <li><strong>Veus humanes masculines</strong>: 100-400 Hz.</li>
-                <li><strong>Veus femenines / infantils</strong>: 200-800 Hz.</li>
-                <li><strong>Trompetes i brillantor</strong>: 400-2000 Hz. L'orella humana és <em>especialment sensible</em> aquí. Per això les trompetes tallen el soroll de la gent com un ganivet.</li>
-            </ul>
-            <p>📱 <strong>Prova-ho ara:</strong> posa el volum alt i tapa les orelles amb els palmells. El que queda és el grave (el bombo). Això és el que arriba al pit a l'estadi.</p>
-
-            <h4>🗣️ PER QUÈ "LO-LO-LO"</h4>
-            <p>El "Lo-lo-lo" no és mandra. És <strong>fonètica universal</strong>:</p>
-            <ul>
-                <li>La consonant <strong>L</strong> és fàcil per a tothom (no té oclusiva dura).</li>
-                <li>La vocal <strong>O</strong> és oberta i sonora.</li>
-                <li>No requereix conèixer l'idioma. Un turista holandès canta igual que un del barri.</li>
-            </ul>
-            <p>Resultat: <strong>100% de participació garantida</strong> a la grada.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Hz (Hertz)</span><span class="nb-def">Mesura de freqüència = vibracions per segon. Com més Hz, més agut el so.</span></li>
-                    <li><span class="nb-term">Registres d'estadi</span><span class="nb-def">Bombo: 40–100 Hz (nota al pit) · Veus: 100–800 Hz · Trompetes: 400–2.000 Hz (tallen el soroll)</span></li>
-                    <li><span class="nb-term">Freqüència de tall</span><span class="nb-def">La franja on un instrument "talla" el soroll ambient i es fa sentir per sobre de tot. <em>Trompetes tallen a 400-2000 Hz</em></span></li>
-                    <li><span class="nb-term">Lo-lo-lo</span><span class="nb-def">Fonètica universal: "L" és la consonant més fàcil d'articular, "O" és oberta i sonora. Cap idioma requerit = 100% participació.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎤 MICRO-PROVA · 10 minuts a l'aula</h3>
-                <p>A classe, en grup: 4 persones fan "Lo-lo-lo" en 4 alçades diferents (greu, mig-greu, mig, agut). Escolteu com es crea una <strong>polifonia espontània</strong>. Si gravés això a BandLab amb 4 pistes separades, seria una base coral llesta.</p>
-                <p class="save-hint">📝 Aquesta sessió no genera peça. És la preparació mental per gravar a S8.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Per què el 'Lo-lo-lo' és universal?", options: ["És simple fonèticament i sense idioma", "Perquè sona bé", "Perquè és curt"], correct: 0 },
-            { q: "En quina franja tallen les trompetes?", options: ["40-100 Hz", "400-2000 Hz", "5000-10000 Hz"], correct: 1 },
-            { q: "Els bombos es senten sobretot...", options: ["A l'orella", "Al pit (com a pressió)", "Als peus"], correct: 1 }
-        ]
-    },
-
-    // ---------- S8 ----------
-    {
-        id: "S8",
-        title: "BANDLAB · LA VEU",
-        desc: "Grava el teu himne complet: beat + lletra + Lo-lo-lo.",
-        duration: "1h (intro + gravació a BandLab)",
-        pressKitPiece: "bandlab_final",
-        hubGameKey: "press",
-        objectives: [
-            "Obrir el projecte BandLab de S6",
-            "Gravar la lletra de S5 sobre el beat",
-            "Afegir una capa de Lo-lo-lo",
-            "🎤 Peça Press Kit: HIMNE FINAL BANDLAB"
-        ],
-        briefing: `
-            <h4>🎙️ INTEL · CAPES DE VEU</h4>
-            <p>Un himne de grada mai és una sola veu. Sempre hi ha capes: <strong>veu principal</strong> (lletra) + <strong>cor</strong> (Lo-lo-lo). Això imita l'efecte multitud.</p>
-            <p>A BandLab ho faràs amb <strong>2 pistes separades</strong>:</p>
-            <ol>
-                <li><strong>Pista 1</strong>: tu cantant/recitant la lletra (la de S5).</li>
-                <li><strong>Pista 2</strong>: tu (o diverses persones) fent "Lo-lo-lo". Dóbla la pista per simular 4 veus.</li>
-            </ol>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Pistes (Tracks)</span><span class="nb-def">Cada capa de so independent en un projecte musical. Beat + veu principal + cor = mínim 3 pistes.</span></li>
-                    <li><span class="nb-term">Doblatge vocal</span><span class="nb-def">Gravar la mateixa melodia dues o més vegades i superposar-les. El resultat sona com si cantés més gent.</span></li>
-                    <li><span class="nb-term">Mix (Mescla)</span><span class="nb-def">Equilibri de volums entre pistes. Fórmula de grada: Beat 60% · Veu principal 100% · Cor 70%.</span></li>
-                    <li><span class="nb-term">Durada vàlida</span><span class="nb-def">El himne ha de durar entre 20 i 60 segons (rúbrica de la SA). Massa curt = no arrenca; massa llarg = la gent el perd.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>📋 PASSOS A BANDLAB</h3>
-                <ol class="step-list">
-                    <li>Obre el projecte de S6 (ja té el beat).</li>
-                    <li>Afegeix pista de veu amb el micro del Chromebook.</li>
-                    <li>Grava la lletra (pots llegir-la del Press Kit).</li>
-                    <li>Afegeix pista 2 i grava "Lo-lo-lo" al ritme del beat.</li>
-                    <li>Mescla volums: <strong>beat 60% · veu 100% · cor 70%</strong>.</li>
-                    <li>Comprova que dura entre 20 i 60 s (rúbrica).</li>
-                    <li>Copia l'enllaç final.</li>
-                </ol>
-
-                <h3 style="margin-top:20px;">🔗 ENLLAÇ DEL HIMNE FINAL</h3>
-                <input type="text" id="s8-link" class="link-input" placeholder="https://www.bandlab.com/revision/..." oninput="saveInlineLink('bandlab_final', this.value)">
-                <p class="save-hint">💾 Aquest és el penúltim pas. Lliura la peça quan l'enllaç estigui viu.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Quantes pistes de veu a BandLab, mínim?", options: ["1", "2 (lletra + Lo-lo-lo)", "5"], correct: 1 },
-            { q: "Durada vàlida del himne segons rúbrica?", options: ["10 s", "Entre 20 i 60 s", "Més de 2 min"], correct: 1 }
-        ]
-    },
-
-    // ---------- S9 ----------
-    {
-        id: "S9",
-        title: "FAKE O NO · VERIFICACIÓ",
-        desc: "Repàs audiovisual de tot el tema. ¿Distingeixes el veritable del fals?",
-        duration: "1h",
-        pressKitPiece: null,
-        hubGameKey: "fake_o_no",
-        objectives: [
-            "Passar el joc 'Fake o No' sencer",
-            "Detectar referents visuals i sonors de tot el tema",
-            "Revisar el propi Press Kit abans del Match Day",
-            "Preparar mentalment la presentació final"
-        ],
-        briefing: `
-            <h4>🧪 INTEL · L'OÏDA ENTRENADA</h4>
-            <p>Has passat 8 sessions acumulant coneixement. Ara toca comprovar que reconeixes allò autèntic. El joc <strong>Fake o No?</strong> et passa 5 parelles de vídeos (bombo, bufanda, escut, Champions, megàfon) i has de decidir quin és real i quin és fake.</p>
-            <p>Si fallaràs algun, tornes al briefing de la sessió corresponent. No és càstig — és afinar l'oïda.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 RESUM DE TOTA LA SA · ELS 8 CONCEPTES CLAU</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Ostinato</span><span class="nb-def">Patró rítmic curt que es repeteix. Motor de qualsevol himne de grada. <em>Ex: PUM-PUM-CLAP</em></span></li>
-                    <li><span class="nb-term">BPM · Tempo</span><span class="nb-def">Velocitat del ritme en Beats Per Minut. Tempo ideal de grada: 100-130 BPM.</span></li>
-                    <li><span class="nb-term">Cadència V-I</span><span class="nb-def">Resolució de tensió → so de triomf. Base del so barroc de l'himne de la Champions.</span></li>
-                    <li><span class="nb-term">Timbre visual</span><span class="nb-def">Reconeixibilitat d'un logotip en 1 segon. Regla: 2 colors + 1 símbol clar.</span></li>
-                    <li><span class="nb-term">Contrafactum</span><span class="nb-def">Lletra nova sobre melodia coneguda. El mètode real de tots els càntics de grada.</span></li>
-                    <li><span class="nb-term">Freqüència (Hz)</span><span class="nb-def">Vibracions per segon. Bombo: 40-100 Hz (pit). Trompetes: 400-2.000 Hz (tallen el soroll).</span></li>
-                    <li><span class="nb-term">Lo-lo-lo</span><span class="nb-def">Fonètica universal = 100% participació garantida a la grada.</span></li>
-                    <li><span class="nb-term">Press Kit</span><span class="nb-def">Document d'identitat complet del club: escut + lema + historia + beat + himne.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🎮 ACCÉS AL JOC</h3>
-                <p>Prem el botó. El joc s'obre en una nova finestra. Quan acabis, torna aquí i marca el check.</p>
-                <button class="btn-glitch" onclick="openLink('fake_o_no')">🚀 OBRIR FAKE O NO?</button>
-
-                <h3 style="margin-top:25px;">📋 CHECKLIST FINAL DEL PRESS KIT</h3>
-                <p>Comprova que tens les 6 peces llestes. Si falta alguna, torna a la sessió corresponent.</p>
-                <div id="pre-matchday-check" class="pre-matchday-check">
-                    <!-- JS INJECTA estat de les 6 peces -->
-                </div>
-                <p class="save-hint">📝 Aquesta sessió no genera peça pròpia — valida les 6 existents.</p>
-            </div>
-        `,
-        quiz: [
-            { q: "Quin és l'objectiu de Fake o No?", options: ["Afinar el reconeixement audiovisual", "Guanyar punts", "Perdre el temps"], correct: 0 },
-            { q: "Si no tens alguna peça del Press Kit, què has de fer?", options: ["Passar de tot", "Tornar a la sessió i completar-la", "Inventar-te-la al Match Day"], correct: 1 }
-        ]
-    },
-
-    // ---------- S10 ----------
-    {
-        id: "S10",
-        title: "MATCH DAY · ESTRENA",
-        desc: "Presentació pública del Press Kit complet.",
-        duration: "1h",
-        pressKitPiece: null,
-        hubGameKey: null,
-        objectives: [
-            "Obrir el Press Kit consolidat (stadium.html)",
-            "Presentar el club davant la classe",
-            "Reproduir el himne final",
-            "🏆 OBJECTIU FINAL: ENTREGA DEL PRESS KIT"
-        ],
-        briefing: `
-            <h4>🏟️ INTEL · ACÚSTICA I REVERBERACIÓ</h4>
-            <p>Un estadi no és una sala de concerts. La reverberació natural crea un mur sonor que triga a morir — el que anomenem <strong>efecte boira de so</strong>. Això és el que fa que els himnes semblin més grans del que són.</p>
-            <p>Avui toca presentar. Cada alumne/grup obre el seu Press Kit a <strong>stadium.html</strong>, el projecta, i reprodueix el himne de BandLab. La classe aplaudeix i cada club queda fundat oficialment.</p>
-
-            <div class="sa-callout sa-notebook">
-                <h4>📓 APUNTS MÍNIMS · COPIA AIXÒ A LA LIBRETA</h4>
-                <ul class="notebook-list">
-                    <li><span class="nb-term">Reverberació</span><span class="nb-def">El so rebota a les parets i tarda a desaparèixer. A un estadi pot durar 2-4 segons → crea un "eco" natural que amplia el so.</span></li>
-                    <li><span class="nb-term">Efecte boira de so</span><span class="nb-def">La superposició de sons directes + sons reverberats → l'himne sona més massiu en directe que en gravació.</span></li>
-                    <li><span class="nb-term">Press Kit</span><span class="nb-def">Document professional d'identitat d'un club esportiu. Conté: escut, colors, lema, historia, equipacions i himne.</span></li>
-                    <li><span class="nb-term">Acta de fundació</span><span class="nb-def">El document final que "oficialitza" la creació d'un club. El vostre Press Kit és la vostra acta de fundació.</span></li>
-                </ul>
-            </div>
-
-            <div class="theory-tool">
-                <h3>🏆 OBRE EL PRESS KIT</h3>
-                <p>Prem el botó per anar a l'editor final. Allà pots revisar i completar les dades que vulguis abans de generar l'acta de fundació.</p>
-                <button class="btn-glitch" onclick="window.location.href='stadium.html'">⚽ OBRIR STADIUM GENERATOR</button>
-            </div>
-        `,
-        quiz: [],
-        gameType: "stadium_link"
-    }
-];
-
-// =============================================================
-// VAR QUESTIONS — banc per al repàs del joc VAR Musical.
-// =============================================================
-const VAR_QUESTIONS = [
-    // S1 · Ritme & Ostinato
-    { t: "L'ostinato és un patró rítmic que es repeteix.", v: true },
-    { t: "El 'pum-pum-clap' de Queen és un exemple d'ostinato.", v: true },
-    { t: "La psicoacústica estudia com el so ens influeix emocionalment.", v: true },
-    { t: "L'instint de ramat fa que les grades se sincronitzin soles.", v: true },
-    { t: "BPM vol dir 'Bombos Per Minut'.", v: false },
-    // S2 · Barroc & Himnes
-    { t: "L'himne de la Champions té origen en Händel (Barroc).", v: true },
-    { t: "Una cadència V-I és una resolució cap a l'acord estable.", v: true },
-    { t: "Les trompetes naturals no tenen pistons.", v: true },
-    { t: "El Barroc és música del segle XX.", v: false },
-    // S3-S4 · Identitat
-    { t: "Un bon escut és reconeixible a 100 metres de distància.", v: true },
-    { t: "Un lema ha de tenir com a màxim 6 paraules.", v: true },
-    { t: "L'àliga sol simbolitzar llibertat i visió.", v: true },
-    { t: "Un club pot tenir 10 colors dominants sense problema.", v: false },
-    // S5 · Contrafactum
-    { t: "Contrafactum vol dir crear una melodia totalment nova.", v: false },
-    { t: "Reutilitzar una melodia coneguda és una tradició de fa 500 anys.", v: true },
-    { t: "Les restriccions creatives ajuden a superar el folio en blanc.", v: true },
-    // S6-S8 · Producció
-    { t: "120 BPM és el tempo de marxa universal per a grada.", v: true },
-    { t: "Un himne ha de tenir com a mínim 2 pistes de veu (lletra + cor).", v: true },
-    { t: "Els bombos es noten sobretot al pit, no a l'orella.", v: true },
-    { t: "El 'Lo-lo-lo' trenca la barrera de l'idioma.", v: true },
-    // S9-S10 · Press Kit
-    { t: "El Press Kit és l'acta de fundació del club.", v: true },
-    { t: "Un himne vàlid ha de durar entre 20 i 60 segons.", v: true },
-    { t: "L'efecte boira de so és la reverberació llarga d'un estadi.", v: true }
-];
-
-// =============================================================
-// MENTOR DATA — diàleg del Cap de Grada.
-// =============================================================
-const MENTOR_DATA = {
-    expertName: "CAP DE GRADA",
-    greeting: "Ei! Aquí no volem turistes. Vens a aprendre a fer un himne que duri o només a mirar?",
+  /* ==================== MAPA CONCEPTUAL GLOBAL ====================
+     Un unic mapa per tota la SA. Cada node porta "session": a la pestanya
+     "Mapa" de cada sessio es veu l'esquelet complet, pero nomes els nodes
+     de sessions <= actual estan il.luminats. */
+  globalMap: {
+    central: "La banda sonora de l'estadi · Música i Esport",
     nodes: [
-        {
-            id: "start",
-            text: "Què és el més important a la grada?",
-            options: [
-                { text: "Tenir la veu més bonica", next: "fail_voice" },
-                { text: "Ritme compartit i actitud", next: "q2" }
-            ]
-        },
-        {
-            id: "fail_voice",
-            text: "No som a l'òpera. A la grada crides i t'hi deixes la gola. Torna-hi.",
-            options: [{ text: "D'acord", next: "start" }]
-        },
-        {
-            id: "q2",
-            text: "Com ha de ser una cançó per a 50.000 persones?",
-            options: [
-                { text: "Simple i repetitiva", next: "q3" },
-                { text: "Llarga i complexa", next: "fail_complex" }
-            ]
-        },
-        {
-            id: "fail_complex",
-            text: "Si la gent no la pot memoritzar en 10 segons, no funciona. Comença de nou.",
-            options: [{ text: "D'acord", next: "start" }]
-        },
-        {
-            id: "q3",
-            text: "D'on surten les paraules del teu càntic?",
-            options: [
-                { text: "Me les invento ara", next: "fail_blank" },
-                { text: "Del meu Press Kit (barri, lema, símbol)", next: "win" }
-            ]
-        },
-        {
-            id: "fail_blank",
-            text: "Aquí és on cauen tots. Si parteixes de zero, no acabes. Usa el teu Press Kit.",
-            options: [{ text: "Ara ho entenc", next: "q3" }]
-        },
-        {
-            id: "win",
-            text: "Ara parles com un de casa. Benvingut a la grada.",
-            options: [{ text: "Som-hi!", next: "close" }]
-        }
+{ session: 1, icon: "🎺", label: "Música i esport", detail: ["<b>Himnes</b>: donen identitat, sonen a l'entrada dels equips.", "<b>Càntics de grada</b>: el motor emocional, els crea la grada.", "<b>Música d'entrenament</b>: regula l'esforç.", "<b>Celebracions</b>: cada gol té la seva banda sonora."] },
+      { session: 1, icon: "🥁", label: "Psicoacústica", detail: ["<b>BPM</b>: cor en repòs ≈ 70; marxa militar ≈ 120.", "<b>Ostinato</b>: patró curt repetit sense parar (el PUM-PUM-CLAP de Queen).", "<b>Psicoacústica</b>: com el so afecta el cervell i el comportament.", "<b>Sincronia de fase</b>: amb un BPM estable, la gent s'uneix sola."] },
+
+      { session: 2, icon: "👑", label: "De la coronació a l'estadi", detail: ["<b>1727</b>: Händel compon «Zadok the Priest» per coronar Jordi II.", "<b>1992</b>: Tony Britten l'adapta per encàrrec de la UEFA.", "Cada nit de Champions sona a tots els estadis."] },
+      { session: 2, icon: "🎻", label: "Les armes del Barroc", detail: ["<b>Barroc</b> (1600-1750): brillant, contrastat, molt expressiu.", "<b>Cadència V-I</b>: l'oïda la percep com a triomf.", "<b>Contrast dinàmic</b>: de suau a fort de cop, emoció sobtada.", "<b>Trompetes naturals</b>: sense pistons, tallen el soroll."] },
+
+      { session: 3, icon: "🛡️", label: "El timbre visual", detail: ["La personalitat d'un símbol: reconeixible en <b>1 segon</b>.", "<b>Regla dels 2 colors</b>: màxim 2 dominants + 1 accent.", "<b>Contrast</b>: alt contrast = l'escut es llegeix des de l'altra punta.", "<b>Símbol únic</b>: un element dominant amb significat."] },
+      { session: 3, icon: "📜", label: "El relat sagrat", detail: ["<b>Leitmotiv</b>: motiu curt que identifica algú sense veure'l.", "<b>Relat fundacional</b>: qui + per què + contra qui.", "<b>Lema</b>: ≤ 6 paraules i cridable. Més de 6 ja és un discurs.", "<b>Mitologia de club</b>: rivals, miracles i tradicions."] },
+
+      { session: 4, icon: "✍️", label: "Contrafactum", detail: ["Posar <b>lletra nova</b> sobre una melodia existent.", "Es feia ja al Renaixement, i cada diumenge a totes les grades.", "<b>Mad Libs</b>: plantilla amb forats que omples amb el que ja tens.", "No crees del no-res: <b>executes</b>."] },
+      { session: 4, icon: "🪜", label: "Les 4 restriccions", detail: ["Màxim <b>8 paraules</b> per vers.", "Ha de rimar en <b>parells (AABB)</b> o <b>creuada (ABAB)</b>.", "El nom del club hi surt almenys <b>2 vegades</b>.", "Inclou almenys un <b>Lo-lo-lo</b>.", "La restricció mata el foli en blanc."] },
+
+      { session: 5, icon: "📻", label: "Freqüències que tallen", detail: ["<b>40-100 Hz</b>: bombos i greus. No els sents: els notes al pit.", "<b>100-400 Hz</b>: el cos del càntic.", "<b>200-800 Hz</b>: el brillant de la grada.", "<b>400-2.000 Hz</b>: trompetes, on l'oïda és més sensible."] },
+      { session: 5, icon: "🗣️", label: "El Lo-lo-lo universal", detail: ["La <b>L</b> flueix sense esforç: cap oclusiva dura.", "La <b>O</b> és oberta i projecta sense cansar la gola.", "<b>Cap idioma</b>: el turista canta igual que el del barri.", "A alçades diferents neix un cor sense director."] },
+      { session: 5, icon: "🎚️", label: "De l'ostinato a l'himne", detail: ["<b>Beat</b>: el ritme base a 120 BPM.", "<b>Veu principal</b>: la lletra de la Fàbrica de Càntics.", "<b>Cor</b>: el Lo-lo-lo doblat per simular multitud.", "<b>Mescla</b>: beat 60% · veu 100% · cor 70%.", "Durada vàlida: entre 20 i 60 segons."] }
     ]
+  },
+
+  sessions: [
+    /* ==================== SESSIÓ 1 ==================== */
+    {
+      id: "s1",
+      number: 1,
+      code: "EXP-01",
+      title: "El Batec de la Grada",
+      subtitle: "Psicoacústica i Ostinato",
+      icon: "🥁",
+      accent: "#0E9AA7",
+      summary: "Per què una grada sincronitza sola: BPM, ostinato i l'instint de ramat.",
+      jocs: [
+        { title: "L'Onada Perfecta", icon: "🌊", type: "Rhythm tapper", url: "games/onada_perfecta/index.html" },
+        { title: "Tempo Racer d'Estadi", icon: "🏁", type: "Dedueix el BPM", url: "games/tempo_racer/index.html" }
+      ],
+      pages: [
+        {
+          label: "La connexió",
+          blocks: [
+            { type: "lead", text: "Per què cap gran final comença en silenci? Perquè la música converteix un partit en un ritual. Abans de tocar cap instrument, escoltem on viu la música dins de l'esport." },
+            { type: "grid", items: [
+              { icon: "🏟️", title: "Himnes", text: "Donen <strong>identitat</strong>: sonen a l'entrada dels equips i posen la pell de gallina." },
+              { icon: "📣", title: "Càntics de grada", text: "Són el <strong>motor emocional</strong>: la grada els crea i els repeteix per empènyer l'equip." },
+              { icon: "🎧", title: "Música d'entrenament", text: "Regula l'<strong>esforç</strong>: el ritme marca la intensitat de l'exercici." },
+              { icon: "🎆", title: "Celebracions", text: "Marquen la <strong>victòria</strong>: cada gol té la seva banda sonora." }
+            ]},
+            { type: "image", src: "assets/img/grada_kop.jpg",
+              alt: "La grada del Kop a Anfield plena de seguidors",
+              caption: "El Kop d'Anfield (Liverpool): milers de veus cantant com una de sola, sense director ni assaig.",
+              credit: "geograph.org.uk · Wikimedia Commons · CC BY-SA 2.0" },
+            { type: "aside", text: "Molts atletes d'elit competeixen amb auriculars fins a l'últim segon: utilitzen la música per controlar el ritme cardíac i entrar en «la zona» de concentració màxima." }
+          ]
+        },
+        {
+          label: "Psicoacústica",
+          blocks: [
+            { type: "lead", text: "Per què 50.000 persones canten igual sense haver assajat? Quan el cervell detecta un ritme clar i estable, activa el mode ramat: el «jo» s'apaga i apareix el «nosaltres»." },
+            { type: "grid", items: [
+              { icon: "⏱️", title: "BPM", text: "<strong>Beats Per Minut</strong>: la velocitat d'un ritme. Cor en repòs ≈ 70 BPM · marxa militar ≈ 120 BPM." },
+              { icon: "🔁", title: "Ostinato", text: "Patró rítmic <strong>curt que es repeteix</strong> sense parar. Ex: el PUM-PUM-CLAP de «We Will Rock You» (Queen)." },
+              { icon: "🧠", title: "Psicoacústica", text: "Ciència que estudia <strong>com el so afecta el cervell</strong> i el comportament humà." },
+              { icon: "🌊", title: "Sincronia de fase", text: "Quan el cervell detecta un BPM estable, la gent <strong>s'uneix al ritme</strong> de forma automàtica." }
+            ]},
+            { type: "aside", text: "L'ostinato no és música decorativa: és energia mecànica. Un patró curt i repetit crea un estat de trànsit col·lectiu — per això cap grada del món canta cançons complicades." },
+            { type: "game", icon: "🌊", title: "Simulador · Sincronia de Grada", desc: "Engega un ostinato i puja l'acoblament: mira en 3D com milers d'espectadors passen del caos a un sol batec (mode ramat). Prova un patró massa complex i comprova que mai sincronitza.", url: "Sincronia_Grada/index.html" },
+            { type: "activity", code: "1.1", title: "El pols de la classe", objectiu: "Sentir la sincronia de fase en directe.", enunciat: "Una persona comença un ostinato picant a la taula (ex: PUM-PUM-CLAP). Sense dir res, la resta s'hi va afegint quan el «senti». Cronometreu quant triga tota la classe a sincronitzar-se. Després proveu-ho amb un patró llarg i complicat: què passa?" }
+          ]
+        },
+        {
+          label: "El teu ritme",
+          blocks: [
+            { type: "text", text: "Cada club del món té un batec propi. Avui crearàs el teu: un <strong>ostinato de dos compassos</strong> amb bombo i clap. Aquest patró serà la <strong>primera peça del teu Press Kit</strong> i el reutilitzaràs quan produïm el beat a BandLab." },
+            { type: "game", icon: "🥁", title: "Simulador · Sequenciador d'Ostinato", desc: "Activa passos de bombo i clap, tria el BPM i escolta el teu patró. Quan t'agradi, desa'l com a Ritme Base del club.", url: "Sequenciador_Ostinato/index.html" },
+            { type: "aside", text: "El tempo ideal de grada és entre 100 i 130 BPM. Per sobre de 140, la gent no pot picar de mans tan ràpid i el càntic es desfà." }
+          ]
+        },
+        {
+          label: "🗺️ Mapa",
+          blocks: [
+            { type: "map-global", session: 1 }
+          ]
+        }
+      ]
+    },
+
+    /* ==================== SESSIÓ 2 ==================== */
+    {
+      id: "s2",
+      number: 2,
+      code: "EXP-02",
+      title: "Naix una Llegenda",
+      subtitle: "Barroc, Händel i l'Himne de la Champions",
+      icon: "🏆",
+      accent: "#3B82F6",
+      summary: "D'on surt l'himne de la Champions: el Barroc, la cadència V-I i les trompetes que tallen el soroll.",
+      jocs: [
+        { title: "Simon Barroc", icon: "🎺", type: "Memòria auditiva", url: "games/simon_barroc/index.html" }
+      ],
+      pages: [
+        {
+          label: "L'himne de la Champions",
+          blocks: [
+            { type: "lead", text: "L'himne més famós de l'esport mundial no és modern: és una adaptació d'una peça barroca de fa 300 anys." },
+            { type: "flow", title: "De la coronació d'un rei a l'estadi", steps: [
+              { icon: "👑", name: "Händel · 1727", text: "Compon «Zadok the Priest» per a la coronació del rei Jordi II." },
+              { icon: "🎼", name: "Tony Britten · 1992", text: "L'adapta per encàrrec de la UEFA per crear l'himne oficial." },
+              { icon: "🏟️", name: "Cada nit de Champions", text: "Sona a tots els estadis: «The chaaampions!»" }
+            ]},
+            { type: "image", src: "assets/img/handel.jpg", contain: true,
+              alt: "Retrat de Georg Friedrich Händel",
+              caption: "Georg Friedrich Händel: el compositor barroc que, sense saber-ho, va escriure la banda sonora del futbol europeu.",
+              credit: "Balthasar Denner · Wikimedia Commons · domini públic" },
+            { type: "grid", items: [
+              { icon: "🏛️", title: "Barroc", text: "Estil musical (1600–1750). Sons brillants, contrast fort i molt expressiu. <strong>Händel, Bach, Vivaldi</strong>." },
+              { icon: "🎯", title: "Cadència V-I", text: "Dos acords que <strong>resolen la tensió</strong> musical. L'oïda la percep com a triomf: sona a «ja hem guanyat!»." },
+              { icon: "🔊", title: "Contrast dinàmic", text: "Canvi brusc de <strong>piano (suau) a forte (fort)</strong>. Crea emoció sobtada i efecte dramàtic." },
+              { icon: "🎺", title: "Trompetes naturals", text: "Sense pistons. So <strong>brillant i penetrant</strong> que talla el soroll de 50.000 persones." }
+            ]},
+            { type: "image", src: "assets/img/trompeta_barroca.jpg", contain: true,
+              alt: "Rèplica d'una trompeta natural barroca",
+              caption: "Una trompeta natural (rèplica barroca): sense pistons, tot depèn dels llavis de l'intèrpret.",
+              credit: "Wikimedia Commons · CC BY-SA 3.0" }
+          ]
+        },
+        {
+          label: "Escolta activa",
+          blocks: [
+            { type: "quote", text: "La música èpica no és casualitat: és enginyeria emocional amb 300 anys d'ofici." },
+            { type: "image", src: "assets/img/champions_ceremony.jpg",
+              alt: "Cerimònia d'obertura d'una final de la Champions League",
+              caption: "Cerimònia d'obertura de la final de la Champions (2010): l'himne de Händel/Britten sonant al centre del camp.",
+              credit: "Flickr · Wikimedia Commons · CC BY 2.0" },
+            { type: "factbox", title: "Els 3 talls d'avui", items: [
+              "<strong>Händel · Zadok the Priest</strong> — fixa't en la pujada lenta inicial: quasi un minut de tensió abans de l'explosió del cor.",
+              "<strong>Tony Britten · UEFA Champions Anthem</strong> — troba la cadència V-I final: el moment «triomf absolut».",
+              "<strong>Pachelbel · Cànon en D</strong> — detecta el cicle que es repeteix: un ostinato harmònic de fa 340 anys."
+            ]},
+            { type: "activity", code: "2.1", title: "Detectius del clímax", objectiu: "Localitzar el moment de màxima tensió i la seva resolució en cada peça.", enunciat: "Escoltem els 3 talls a classe. Per a cadascun, apunta: en quin moment (minut:segon) arriba el clímax èpic? Què el prepara: pujada de volum, més instruments, silenci previ? Comparem respostes." },
+            { type: "aside", text: "El «Zadok the Priest» s'ha interpretat a totes les coronacions britàniques des de 1727. Quan la UEFA volia que la Champions sonés a «reialesa del futbol», va anar directa a buscar-lo." }
+          ]
+        },
+        {
+          label: "🗺️ Mapa",
+          blocks: [
+            { type: "map-global", session: 2 }
+          ]
+        }
+      ]
+    },
+
+    /* ==================== SESSIÓ 3 ==================== */
+    {
+      id: "s3",
+      number: 3,
+      code: "EXP-03",
+      title: "La Identitat del Club",
+      subtitle: "Escut, Colors i Relat Sagrat",
+      icon: "🛡️",
+      accent: "#34D399",
+      summary: "El timbre visual d'un escut, la psicologia del color i la mitologia fundacional del club.",
+      jocs: [
+        { title: "De Qui És Aquest Leitmotiv?", icon: "🎬", type: "So i identitat", url: "games/leitmotiv/index.html" },
+        { title: "Kings of Sound", icon: "👑", type: "Identitat de marca", url: "games/extra/kings/index.html" }
+      ],
+      pages: [
+        {
+          label: "El timbre visual",
+          blocks: [
+            { type: "lead", text: "L'escut és la «cara sonora» visual del club. Igual que reconeixes una flauta d'un violí pel timbre, has de reconèixer un escut en 1 segon i a 100 metres de distància." },
+            { type: "grid", items: [
+              { icon: "👁️", title: "Timbre visual", text: "La personalitat d'un símbol: allò que el fa <strong>reconeixible en 1 segon</strong>. La ratlla d'Adidas, la poma d'Apple." },
+              { icon: "🎨", title: "Regla dels 2 colors", text: "Màxim <strong>2 colors dominants</strong> + 1 accent opcional. Més colors = menys impacte." },
+              { icon: "◐", title: "Contrast", text: "Diferència de lluminositat entre colors. <strong>Alt contrast</strong> = l'escut es llegeix des de l'altra punta de la grada." },
+              { icon: "⭐", title: "Símbol únic", text: "<strong>1 element dominant</strong> amb significat, no sis coses apilades." }
+            ]},
+            { type: "image", src: "assets/img/tifo_ultras.jpg",
+              alt: "Tifo desplegat per una grada d'ultres",
+              caption: "Un tifo: la grada convertida en identitat visual pura. Colors, símbol i missatge llegibles en un segon des de l'altra punta de l'estadi.",
+              credit: "Andygug · Wikimedia Commons · CC BY-SA 3.0" },
+            { type: "factbox", title: "Què diu cada símbol", items: [
+              "🦁 Lleó → força i coratge",
+              "🦅 Àliga → llibertat i visió",
+              "🏰 Castell → resistència i arrels",
+              "⚔️ Espases → honor i batalla",
+              "⚓ Àncora → port, origen, fidelitat",
+              "🐲 Drac → llegenda i por al rival"
+            ]},
+            { type: "activity", code: "3.1", title: "Dissenya l'escut", objectiu: "Crear la identitat visual del teu club aplicant les regles del timbre visual.", enunciat: "Dissenya l'escut del teu club: 1 símbol amb significat + 2 colors d'alt contrast. Pots fer-lo amb IA, amb Canva o amb llapis i paper (i fer-li una foto). Prova del cotó: ensenya'l 1 segon a un company — si no sap dir què hi ha, simplifica'l." }
+          ]
+        },
+        {
+          label: "El relat sagrat",
+          blocks: [
+            { type: "lead", text: "Els clubs amb ànima tenen un relat fundacional: qui els va fundar, per què, contra qui, amb quin somni. Sense història, un club només és una samarreta." },
+            { type: "grid", items: [
+              { icon: "🎬", title: "Leitmotiv", text: "Motiu curt que es repeteix per identificar algú. La <strong>marxa imperial</strong> sona = Darth Vader apareix, encara que no el vegis." },
+              { icon: "📜", title: "Relat fundacional", text: "La història d'origen: <strong>qui + per què + contra qui</strong>. Dona ànima a tot el que fa el club." },
+              { icon: "🗣️", title: "Lema (war cry)", text: "Frase de <strong>≤ 6 paraules</strong> que es pugui cridar. Si necessites més de 6, no és un lema: és un discurs." },
+              { icon: "🕯️", title: "Mitologia de club", text: "Rivals, miracles i tradicions compartides que fan sentir la grada <strong>part d'una cosa més gran</strong>." }
+            ]},
+            { type: "aside", text: "El «You'll Never Walk Alone» del Liverpool ve d'un musical de Broadway de 1945. La grada el va adoptar als anys 60... i avui és impossible imaginar Anfield sense ell." },
+            { type: "game", icon: "📜", title: "Simulador · Generador de Relat", desc: "Construeix la mitologia del teu club pas a pas: nom, lema, origen, rival històric i barri. Tot queda desat al teu Press Kit.", url: "Generador_Relat/index.html" }
+          ]
+        },
+        {
+          label: "🗺️ Mapa",
+          blocks: [
+            { type: "map-global", session: 3 }
+          ]
+        }
+      ]
+    },
+
+    /* ==================== SESSIÓ 4 ==================== */
+    {
+      id: "s4",
+      number: 4,
+      code: "EXP-04",
+      title: "La Fàbrica de Càntics",
+      subtitle: "Contrafactum i Restriccions Creatives",
+      icon: "✍️",
+      accent: "#8B5CF6",
+      summary: "El secret dels càntics reals: melodia reciclada, plantilla amb forats i quatre regles que maten el foli en blanc.",
+      jocs: [
+        { title: "Rimadoku de Grada", icon: "🧩", type: "Puzzle de rimes", url: "games/rimadoku/index.html" },
+        { title: "Sala VOR · VAR Musical", icon: "🖥️", type: "Veritat o mentida", url: "games/var_musical/index.html" }
+      ],
+      pages: [
+        {
+          label: "El secret dels càntics",
+          blocks: [
+            { type: "lead", text: "Secret que ningú explica: quasi cap càntic de grada és original. Tots agafen una melodia coneguda i li canvien la lletra. Això es diu contrafactum i té 500 anys d'història." },
+            { type: "grid", items: [
+              { icon: "♻️", title: "Contrafactum", text: "Posar <strong>lletra nova sobre una melodia existent</strong>. Es feia ja al Renaixement — i cada diumenge a totes les grades del món." },
+              { icon: "🧩", title: "Mad Libs", text: "Plantilla amb forats ([NOM_CLUB], [BARRI]...) que <strong>s'omple amb dades que ja tens</strong>. No crees del no-res: executes." },
+              { icon: "📏", title: "Restricció creativa", text: "Regla que <strong>limita les opcions</strong> i elimina el bloqueig del foli en blanc. Ex: màxim 8 paraules per vers." },
+              { icon: "🎼", title: "Rima AABB / ABAB", text: "AABB: rimen els versos <strong>consecutius</strong> (1-2, 3-4). ABAB: rimen els <strong>alterns</strong> (1-3, 2-4)." }
+            ]},
+            { type: "factbox", title: "Melodies base que no fallen mai", items: [
+              "<strong>Seven Nation Army</strong> (The White Stripes, 2003) — la base universal de grada · 124 BPM",
+              "<strong>Go West</strong> (Village People / Pet Shop Boys) — l'origen del «Vamos campeones» · 115 BPM",
+              "<strong>L'Estaca</strong> (Lluís Llach, 1968) — arrel local, força èpica en 3/4",
+              "<strong>Yellow Submarine</strong> (The Beatles, 1966) — coral senzilla, ideal per a veus no entrenades",
+              "<strong>Himne de la Champions</strong> (Händel/Britten) — paròdia directa del referent èpic"
+            ]},
+            { type: "aside", text: "El «Po-po-po-po-po-pó» que va cantar mig planeta al Mundial del 2006 és, nota per nota, el riff de «Seven Nation Army». Els tifosi italians el van adoptar i ja no va marxar mai més." }
+          ]
+        },
+        {
+          label: "Les 4 muletes",
+          blocks: [
+            { type: "text", text: "Avui escriuràs la lletra del teu càntic <strong>sense patir el foli en blanc</strong>. El mètode té 4 passos — i quan arribis al quart, el càntic ja estarà escrit." },
+            { type: "flow", title: "El mètode anti-foli-en-blanc", steps: [
+              { icon: "🎵", name: "1 · Melodia base", text: "Tria un contrafactum de la llista." },
+              { icon: "🧩", name: "2 · Plantilla", text: "Tria una plantilla Mad Libs i omple els forats amb el teu Press Kit." },
+              { icon: "📚", name: "3 · Banc de rimes", text: "Quan t'encallis, consulta el vocabulari servit." },
+              { icon: "✅", name: "4 · Restriccions", text: "Valida la lletra contra les 4 regles." }
+            ]},
+            { type: "factbox", title: "Les 4 restriccions del càntic vàlid", items: [
+              "Màxim <strong>8 paraules per vers</strong>",
+              "Ha de rimar en parells (<strong>AABB</strong>) o creuada (<strong>ABAB</strong>)",
+              "El <strong>nom del club</strong> apareix almenys 2 vegades",
+              "Inclou almenys un <strong>Lo-lo-lo</strong>"
+            ]},
+            { type: "game", icon: "✍️", title: "Simulador · Fàbrica de Càntics", desc: "Tria melodia i plantilla, omple els forats amb les dades del teu club, consulta el banc de rimes i valida les 4 restriccions. La lletra queda desada al Press Kit.", url: "Fabrica_Cantics/index.html" }
+          ]
+        },
+        {
+          label: "🗺️ Mapa",
+          blocks: [
+            { type: "map-global", session: 4 }
+          ]
+        }
+      ]
+    },
+
+    /* ==================== SESSIÓ 5 ==================== */
+    {
+      id: "s5",
+      number: 5,
+      code: "EXP-05",
+      title: "La Veu de l'Estadi",
+      subtitle: "Freqüències, Lo-lo-lo i Producció",
+      icon: "🎙️",
+      accent: "#FF6B6B",
+      summary: "Per què les trompetes tallen el soroll, per què el Lo-lo-lo és universal i com es produeix l'himne a BandLab.",
+      jocs: [
+        { title: "The Capo · Atmosphere Simulator", icon: "📣", type: "Dirigeix la grada", url: "games/extra/capo/index.html" },
+        { title: "Mercato Manager", icon: "⚽", type: "Fitxa instruments", url: "games/extra/mercato/index.html" }
+      ],
+      pages: [
+        {
+          label: "Freqüències que tallen",
+          blocks: [
+            { type: "lead", text: "Per què trompetes i no flautes a un estadi? Cada so ocupa una franja de freqüències, i quan 50.000 persones criden, només sobreviuen els que saben on col·locar-se." },
+            { type: "factbox", title: "El mapa de freqüències de l'estadi", items: [
+              "<strong>Bombos i greus · 40–100 Hz</strong> — no els sents: els notes al pit, com les explosions al cinema",
+              "<strong>Veus greus · 100–400 Hz</strong> — el cos del càntic",
+              "<strong>Veus agudes i infantils · 200–800 Hz</strong> — el brillant de la grada",
+              "<strong>Trompetes · 400–2.000 Hz</strong> — la franja on l'oïda humana és més sensible: tallen el soroll com un ganivet"
+            ]},
+            { type: "image", src: "assets/img/ones_freq.svg", contain: true,
+              alt: "Ones sinusoïdals de diferents freqüències",
+              caption: "A més freqüència (ones més juntes), més agut és el so.",
+              credit: "Wikimedia Commons · domini públic" },
+            { type: "grid", items: [
+              { icon: "〰️", title: "Hz (Hertz)", text: "Vibracions per segon. <strong>Més Hz = so més agut</strong>." },
+              { icon: "🔪", title: "Freqüència de tall", text: "La franja on un instrument <strong>es fa sentir per sobre</strong> del soroll ambient." }
+            ]},
+            { type: "game", icon: "🔊", title: "Simulador · El Mur de So", desc: "Sobre el llit de soroll de la grada, encén bombo, veu i trompeta i mira l'espectre FFT en viu: quan comparteixen franja s'emmascaren. Repte: mou la freqüència de tall perquè la trompeta talli el mur.", url: "Mur_de_So/index.html" },
+            { type: "activity", code: "5.1", title: "El bombo al pit", objectiu: "Sentir físicament la diferència entre greus i aguts.", enunciat: "Posa una cançó amb el volum alt i tapa't les orelles amb els palmells. El que continua arribant és el greu (el bombo): no entra per l'orella, entra pel cos. Això és el que notes al pit a l'estadi." }
+          ]
+        },
+        {
+          label: "Lo-lo-lo universal",
+          blocks: [
+            { type: "lead", text: "El «Lo-lo-lo» no és mandra: és fonètica universal. És l'única lletra que garanteix el 100% de participació de la grada." },
+            { type: "grid", items: [
+              { icon: "👄", title: "La consonant L", text: "És <strong>fàcil per a tothom</strong>: no té oclusiva dura, flueix sense esforç." },
+              { icon: "⭕", title: "La vocal O", text: "És <strong>oberta i sonora</strong>: projecta la veu sense cansar la gola." },
+              { icon: "🌍", title: "Cap idioma", text: "Un turista de qualsevol país <strong>canta igual</strong> que un del barri. Participació garantida." },
+              { icon: "🎶", title: "Polifonia espontània", text: "Quan molta gent fa Lo-lo-lo a <strong>alçades diferents</strong>, neix un cor sense director." }
+            ]},
+            { type: "activity", code: "5.2", title: "Micro-prova coral", objectiu: "Crear una polifonia espontània amb el Lo-lo-lo.", enunciat: "En grups de 4: cada persona fa «Lo-lo-lo» en una alçada diferent (greu, mig-greu, mig, agut) sobre el mateix ritme. Escolteu què passa quan les 4 capes sonen alhora. Si ho gravéssim amb 4 pistes a BandLab, tindríem una base coral llesta." }
+          ]
+        },
+        {
+          label: "Producció a BandLab",
+          blocks: [
+            { type: "lead", text: "Un himne de grada mai és una sola veu: sempre hi ha capes. A BandLab convertiràs el teu ostinato en un beat produït i hi gravaràs la lletra i el cor." },
+            { type: "flow", title: "De l'ostinato a l'himne", steps: [
+              { icon: "🥁", name: "Beat", text: "Replica el teu Ritme Base amb la Drum Machine a 120 BPM." },
+              { icon: "🎤", name: "Veu principal", text: "Grava la lletra de la Fàbrica de Càntics." },
+              { icon: "👥", name: "Cor", text: "Grava el Lo-lo-lo i dobla la pista per simular multitud." },
+              { icon: "🎚️", name: "Mescla", text: "Beat 60% · Veu 100% · Cor 70%." }
+            ]},
+            { type: "grid", items: [
+              { icon: "🎛️", title: "Drum machine", text: "Instrument electrònic <strong>programable</strong> que simula percussió. Cada casella de la graella = un pas del compàs." },
+              { icon: "🎚️", title: "Pistes (tracks)", text: "Cada <strong>capa de so independent</strong>. Beat + veu + cor = mínim 3 pistes." },
+              { icon: "👥", title: "Doblatge vocal", text: "Gravar la mateixa melodia <strong>dues o més vegades</strong> superposades: sona com si cantés més gent." },
+              { icon: "⏳", title: "Durada vàlida", text: "Entre <strong>20 i 60 segons</strong>. Massa curt no arrenca; massa llarg, la grada el perd." }
+            ]},
+            { type: "image", src: "assets/img/mixing_console.jpg",
+              alt: "Faders d'una taula de mescles d'estudi",
+              caption: "Els faders d'una taula de mescles: cada pista amb el seu volum. La fórmula de grada: beat 60% · veu 100% · cor 70%.",
+              credit: "Flickr · Wikimedia Commons · CC BY 2.0" },
+            { type: "activity", code: "5.3", title: "Produeix l'himne", objectiu: "Muntar el beat i gravar les veus de l'himne del club a BandLab.", enunciat: "A bandlab.com: 1) crea un projecte amb la Drum Machine a 120 BPM i replica el teu Ritme Base; 2) afegeix una pista de veu i grava la teva lletra; 3) afegeix una segona pista amb el Lo-lo-lo doblat; 4) mescla (beat 60% · veu 100% · cor 70%) i comprova que dura entre 20 i 60 segons. Copia l'enllaç públic: és la peça final del Press Kit." },
+            { type: "aside", text: "La reverberació d'un estadi dura entre 2 i 4 segons: el so rebota i triga a morir. Aquest «efecte boira de so» fa que qualsevol himne soni més massiu en directe que a la gravació." }
+          ]
+        },
+        {
+          label: "🗺️ Mapa",
+          blocks: [
+            { type: "map-global", session: 5 }
+          ]
+        }
+      ]
+    }
+  ],
+
+  /* ==================== PROJECTE FINAL ==================== */
+  project: {
+    id: "project",
+    code: "PROJECTE FINAL",
+    title: "Match Day · El Press Kit",
+    subtitle: "L'Acta de Fundació del teu Club",
+    icon: "🏟️",
+    accent: "#e11d48",
+    intro: "La vostra missió és <strong>fundar un club</strong> i presentar-lo al món amb un Press Kit professional: escut, colors, nom, lema, història... i un <strong>himne original</strong> produït a BandLab. El dia de l'estrena (Match Day), cada club es presenta davant la classe i queda fundat oficialment. L'himne és vàlid si compleix les <strong>5 regles</strong>: beat reconeixible · nom del club ≥ 2 vegades · almenys un Lo-lo-lo · durada entre 20 i 60 segons · almenys 1 element del Press Kit a la lletra.",
+    jocs: [
+      { title: "Stadium Generator · Acta de Fundació", icon: "🏟️", type: "Editor del Press Kit", url: "stadium.html" }
+    ],
+    phases: [
+      { icon: "🛡️", name: "Fase 1 · Identitat (Fundar)", place: "A classe", text: "Neix el club. Amb el que has après a J-03: dissenya l'escut (1 símbol + 2 colors d'alt contrast) i completa el Generador de Relat amb el nom, el lema de ≤ 6 paraules, l'origen, el rival històric i el barri.", deliverable: "La fitxa d'identitat completa: escut + nom + lema + relat fundacional." },
+      { icon: "✍️", name: "Fase 2 · El Càntic (Escriure)", place: "A classe", text: "La lletra de l'himne. Amb la Fàbrica de Càntics: tria la melodia base (contrafactum), omple la plantilla amb les dades del teu club i valida les 4 restriccions. Recorda: no crees del no-res — executes.", deliverable: "La lletra del càntic validada amb les 4 restriccions." },
+      { icon: "🎛️", name: "Fase 3 · Producció (Gravar)", place: "A classe i a casa", text: "L'himne pren cos a BandLab: beat amb el teu Ritme Base a 120 BPM, pista de veu amb la lletra i pista de cor amb el Lo-lo-lo doblat. Mescla 60/100/70 i comprova la durada (20–60 s).", deliverable: "L'enllaç públic de BandLab amb l'himne complet." },
+      { icon: "🏆", name: "Fase 4 · Match Day (Estrenar)", place: "A classe", text: "El gran dia. Obre el Stadium Generator, revisa totes les dades del Press Kit i genera l'Acta de Fundació. Presenta el club davant la classe i fes sonar l'himne. La classe aplaudeix: el club queda fundat oficialment.", deliverable: "El Press Kit complet presentat + l'himne sonant al Match Day." }
+    ]
+  },
+
+  /* ==================== REPÀS / EXAMEN ==================== */
+  glossary: {
+    id: "glossary",
+    code: "REPÀS DE LA SA",
+    title: "Glossari Resum",
+    subtitle: "L'avaluació de la SA · Omplir buits",
+    icon: "📖",
+    accent: "#0E9AA7",
+    intro: "Fes el glossari resum de la SA (exercici d'omplir buits). Quan el tinguis acabat, munta una captura de pantalla amb el nom i la nota a la tasca del Moodle. Després fes els jocs que més t'agradin de la SA per repassar.",
+    note: "Aquest glossari funciona com l'examen de la Situació d'Aprenentatge.",
+    jocs: [
+      { title: "Glossari: Música i Esport", icon: "📝", type: "Omplir buits", url: "games/glossari/index.html" },
+      { title: "Fake o No?", icon: "🤖", type: "Repàs audiovisual", url: "fake_o_no/index.html" }
+    ]
+  },
+
+  /* ==================== AVENTURA FINAL (aventura_examen) ==================== */
+  adventure: {
+    id: "aventura_examen",
+    code: "AVENTURA FINAL",
+    title: "Nit de Derbi",
+    subtitle: "El repàs jugable de la SA",
+    icon: "🏟️",
+    accent: "#FACC15",
+    image: "games/aventura_examen/card_aventura.png",
+    cardText: "La nit gran: una aventura narrativa que repassa tota la teoria com a director/a de so del club. 8 proves, un codi de megafonia i la teva acreditació.",
+    intro: "Ets director/a de so del club i arriba la nit del derbi. Per encendre l'estadi hauràs d'aplicar <strong>tota la teoria de la SA</strong>: la psicoacústica i l'ostinato, l'himne barroc, la identitat del club, la fàbrica de càntics i la producció de la veu de l'estadi. Cada prova superada revela un dígit del <strong>codi de megafonia</strong> que dispara l'himne.",
+    note: "És el repàs jugable de la SA (complementa el glossari-examen). Sense «Game Over»: si la megafonia s'acobla, una pausa de pocs segons i tornes a provar-ho. En acabar, imprimeix la teva acreditació amb el teu nom.",
+    jocs: [
+      { title: "Nit de Derbi", icon: "🏟️", type: "Aventura · Examen", url: "games/aventura_examen/index.html" }
+    ]
+  }
 };

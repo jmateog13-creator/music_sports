@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fàbrica de Càntics · Música i Esport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --paper: #f7faf7; --card: #ffffff; --ink: #1a2e22; --ink-soft: #5f7a6a;
+  --line: #e3eee6; --accent: #3b82f6; --accent-d: #2563eb; --gold: #d4a017; --green: #16a34a; --coral: #ef4444;
+  --radius: 22px; --radius-s: 14px;
+  --shadow: 0 10px 40px rgba(20, 60, 35, 0.08);
+  --font: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% -5%, rgba(59,130,246,0.09) 0%, transparent 38%),
+    radial-gradient(circle at 92% 8%, rgba(212,160,23,0.08) 0%, transparent 40%);
+  min-height: 100vh; -webkit-font-smoothing: antialiased; padding: 32px 20px 70px;
+}
+.app { max-width: 880px; margin: 0 auto; }
+.head { text-align: center; margin-bottom: 30px; }
+.badge {
+  display: inline-block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px;
+  color: var(--accent-d); background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.3);
+  padding: 6px 14px; border-radius: 100px; margin-bottom: 14px;
+}
+h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; }
+.sub { color: var(--ink-soft); margin-top: 6px; font-size: 0.95rem; max-width: 580px; margin-inline: auto; }
+.step-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; margin-bottom: 22px; }
+.step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.step-num {
+  font-family: var(--mono); font-weight: 700; font-size: 0.8rem; color: #fff;
+  background: var(--accent); width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-head h2 { font-size: 1.1rem; font-weight: 700; }
+.step-head p { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.pick {
+  text-align: left; background: var(--paper); border: 1.5px solid var(--line);
+  border-radius: var(--radius-s); padding: 14px 16px; cursor: pointer; font-family: var(--font);
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+.pick:hover { transform: translateY(-2px); border-color: var(--accent); }
+.pick.sel { border-color: var(--accent); background: rgba(59,130,246,0.06); box-shadow: 0 6px 18px rgba(59,130,246,0.15); }
+.pick h4 { font-size: 0.95rem; font-weight: 700; }
+.pick .artist { font-size: 0.75rem; color: var(--ink-soft); margin-top: 2px; }
+.pick .pat { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-d); margin-top: 8px; letter-spacing: 0.5px; }
+.pick .note { font-size: 0.75rem; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
+.pick pre { font-family: var(--font); font-size: 0.82rem; white-space: pre-wrap; color: var(--ink); margin-top: 8px; line-height: 1.5; }
+.tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+.tok label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1.5px; color: var(--ink-soft); display: block; margin-bottom: 5px; }
+.tok input {
+  width: 100%; font-family: var(--font); font-size: 0.9rem; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 9px 12px; outline: none; transition: border-color 0.15s;
+}
+.tok input:focus { border-color: var(--accent); }
+.tok.auto input { border-color: rgba(22,163,74,0.4); background: rgba(22,163,74,0.05); }
+.tok .src { font-size: 0.65rem; color: var(--green); margin-top: 3px; font-family: var(--mono); }
+.btn {
+  font-family: var(--font); font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer;
+  padding: 13px 26px; border-radius: 100px; transition: transform 0.12s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-gen { background: var(--ink); color: #fff; margin-top: 16px; }
+.btn-save { background: var(--accent); color: #fff; box-shadow: 0 6px 20px rgba(59,130,246,0.3); }
+.rhymes { display: flex; flex-wrap: wrap; gap: 8px; }
+.rh {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 100px;
+  padding: 7px 13px; font-size: 0.8rem; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.rh:hover { border-color: var(--gold); background: rgba(212,160,23,0.08); }
+.rh b { font-family: var(--mono); font-size: 0.68rem; color: var(--gold); margin-right: 5px; }
+textarea#lyrics {
+  width: 100%; font-family: var(--font); font-size: 1rem; line-height: 1.7; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius-s);
+  padding: 16px; outline: none; resize: vertical; min-height: 150px; transition: border-color 0.15s;
+}
+textarea#lyrics:focus { border-color: var(--accent); }
+.checks { margin-top: 16px; display: grid; gap: 8px; }
+.chk {
+  display: flex; align-items: center; gap: 10px; font-size: 0.87rem;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.chk .st { font-size: 1rem; width: 22px; text-align: center; }
+.chk.ok { border-color: rgba(22,163,74,0.5); background: rgba(22,163,74,0.06); }
+.chk.ko { border-color: var(--line); }
+.footer-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+.footer-hint { font-size: 0.8rem; color: var(--ink-soft); flex: 1; min-width: 200px; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; padding: 14px 24px; border-radius: 100px;
+  font-weight: 600; font-size: 0.9rem; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s; box-shadow: 0 12px 30px rgba(0,0,0,0.25); z-index: 10;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="badge">PRESS KIT · LLETRA DEL CÀNTIC</div>
+    <h1>✍️ Fàbrica de Càntics</h1>
+    <p class="sub">Aquí no es crea del no-res: s'executa. Melodia reciclada + plantilla amb forats + rimes servides + 4 regles. Quan arribis al final, el càntic ja estarà escrit.</p>
+  </div>
+
+  <!-- PAS 1 -->
+  <div class="step-panel">
+    <div class="step-head">
+      <span class="step-num">1</span>
+      <div><h2>🎵 Tria la melodia base (contrafactum)</h2><p>Cap càntic de grada inventa la melodia: la reutilitza. Tria la teva.</p></div>
+    </div>
+    <div class="cards" id="melodies"></div>
+  </div>
+
+  <!-- PAS 2 -->
+  <div class="step-panel">
+    <div class="step-head">
+      <span class="step-num">2</span>
+      <div><h2>🧩 Tria la plantilla i omple els forats</h2><p>Els camps en verd venen sols del teu Press Kit. Els altres, decideix-los tu.</p></div>
+    </div>
+    <div class="cards" id="templates"></div>
+    <div class="tokens" id="tokens"></div>
+    <button class="btn btn-gen" id="generate">⚙️ Genera l'esborrany</button>
+  </div>
+
+  <!-- PAS 3 -->
+  <div class="step-panel">
+    <div class="step-head">
+      <span class="step-num">3</span>
+      <div><h2>📚 Banc de rimes</h2><p>Quan t'encallis, pica una paraula per afegir-la al final de la lletra.</p></div>
+    </div>
+    <div class="rhymes" id="rhymes"></div>
+  </div>
+
+  <!-- PAS 4 -->
+  <div class="step-panel">
+    <div class="step-head">
+      <span class="step-num">4</span>
+      <div><h2>✅ Revisió final</h2><p>Edita la lletra lliurement. Les 4 restriccions es comproven soles mentre escrius.</p></div>
+    </div>
+    <textarea id="lyrics" placeholder="Genera l'esborrany al pas 2 o escriu directament aquí..."></textarea>
+    <div class="checks" id="checks"></div>
+    <div class="footer-row">
+      <span class="footer-hint" id="save-hint">Quan les 4 restriccions estiguin en verd, desa la lletra al Press Kit.</span>
+      <button class="btn btn-save" id="save">💾 Desa la lletra al Press Kit</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "sports_club_project";
+  const $ = id => document.getElementById(id);
+
+  /* ---------- dades ---------- */
+  const MELODIES = [
+    { id: "seven_nation", name: "Seven Nation Army", artist: "The White Stripes (2003)", bpm: 124, pattern: "PUM · PUM · PUM-PUM-PUM · PUM · PUM", note: "Base universal de grada. No falla mai." },
+    { id: "go_west", name: "Go West", artist: "Pet Shop Boys / Village People", bpm: 115, pattern: "TA-ra-ra · TA · ra · TA-ra", note: "Base del «Vamos campeones». 4/4 fàcil." },
+    { id: "lestaca", name: "L'Estaca", artist: "Lluís Llach (1968)", bpm: 128, pattern: "3/4 accentuat, tempo de marxa", note: "Arrel local. Força èpica sense forçar-ho." },
+    { id: "yellow_sub", name: "Yellow Submarine", artist: "The Beatles (1966)", bpm: 110, pattern: "Coralla senzilla, 4 compassos", note: "Molt fàcil de memoritzar. Ideal per a veus no entrenades." },
+    { id: "champions", name: "Himne Champions (paròdia)", artist: "Händel / Britten", bpm: 96, pattern: "Cadència V-I barroca", note: "Paròdia directa del referent èpic universal." }
+  ];
+
+  const TEMPLATES = [
+    { id: "estrofa_lolo", name: "Estrofa + Lo-lo-lo", structure: [
+      "Des de [[BARRI]] fins al final,",
+      "portem el [[SIMBOL]] al pit.",
+      "Lo-lo-lo-lo, [[NOM_CLUB]],",
+      "[[VERB]] fins que es faci nit."
+    ]},
+    { id: "crit_resposta", name: "Crit i resposta", structure: [
+      "— Qui som? · [[NOM_CLUB]]!",
+      "— D'on venim? · De [[BARRI]]!",
+      "— Què volem? · [[OBJECTIU]]!",
+      "Lo-lo-lo, [[NOM_CLUB]]!"
+    ]},
+    { id: "himne_epic", name: "Himne èpic curt", structure: [
+      "[[NOM_CLUB]], [[ADJECTIU]] i immortal,",
+      "«[[LEMA]]» és el nostre senyal.",
+      "Lo-lo-lo, fins al final,",
+      "[[NOM_CLUB]], etern i lleial."
+    ]}
+  ];
+
+  const RHYME_BANK = {
+    "-al":   ["final", "lleial", "local", "mortal", "total", "senyal", "ritual", "colossal"],
+    "-or":   ["honor", "amor", "tambor", "valor", "clamor", "furor"],
+    "-ic":   ["èpic", "místic", "clàssic", "màgic", "heroic"],
+    "-ent":  ["valent", "potent", "ardent", "vent"],
+    "-oria": ["victòria", "glòria", "memòria", "història"],
+    "-ins":  ["camins", "dins", "destins", "confins"],
+    "-oc":   ["foc", "joc", "bloc", "xoc", "groc"]
+  };
+
+  const TOKEN_LABELS = {
+    NOM_CLUB: "Nom del club", BARRI: "Barri / ciutat", SIMBOL: "Símbol",
+    LEMA: "Lema", VERB: "Verb (lliure)", ADJECTIU: "Adjectiu (lliure)", OBJECTIU: "Objectiu (lliure)"
+  };
+
+  /* ---------- Press Kit ---------- */
+  let club = {};
+  try { club = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+  const clubName = (club.name && club.name !== "NOM DEL CLUB") ? club.name : "";
+  const AUTO = {
+    NOM_CLUB: clubName,
+    BARRI: club.barri || "",
+    SIMBOL: club.icon && club.icon !== "⚽" ? club.icon : "",
+    LEMA: (club.motto && club.motto !== "LEMA DEL CLUB") ? club.motto.replace(/"/g, "") : ""
+  };
+
+  let melody = null, template = null;
+
+  /* ---------- pas 1: melodies ---------- */
+  MELODIES.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "pick";
+    b.innerHTML = `<h4>${m.name}</h4><div class="artist">${m.artist} · ${m.bpm} BPM</div><div class="pat">${m.pattern}</div><div class="note">${m.note}</div>`;
+    b.onclick = () => {
+      melody = m;
+      document.querySelectorAll("#melodies .pick").forEach(x => x.classList.toggle("sel", x === b));
+    };
+    $("melodies").appendChild(b);
+  });
+
+  /* ---------- pas 2: plantilles + tokens ---------- */
+  TEMPLATES.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "pick";
+    b.innerHTML = `<h4>${t.name}</h4><pre>${t.structure.join("\n")}</pre>`;
+    b.onclick = () => {
+      template = t;
+      document.querySelectorAll("#templates .pick").forEach(x => x.classList.toggle("sel", x === b));
+      buildTokens();
+    };
+    $("templates").appendChild(b);
+  });
+
+  function tokensOf(t) {
+    const found = new Set();
+    t.structure.join(" ").replace(/\[\[(\w+)\]\]/g, (_, k) => { found.add(k); return ""; });
+    return [...found];
+  }
+
+  function buildTokens() {
+    const holder = $("tokens");
+    holder.innerHTML = "";
+    if (!template) return;
+    tokensOf(template).forEach(k => {
+      const isAuto = AUTO[k] !== undefined && AUTO[k] !== "";
+      const div = document.createElement("div");
+      div.className = "tok" + (isAuto ? " auto" : "");
+      div.innerHTML = `<label>${TOKEN_LABELS[k] || k}</label><input data-token="${k}" value="${isAuto ? AUTO[k] : ""}" placeholder="${TOKEN_LABELS[k] || k}..." />` +
+        (isAuto ? `<div class="src">↪ del teu Press Kit</div>` : "");
+      holder.appendChild(div);
+    });
+  }
+
+  $("generate").onclick = () => {
+    if (!template) { toast("🧩 Primer tria una plantilla."); return; }
+    const vals = {};
+    document.querySelectorAll("#tokens input").forEach(i => vals[i.dataset.token] = i.value.trim());
+    const missing = Object.entries(vals).filter(([, v]) => !v).map(([k]) => TOKEN_LABELS[k] || k);
+    if (missing.length) { toast("✏️ Falta omplir: " + missing.join(", ")); return; }
+    $("lyrics").value = template.structure
+      .map(line => line.replace(/\[\[(\w+)\]\]/g, (_, k) => vals[k] || ""))
+      .join("\n");
+    validate();
+    toast("⚙️ Esborrany generat. Ara fes-lo teu al pas 4.");
+  };
+
+  /* ---------- pas 3: banc de rimes ---------- */
+  Object.entries(RHYME_BANK).forEach(([suf, words]) => {
+    words.forEach(w => {
+      const b = document.createElement("button");
+      b.className = "rh";
+      b.innerHTML = `<b>${suf}</b>${w}`;
+      b.onclick = () => {
+        const ta = $("lyrics");
+        ta.value = ta.value ? ta.value.replace(/\s*$/, " " + w) : w;
+        validate();
+      };
+      $("rhymes").appendChild(b);
+    });
+  });
+
+  /* ---------- pas 4: validació ---------- */
+  const CHECKS = [
+    { id: "verse8", label: "Màxim 8 paraules per vers", test: t => {
+        const lines = t.split("\n").map(l => l.trim()).filter(Boolean);
+        return lines.length > 0 && lines.every(l => l.split(/\s+/).filter(Boolean).length <= 8);
+      }},
+    { id: "rima", label: "Rima en parells (AABB) o creuada (ABAB)", test: t => {
+        const ends = t.split("\n").map(l => l.trim().toLowerCase().replace(/[^a-zà-ú]+$/g, "")).filter(Boolean)
+          .map(l => l.slice(-2));
+        if (ends.length < 4) return false;
+        const [a, b, c, d] = ends;
+        return (a === b && c === d) || (a === c && b === d);
+      }},
+    { id: "name2", label: clubName ? `El nom del club («${clubName}») apareix ≥ 2 vegades` : "El nom del club apareix ≥ 2 vegades (desa'l primer al Generador de Relat)", test: t => {
+        if (!clubName) return false;
+        const n = t.toLowerCase().split(clubName.toLowerCase()).length - 1;
+        return n >= 2;
+      }},
+    { id: "lolo", label: "Inclou almenys un Lo-lo-lo", test: t => /lo[\s\-–·]*lo/i.test(t) }
+  ];
+
+  const checksHolder = $("checks");
+  CHECKS.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "chk ko";
+    div.id = "chk-" + c.id;
+    div.innerHTML = `<span class="st">○</span><span>${c.label}</span>`;
+    checksHolder.appendChild(div);
+  });
+
+  function validate() {
+    const t = $("lyrics").value;
+    let all = true;
+    CHECKS.forEach(c => {
+      const ok = c.test(t);
+      const div = $("chk-" + c.id);
+      div.className = "chk " + (ok ? "ok" : "ko");
+      div.querySelector(".st").textContent = ok ? "✅" : "○";
+      if (!ok) all = false;
+    });
+    return all;
+  }
+  $("lyrics").addEventListener("input", validate);
+
+  /* ---------- desar ---------- */
+  $("save").onclick = () => {
+    if (!$("lyrics").value.trim()) { toast("✍️ Encara no hi ha lletra a desar."); return; }
+    const allOk = validate();
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+    d.music = d.music || { style: "", lyrics: "", link: "" };
+    d.music.lyrics = $("lyrics").value.trim();
+    if (melody) d.music.style = melody.name;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    toast(allOk ? "🏆 Lletra vàlida desada al Press Kit!" : "💾 Lletra desada — però revisa les restriccions pendents.");
+  };
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+})();
+</script>
+</body>
+</html>

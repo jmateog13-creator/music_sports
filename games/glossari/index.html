@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glossari: Música i Esport</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --background-color: #f3faf3; /* Verd gespa molt clar */
+            --container-color: #ffffff;
+            --text-color: #2c3e34;
+            --primary-color: #16a34a; /* Verd gespa */
+            --secondary-color: #d4a017; /* Or de trofeu */
+            --green-correct: #27ae60;
+            --red-incorrect: #e74c3c;
+            --font-title: 'Poppins', sans-serif;
+            --font-body: 'Nunito Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 800px; margin: 20px; }
+
+        #start-screen, #game-container {
+            background-color: var(--container-color);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(22, 163, 74, 0.12);
+        }
+
+        #start-screen { text-align: center; }
+
+        h1, h2 {
+            font-family: var(--font-title);
+            color: var(--primary-color);
+            text-align: center;
+            font-weight: 700;
+        }
+        h1 { font-size: 2.5em; }
+        h2 { font-size: 1.8em; color: var(--text-color); }
+        p { font-size: 1.1em; line-height: 1.8; }
+
+        #name-input {
+            width: 80%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #dfe9df;
+            background-color: #fdfdfd;
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            font-family: var(--font-body);
+            transition: border-color 0.2s;
+        }
+        #name-input:focus { border-color: var(--primary-color); outline: none; }
+        #name-input::placeholder { color: #b2beb2; }
+
+        #game-container { display: none; }
+
+        #word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border: 2px dashed #dfe9df;
+            border-radius: 8px;
+            min-height: 50px;
+            margin-top: 20px;
+        }
+
+        .word {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-weight: 700;
+        }
+        .word:hover { background-color: #22bd58; transform: translateY(-2px); }
+        .word:active { cursor: grabbing; transform: scale(0.95); }
+
+        .blank {
+            display: inline-block;
+            background-color: #f0f4f0;
+            border: 2px dashed #bdc9bd;
+            border-radius: 6px;
+            min-width: 120px;
+            min-height: 38px;
+            padding: 5px;
+            vertical-align: middle;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .blank.drag-over { background-color: #e2f6e9; border-color: var(--primary-color); }
+        .blank.correct { border-style: solid; border-color: var(--green-correct); background-color: rgba(39, 174, 96, 0.1); }
+        .blank.correct .word { background-color: var(--green-correct); }
+        .blank.incorrect { border-style: solid; border-color: var(--red-incorrect); background-color: rgba(231, 76, 60, 0.1); }
+        .blank.incorrect .word { background-color: var(--red-incorrect); }
+
+        button {
+            font-family: var(--font-title);
+            font-weight: 700;
+            padding: 12px 28px;
+            font-size: 18px;
+            color: white;
+            background: var(--secondary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: block;
+            margin: 20px auto 0;
+        }
+        button:hover {
+            background-color: #e3b433;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 62, 52, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--container-color);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease-out;
+            width: 90%;
+            max-width: 500px;
+        }
+        #modal-text { font-size: 1.4em; margin: 15px 0 25px 0; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Pantalla d'inici -->
+        <div id="start-screen">
+            <h1>Música i Esport ⚽🎵</h1>
+            <p>Introdueix el teu nom per a la fitxa tècnica del partit:</p>
+            <input type="text" id="name-input" placeholder="El teu nom..." aria-label="El teu nom i cognom">
+            <button id="start-button">Sortir al camp</button>
+        </div>
+
+        <!-- Contingut del joc (ocult inicialment) -->
+        <div id="game-container">
+            <h1>Música i Esport ⚽🎵</h1>
+            <p class="instructions">Arrossega cada terme a la seva definició per completar la crònica del partit.</p>
+            <div id="definitions-container"></div>
+            <hr style="border-color: #e9efe9; margin: 30px 0;">
+            <h2>Termes disponibles:</h2>
+            <div id="word-bank"></div>
+            <button id="check-button">Xiular el final</button>
+        </div>
+    </div>
+
+    <!-- Popup (Modal) per als resultats -->
+    <div id="result-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Resultats</h2>
+            <p id="modal-text"></p>
+            <button id="modal-close-button">Tancar</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const glossaryData = [
+                { term: "repeteix", definition: "<b>Ostinato:</b> És un patró rítmic curt que es _BLANK_ sense parar. És el motor de qualsevol càntic: energia mecànica que sincronitza la grada." },
+                { term: "velocitat", definition: "<b>BPM (Beats Per Minut):</b> És la mesura de la _BLANK_ d'un ritme. El tempo ideal de grada està entre 100 i 130; per sobre de 140, la gent no pot seguir picant de mans." },
+                { term: "cervell", definition: "<b>Psicoacústica:</b> És la ciència que estudia com el so afecta el _BLANK_ i el comportament humà. Explica per què 50.000 persones canten alhora sense assajar." },
+                { term: "Barroc", definition: "<b>Zadok the Priest:</b> És la peça del _BLANK_ composta per Händel el 1727 i adaptada per Tony Britten el 1992 com a himne oficial de la Champions League." },
+                { term: "triomf", definition: "<b>Cadència V-I:</b> És la seqüència de dos acords que resol la tensió musical. L'oïda la percep com a _BLANK_ absolut: sona a «ja hem guanyat!»." },
+                { term: "segon", definition: "<b>Timbre visual:</b> És la personalitat d'un escut o logotip: allò que el fa reconeixible en menys d'un _BLANK_, com la ratlla d'Adidas o la poma d'Apple." },
+                { term: "sis", definition: "<b>Lema (war cry):</b> És la frase que resumeix l'essència del club i que es pot cridar. Ha de tenir _BLANK_ paraules com a màxim; si no, és un discurs." },
+                { term: "melodia", definition: "<b>Contrafactum:</b> És posar una lletra nova sobre una _BLANK_ ja existent. És una tècnica de fa 500 anys i el mètode real de tots els càntics de grada." },
+                { term: "agut", definition: "<b>Hertz (Hz):</b> És la mesura de vibracions per segon. Com més Hz té un so, més _BLANK_ és. Les trompetes (400–2.000 Hz) tallen el soroll de l'estadi." },
+                { term: "pistes", definition: "<b>Producció per capes:</b> A BandLab, l'himne es construeix amb _BLANK_ independents (beat, veu principal i cor de Lo-lo-lo) que es mesclen a volums diferents." }
+            ];
+
+            const startScreen = document.getElementById('start-screen');
+            const gameContainer = document.getElementById('game-container');
+            const nameInput = document.getElementById('name-input');
+            const startButton = document.getElementById('start-button');
+            const definitionsContainer = document.getElementById('definitions-container');
+            const wordBank = document.getElementById('word-bank');
+            const checkButton = document.getElementById('check-button');
+
+            const resultModal = document.getElementById('result-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalText = document.getElementById('modal-text');
+            const modalCloseButton = document.getElementById('modal-close-button');
+
+            let playerName = '';
+
+            startButton.addEventListener('click', () => {
+                playerName = nameInput.value.trim();
+                if (playerName === '') {
+                    playerName = ' jugador/a';
+                }
+                startScreen.style.display = 'none';
+                gameContainer.style.display = 'block';
+                initializeGame();
+            });
+
+            function initializeGame() {
+                definitionsContainer.innerHTML = '';
+                wordBank.innerHTML = '';
+                let terms = glossaryData.map(item => item.term);
+                shuffleArray(terms);
+                terms.forEach(term => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'word';
+                    wordElement.textContent = term;
+                    wordElement.draggable = true;
+                    wordElement.id = `word-${term}`;
+                    wordElement.addEventListener('dragstart', handleDragStart);
+                    wordBank.appendChild(wordElement);
+                });
+                glossaryData.forEach((item, index) => {
+                    const definitionElement = document.createElement('p');
+                    const blankHTML = `<span class="blank" data-answer="${item.term}"></span>`;
+                    const definitionText = item.definition.replace("_BLANK_", blankHTML);
+                    definitionElement.innerHTML = `${index + 1}. ${definitionText}`;
+                    definitionsContainer.appendChild(definitionElement);
+                });
+                addDropListeners();
+            }
+
+            function handleDragStart(e) { e.dataTransfer.setData('text/plain', e.target.id); }
+            function handleDragOver(e) { e.preventDefault(); this.classList.add('drag-over'); }
+            function handleDragLeave() { this.classList.remove('drag-over'); }
+
+            function handleDrop(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                const wordId = e.dataTransfer.getData('text/plain');
+                const draggedWord = document.getElementById(wordId);
+                if (this.children.length === 0) {
+                    this.appendChild(draggedWord);
+                } else {
+                    const existingWord = this.querySelector('.word');
+                    wordBank.appendChild(existingWord);
+                    this.appendChild(draggedWord);
+                }
+            }
+
+            function addDropListeners() {
+                document.querySelectorAll('.blank').forEach(blank => {
+                    blank.addEventListener('dragover', handleDragOver);
+                    blank.addEventListener('dragleave', handleDragLeave);
+                    blank.addEventListener('drop', handleDrop);
+                });
+            }
+
+            checkButton.addEventListener('click', () => {
+                const blanks = document.querySelectorAll('.blank');
+                let correctCount = 0;
+                blanks.forEach(blank => {
+                    blank.classList.remove('correct', 'incorrect');
+                    const correctAnswer = blank.dataset.answer;
+                    const droppedWordElement = blank.querySelector('.word');
+                    if (droppedWordElement) {
+                        if (droppedWordElement.textContent === correctAnswer) {
+                            blank.classList.add('correct');
+                            correctCount++;
+                        } else {
+                            blank.classList.add('incorrect');
+                        }
+                    } else {
+                        blank.classList.add('incorrect');
+                    }
+                });
+
+                const totalQuestions = glossaryData.length;
+                const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+                modalTitle.textContent = `Crònica de ${playerName}`;
+                if (correctCount === totalQuestions) {
+                    modalText.innerHTML = `PARTIT PERFECTE! 🏆<br>Has guanyat la lliga amb un <strong>100%</strong>!`;
+                    modalText.style.color = 'var(--green-correct)';
+                } else {
+                    modalText.innerHTML = `RESULTAT: <strong>${percentage}%</strong>.<br>Torna a l'entrenament i repassa alguns conceptes!`;
+                    modalText.style.color = 'var(--text-color)';
+                }
+                resultModal.style.display = 'flex';
+            });
+
+            modalCloseButton.addEventListener('click', () => {
+                resultModal.style.display = 'none';
+            });
+            resultModal.addEventListener('click', (e) => {
+                if (e.target === resultModal) {
+                    resultModal.style.display = 'none';
+                }
+            });
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>L'Onada Perfecta · Música i Esport</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --paper: #e7f2e7; --card: #fff; --ink: #16301f; --ink-soft: #587a63;
+  --green: #16a34a; --green-d: #0f7a37; --gold: #d4a017; --coral: #ef4444;
+  --font: 'Inter', sans-serif; --mono: 'Roboto Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--paper);
+  background-image:
+    radial-gradient(circle at 50% -12%, rgba(255,255,255,0.6) 0%, transparent 46%),
+    repeating-linear-gradient(90deg, rgba(22,163,74,0.075) 0 110px, rgba(22,163,74,0.015) 110px 220px);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: 18px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.head { text-align: center; margin-bottom: 10px; }
+.badge {
+  display: inline-block; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 2px;
+  color: var(--green-d); background: rgba(22,163,74,0.12); border-radius: 100px;
+  padding: 5px 13px; margin-bottom: 8px;
+}
+h1 { font-size: 1.45rem; font-weight: 800; }
+.sub { color: var(--ink-soft); font-size: 0.85rem; margin-top: 3px; }
+.hud {
+  display: flex; gap: 14px; align-items: center; margin: 10px 0 8px; flex-wrap: wrap; justify-content: center;
+}
+.hud .chip {
+  font-family: var(--mono); font-size: 0.72rem; background: var(--card);
+  border: 1px solid rgba(22,163,74,0.25); border-radius: 100px; padding: 6px 14px;
+}
+.hud .chip b { color: var(--green-d); }
+.wave-track {
+  width: min(560px, 92vw); height: 14px; background: rgba(255,255,255,0.75);
+  border-radius: 100px; overflow: hidden; border: 1px solid rgba(22,163,74,0.25);
+}
+.wave-fill {
+  height: 100%; width: 30%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  transition: width 0.25s;
+}
+canvas {
+  background: linear-gradient(180deg, #10240f, #1c3a1a 70%, #274d24);
+  border-radius: 20px; box-shadow: 0 16px 44px rgba(16,74,35,0.35);
+  display: block; margin-top: 8px; max-width: 92vw;
+}
+.controls { display: flex; gap: 12px; margin-top: 12px; }
+.key-hint {
+  font-family: var(--mono); font-size: 0.7rem; color: var(--ink-soft); text-align: center; margin-top: 8px;
+}
+.btn {
+  font-family: var(--font); font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+  padding: 13px 34px; border-radius: 100px; background: var(--green); color: #fff;
+  box-shadow: 0 8px 24px rgba(22,163,74,0.35); transition: transform 0.12s;
+}
+.btn:active { transform: scale(0.96); }
+.overlay {
+  position: fixed; inset: 0; background: rgba(14,32,17,0.88); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  z-index: 10; text-align: center; padding: 24px; color: #f0f7f0;
+}
+.overlay h2 { font-size: 1.9rem; font-weight: 800; }
+.overlay p { max-width: 480px; line-height: 1.6; opacity: 0.9; }
+.overlay .lesson { background: rgba(212,160,23,0.15); border: 1px solid rgba(212,160,23,0.5); border-radius: 14px; padding: 14px 18px; font-size: 0.92rem; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="badge">EXP-01 · RHYTHM TAPPER</div>
+  <h1>🌊 L'Onada Perfecta</h1>
+  <p class="sub">Mantén l'ostinato de la grada. Si et desincronitzes, l'onada s'apaga — mai s'acaba el partit.</p>
+</div>
+
+<div class="hud">
+  <span class="chip">TEMPO <b id="bpm">100</b> BPM</span>
+  <span class="chip">FASE <b id="phase">1/4</b></span>
+  <span class="chip">RATXA <b id="streak">0</b></span>
+</div>
+<div class="wave-track"><div class="wave-fill" id="wave"></div></div>
+
+<canvas id="cv" width="560" height="420"></canvas>
+<p class="key-hint">⌨️ Tecla <b>F</b> = BOMBO · Tecla <b>J</b> = CLAP &nbsp;·&nbsp; 📱 toca la meitat esquerra / dreta</p>
+
+<div class="overlay" id="menu">
+  <h2>🌊 L'Onada Perfecta</h2>
+  <p>La grada canta el seu ostinato: <b>PUM · PUM · CLAP</b>. Pica al moment exacte en què cada nota arriba a la línia. Com més precís, més gran es fa l'onada.</p>
+  <p style="font-size:0.85rem; opacity:0.7;">4 fases: 100 → 115 → 130 → 140 BPM. L'última és una lliçó, no un repte.</p>
+  <button class="btn" onclick="game.start()">▶ Fes vibrar l'estadi</button>
+</div>
+
+<div class="overlay hidden" id="end">
+  <h2 id="end-title"></h2>
+  <p id="end-stats"></p>
+  <p class="lesson" id="end-lesson"></p>
+  <button class="btn" onclick="location.reload()">↻ Tornar-hi</button>
+</div>
+
+<script>
+const game = (function () {
+  const cv = document.getElementById("cv"), ctx2d = cv.getContext("2d");
+  const $ = id => document.getElementById(id);
+
+  /* ---------- àudio ---------- */
+  let ac = null;
+  const audio = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+  function kick(t) {
+    const c = audio(), o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.11);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.24);
+  }
+  function clap(t) {
+    const c = audio(), len = 0.16, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+    const s = c.createBufferSource(); s.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400;
+    const g = c.createGain(); g.gain.setValueAtTime(0.85, t);
+    s.connect(f).connect(g).connect(c.destination); s.start(t);
+  }
+  function tick(t, hi) {
+    const c = audio(), o = c.createOscillator(), g = c.createGain();
+    o.type = "square"; o.frequency.value = hi ? 1500 : 1000;
+    g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.06);
+  }
+  /* soroll de multitud lligat a l'onada */
+  let crowdGain = null;
+  function startCrowd() {
+    const c = audio(), size = c.sampleRate * 2;
+    const buf = c.createBuffer(1, size, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < size; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+    crowdGain = c.createGain(); crowdGain.gain.value = 0;
+    src.connect(f).connect(crowdGain).connect(c.destination); src.start();
+  }
+
+  /* ---------- estat ---------- */
+  const PHASES = [100, 115, 130, 140];
+  const BARS_PER_PHASE = 8;
+  const PATTERN = [{ b: 0, lane: 0 }, { b: 1, lane: 0 }, { b: 2, lane: 1 }]; // PUM PUM CLAP (rest)
+  const TRAVEL = 1.7;       // segons de caiguda
+  const WIN_GOOD = 0.18, WIN_PERF = 0.075;
+  const HIT_Y = 350;
+
+  let notes = [], phase = 0, nextBar = 0, startT = 0, playing = false;
+  let wave = 30, streak = 0, hits = 0, perfects = 0, total = 0;
+  let flash = [0, 0], laneGlow = [0, 0], msgs = [];
+
+  function beatDur() { return 60 / PHASES[phase]; }
+
+  function scheduleBars() {
+    const c = audio();
+    // programa compassos amb 2s d'antelació
+    while (nextBar * 4 * beatDur() + startT < c.currentTime + 2.5 && nextBar < BARS_PER_PHASE) {
+      const barT = startT + nextBar * 4 * beatDur();
+      for (let b = 0; b < 4; b++) tick(barT + b * beatDur(), b === 0);
+      PATTERN.forEach(p => {
+        notes.push({ t: barT + p.b * beatDur(), lane: p.lane, judged: false });
+      });
+      nextBar++;
+    }
+    // final de fase
+    const phaseEnd = startT + BARS_PER_PHASE * 4 * beatDur();
+    if (c.currentTime > phaseEnd + 0.5 && nextBar >= BARS_PER_PHASE) advancePhase();
+  }
+
+  function advancePhase() {
+    if (phase < PHASES.length - 1) {
+      phase++;
+      msgs.push({ text: PHASES[phase] + " BPM!", t: performance.now(), col: "#d4a017" });
+      $("bpm").textContent = PHASES[phase];
+      $("phase").textContent = (phase + 1) + "/4";
+      startT = audio().currentTime + 1.2;
+      nextBar = 0;
+    } else {
+      end();
+    }
+  }
+
+  /* ---------- entrada ---------- */
+  function press(lane) {
+    if (!playing) return;
+    const c = audio(), now = c.currentTime;
+    (lane === 0 ? kick : clap)(now);
+    flash[lane] = performance.now();
+    // nota pendent més propera
+    let best = null, bestD = 1e9;
+    notes.forEach(n => {
+      if (n.judged || n.lane !== lane) return;
+      const d = Math.abs(n.t - now);
+      if (d < bestD) { bestD = d; best = n; }
+    });
+    if (best && bestD <= WIN_GOOD) {
+      best.judged = true; total++; hits++;
+      const perfect = bestD <= WIN_PERF;
+      if (perfect) perfects++;
+      streak++;
+      wave = Math.min(100, wave + (perfect ? 4 : 2));
+      laneGlow[lane] = performance.now();
+      msgs.push({ text: perfect ? "PERFECTE!" : "BÉ!", t: performance.now(), col: perfect ? "#d4a017" : "#7ce0a2", lane });
+    } else {
+      streak = 0;
+      wave = Math.max(0, wave - 2);
+    }
+    paintHud();
+  }
+  window.addEventListener("keydown", e => {
+    if (e.repeat) return;
+    if (e.key === "f" || e.key === "F") press(0);
+    if (e.key === "j" || e.key === "J") press(1);
+  });
+  cv.addEventListener("pointerdown", e => {
+    const r = cv.getBoundingClientRect();
+    press((e.clientX - r.left) < r.width / 2 ? 0 : 1);
+  });
+
+  function paintHud() {
+    $("wave").style.width = wave + "%";
+    $("streak").textContent = streak;
+    if (crowdGain) crowdGain.gain.setTargetAtTime(0.02 + (wave / 100) * 0.14, audio().currentTime, 0.3);
+  }
+
+  /* ---------- render 60fps ---------- */
+  const LANE_X = [140, 420], LANE_COL = ["#2fbf62", "#d4a017"], LANE_LBL = ["BOMBO (F)", "CLAP (J)"];
+  function draw() {
+    if (!playing) return;
+    const c = audio(), now = c.currentTime;
+    scheduleBars();
+    ctx2d.clearRect(0, 0, cv.width, cv.height);
+
+    // grada: files de puntets que "fan l'onada" segons el metre
+    const rows = 4;
+    for (let r = 0; r < rows; r++) {
+      for (let i = 0; i < 24; i++) {
+        const active = (i / 24) < (wave / 100);
+        const bounce = active ? Math.sin((now * PHASES[phase] / 60) * Math.PI + i * 0.5) * 4 : 0;
+        ctx2d.fillStyle = active ? "rgba(240,247,240,0.85)" : "rgba(240,247,240,0.18)";
+        ctx2d.beginPath();
+        ctx2d.arc(18 + i * 22.5, 26 + r * 16 + bounce, 4.5, 0, 7);
+        ctx2d.fill();
+      }
+    }
+
+    // carrils
+    LANE_X.forEach((x, li) => {
+      ctx2d.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx2d.lineWidth = 64;
+      ctx2d.lineCap = "round";
+      ctx2d.beginPath(); ctx2d.moveTo(x, 100); ctx2d.lineTo(x, HIT_Y + 20); ctx2d.stroke();
+      // línia de colpeig
+      const gl = (performance.now() - laneGlow[li]) < 180;
+      ctx2d.strokeStyle = gl ? LANE_COL[li] : "rgba(255,255,255,0.55)";
+      ctx2d.lineWidth = gl ? 6 : 3;
+      ctx2d.beginPath(); ctx2d.moveTo(x - 46, HIT_Y); ctx2d.lineTo(x + 46, HIT_Y); ctx2d.stroke();
+      // etiqueta
+      ctx2d.fillStyle = "rgba(255,255,255,0.7)";
+      ctx2d.font = "600 12px Roboto Mono";
+      ctx2d.textAlign = "center";
+      ctx2d.fillText(LANE_LBL[li], x, HIT_Y + 42);
+      // flaix de pulsació
+      if ((performance.now() - flash[li]) < 130) {
+        ctx2d.fillStyle = LANE_COL[li] + "33";
+        ctx2d.beginPath(); ctx2d.arc(x, HIT_Y, 44, 0, 7); ctx2d.fill();
+      }
+    });
+
+    // notes
+    notes = notes.filter(n => {
+      const y = HIT_Y - ((n.t - now) / TRAVEL) * (HIT_Y - 90);
+      if (!n.judged && n.t < now - WIN_GOOD) {
+        n.judged = true; total++;
+        streak = 0; wave = Math.max(0, wave - 3);
+        paintHud();
+      }
+      if (y > cv.height + 30) return false;
+      if (!n.judged) {
+        const x = LANE_X[n.lane];
+        ctx2d.fillStyle = LANE_COL[n.lane];
+        ctx2d.beginPath(); ctx2d.arc(x, y, 20, 0, 7); ctx2d.fill();
+        ctx2d.fillStyle = "rgba(255,255,255,0.9)";
+        ctx2d.font = "700 13px Inter";
+        ctx2d.fillText(n.lane === 0 ? "PUM" : "CLAP", x, y + 4.5);
+      }
+      return true;
+    });
+
+    // missatges flotants
+    msgs = msgs.filter(m => {
+      const age = (performance.now() - m.t) / 1000;
+      if (age > 0.8) return false;
+      ctx2d.globalAlpha = 1 - age / 0.8;
+      ctx2d.fillStyle = m.col;
+      ctx2d.font = "800 " + (m.lane != null ? 18 : 30) + "px Inter";
+      ctx2d.textAlign = "center";
+      ctx2d.fillText(m.text, m.lane != null ? LANE_X[m.lane] : cv.width / 2, (m.lane != null ? HIT_Y - 60 : 200) - age * 30);
+      ctx2d.globalAlpha = 1;
+      return true;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- inici / final ---------- */
+  function start() {
+    const c = audio();
+    if (c.state === "suspended") c.resume();
+    $("menu").classList.add("hidden");
+    startCrowd();
+    playing = true;
+    phase = 0; nextBar = 0; notes = [];
+    wave = 30; streak = 0; hits = 0; perfects = 0; total = 0;
+    $("bpm").textContent = PHASES[0];
+    startT = c.currentTime + 1.5;
+    paintHud();
+    requestAnimationFrame(draw);
+  }
+
+  function end() {
+    playing = false;
+    const pct = total ? Math.round((hits / total) * 100) : 0;
+    $("end-title").textContent = wave >= 60 ? "🏟️ L'ESTADI SENCER CANTA!" : wave >= 30 ? "🌊 L'onada ha aguantat!" : "🌱 L'onada creixerà al pròxim partit";
+    $("end-stats").textContent = `Precisió: ${pct}% · Perfectes: ${perfects} · Onada final: ${Math.round(wave)}%`;
+    $("end-lesson").textContent = "Ho acabes de comprovar: a 100–130 BPM la grada et segueix. A 140, ni tu mateix pots — per això cap càntic real passa d'aquest tempo.";
+    $("end").classList.remove("hidden");
+    if (crowdGain) crowdGain.gain.setTargetAtTime(0, audio().currentTime, 0.5);
+  }
+
+  return { start };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>El Mur de So · FFT · Freqüència de tall</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🔊</text></svg>" />
+<style>
+  :root{
+    --ink:#2a0f14; --ink-soft:#8a6a70;
+    --red:#ff6b6b; --amber:#f4a340; --blue:#3b82f6; --green:#34d399; --purple:#8b5cf6; --slate:#94a3b8;
+    --glass:rgba(255,255,255,.72); --line:rgba(120,40,50,.12);
+    --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:'Roboto Mono',ui-monospace,monospace;
+    --accent:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);
+    background:radial-gradient(130% 120% at 50% 0%, #1a0d10 0%, #241014 45%, #2e1218 100%)}
+  #spectrum{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  .glass{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:0 12px 40px rgba(0,0,0,.4)}
+
+  #top{position:fixed;top:14px;left:14px;right:14px;z-index:10;display:flex;gap:12px;align-items:center;pointer-events:none}
+  #top>*{pointer-events:auto}
+  .back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#ffe9ea;
+    font-weight:600;font-size:.86rem;padding:9px 15px;border-radius:100px}
+  .back:hover{color:var(--red)}
+  .title{font-weight:800;letter-spacing:-.4px;font-size:1rem;padding:8px 15px;border-radius:14px;color:#ffe9ea}
+  .title small{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--red);font-weight:600}
+  .spacer{flex:1}
+  .badge3d{font-family:var(--mono);font-size:.62rem;letter-spacing:1.5px;color:#9fd6ff;
+    background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.32);padding:6px 12px;border-radius:100px}
+
+  /* Missió / veredicte */
+  #verdict{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:11;
+    border-radius:16px;padding:9px 18px;color:#ffe9ea;text-align:center;transition:all .3s;max-width:92%}
+  #verdict b{font-size:.9rem}
+  #verdict small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:1px;color:#d3a8ad;margin-top:2px}
+  #verdict.win{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.4)}
+  #verdict.win b{color:#7ff0c0}
+  #verdict.win small{color:#8fe6c4}
+
+  /* Instruments (tauler inferior) */
+  #rack{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:11;
+    display:flex;gap:8px;padding:9px;border-radius:22px;flex-wrap:wrap;justify-content:center;max-width:96%}
+  .inst{cursor:pointer;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);
+    border-radius:15px;padding:8px 13px 7px;display:grid;justify-items:center;gap:1px;transition:all .18s;min-width:78px}
+  .inst:hover{background:rgba(255,255,255,.12)}
+  .inst .ii{font-size:1.25rem;line-height:1}
+  .inst .in{font-size:.8rem;font-weight:700;color:#ffe9ea}
+  .inst .is{font-family:var(--mono);font-size:.56rem;color:#c39aa0}
+  .inst.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 4px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+  .inst.on .in{color:#fff}
+
+  /* Control de la trompeta */
+  #trump{position:fixed;right:14px;top:66px;z-index:11;width:236px;border-radius:20px;padding:15px 17px;
+    color:#ffe9ea;opacity:.55;transition:opacity .3s}
+  #trump.live{opacity:1}
+  #trump h4{font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;color:#f4a340;font-family:var(--mono);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .ctl{margin-bottom:14px}
+  .ctl label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;margin-bottom:7px}
+  .ctl label span{font-family:var(--mono);color:#f4a340;font-weight:700}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:100px;background:rgba(255,255,255,.16);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#f4a340;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);border:2px solid #fff}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f4a340;cursor:pointer;border:2px solid #fff}
+  #trump .cut{font-size:.74rem;color:#d3a8ad;line-height:1.45}
+  #trump .meter{height:8px;border-radius:100px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 5px}
+  #trump .meter i{display:block;height:100%;width:0%;border-radius:100px;background:linear-gradient(90deg,#ff6b6b,#f4a340,#34d399);transition:width .15s}
+
+  #hint{position:fixed;left:14px;bottom:16px;z-index:9;font-size:.72rem;color:#a87f85;opacity:.8;pointer-events:none;max-width:240px;line-height:1.4}
+
+  @media(max-width:760px){
+    .title{display:none}
+    #trump{width:180px;padding:12px 12px;top:auto;bottom:120px;right:8px}
+    #trump .cut{display:none}
+    #verdict{top:60px} #hint{display:none}
+    #rack{gap:6px;padding:7px} .inst{min-width:62px;padding:7px 8px 6px}
+  }
+</style>
+</head>
+<body>
+  <canvas id="spectrum"></canvas>
+
+  <div id="top">
+    <a class="back glass" href="../index.html#s5">← Llibre</a>
+    <div class="title glass">El Mur de So<small>EXP-05 · Mapa de freqüències</small></div>
+    <div class="spacer"></div>
+    <div class="badge3d">◆ FFT EN VIU</div>
+  </div>
+
+  <div id="verdict" class="glass"><b>Repte: fes que la trompeta talli el mur</b><small>encén la grada i els instruments · pdt: toca per començar</small></div>
+
+  <div id="trump" class="glass">
+    <h4>🎺 Trompeta</h4>
+    <div class="ctl">
+      <label>Freqüència de tall <span id="fVal">700 Hz</span></label>
+      <input type="range" id="fSlide" min="300" max="2200" step="10" value="700">
+    </div>
+    <div class="ctl" style="margin-bottom:8px">
+      <label>Potència <span id="gVal">60%</span></label>
+      <input type="range" id="gSlide" min="0" max="100" step="1" value="60">
+    </div>
+    <div class="meter"><i id="cutBar"></i></div>
+    <div class="cut" id="cutTxt">Puja la trompeta cap als 400–2.000 Hz, la franja on l'oïda talla com un ganivet.</div>
+  </div>
+
+  <div id="rack" class="glass">
+    <div class="inst" data-id="grada" style="--c:#94a3b8"><div class="ii">📣</div><div class="in">Grada</div><div class="is">100–800 Hz</div></div>
+    <div class="inst" data-id="bombo" style="--c:#8b5cf6"><div class="ii">🥁</div><div class="in">Bombo</div><div class="is">40–100 Hz</div></div>
+    <div class="inst" data-id="veu" style="--c:#3b82f6"><div class="ii">🗣️</div><div class="in">Veu</div><div class="is">100–400 Hz</div></div>
+    <div class="inst on" data-id="trompeta" style="--c:#f4a340"><div class="ii">🎺</div><div class="in">Trompeta</div><div class="is">400–2000 Hz</div></div>
+  </div>
+
+  <div id="hint">Eix horitzontal = freqüència (greu → agut).<br>Quan dos sons comparteixen franja, s'emmascaren.</div>
+
+<script>
+/* ============================================================
+   EL MUR DE SO · AnalyserNode + Canvas 60fps
+   Cada font té el seu propi tap d'anàlisi → dibuix i emmascarament reals.
+   ============================================================ */
+const canvas = document.getElementById('spectrum');
+const ctx = canvas.getContext('2d');
+let W=0, H=0, DPR=Math.min(devicePixelRatio,2);
+function resize(){ W=innerWidth; H=innerHeight; canvas.width=W*DPR; canvas.height=H*DPR;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); }
+resize(); addEventListener('resize', resize);
+
+// Escala log de freqüència 30 Hz → 16 kHz
+const FMIN=30, FMAX=16000;
+const logMin=Math.log10(FMIN), logMax=Math.log10(FMAX);
+function fToX(f){ return ( (Math.log10(Math.max(FMIN,Math.min(FMAX,f)))-logMin)/(logMax-logMin) ) * plotW + plotX; }
+let plotX=0, plotW=0, plotTop=0, plotBot=0;
+
+/* ---------- ÀUDIO ---------- */
+let AC=null, master=null, ready=false;
+const FFT=2048;
+let noiseBuf=null;
+
+function makeNoise(){
+  const len = AC.sampleRate*2;
+  const b = AC.createBuffer(1, len, AC.sampleRate);
+  const d = b.getChannelData(0);
+  // soroll rosa (Voss-McCartney simplificat)
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<len;i++){
+    const white=Math.random()*2-1;
+    b0=0.99886*b0+white*0.0555179; b1=0.99332*b1+white*0.0750759;
+    b2=0.96900*b2+white*0.1538520; b3=0.86650*b3+white*0.3104856;
+    b4=0.55000*b4+white*0.5329522; b5=-0.7616*b5-white*0.0168980;
+    d[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11; b6=white*0.115926;
+  }
+  return b;
+}
+
+// Una font = soroll → bandpass → gain → analyser(tap) → master
+function makeSource(cfg){
+  const src = AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  const bp = AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=cfg.center; bp.Q.value=cfg.q;
+  // segon filtre per esculpir amplada
+  const bp2 = AC.createBiquadFilter(); bp2.type='peaking'; bp2.frequency.value=cfg.center; bp2.Q.value=cfg.q*0.6; bp2.gain.value=6;
+  const g = AC.createGain(); g.gain.value=0;
+  const an = AC.createAnalyser(); an.fftSize=FFT; an.smoothingTimeConstant=0.78;
+  const lfo = AC.createOscillator(); const lfoG=AC.createGain();
+  lfo.frequency.value=cfg.lfo||3.2; lfoG.gain.value=cfg.lfoDepth||0.12; lfo.connect(lfoG);
+  const shimmer=AC.createGain(); shimmer.gain.value=1; lfoG.connect(shimmer.gain);
+  src.connect(bp); bp.connect(bp2); bp2.connect(g); g.connect(shimmer); shimmer.connect(an); an.connect(master);
+  src.start(); lfo.start();
+  const data=new Float32Array(an.frequencyBinCount);
+  return { cfg, bp, bp2, g, an, data, on:false, level:0 };
+}
+
+const SRC={};
+function initAudio(){
+  if(ready) return;
+  AC = new (window.AudioContext||window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
+  noiseBuf = makeNoise();
+  SRC.grada    = makeSource({ center:300, q:0.9, color:'#94a3b8', lfo:2.1, lfoDepth:0.16 });
+  SRC.bombo    = makeSource({ center:65,  q:2.2, color:'#8b5cf6', lfo:2.0, lfoDepth:0.35 });
+  SRC.veu      = makeSource({ center:230, q:1.6, color:'#3b82f6', lfo:4.0, lfoDepth:0.2 });
+  SRC.trompeta = makeSource({ center:700, q:3.2, color:'#f4a340', lfo:5.5, lfoDepth:0.15 });
+  // grada bandpass ample (100–800): usem Q baix i centre 300
+  ready=true;
+  // encén la grada per defecte com a "llit"
+  toggle('grada', true); toggle('trompeta', true);
+  applyTrumpet();
+}
+
+const targetGain={ grada:0.85, bombo:1.15, veu:0.9, trompeta:0.9 };
+function toggle(id, force){
+  const s=SRC[id]; if(!s) return;
+  const on = force!==undefined ? force : !s.on;
+  s.on=on;
+  const g = on ? targetGain[id]*(id==='trompeta'?trumpetGain:1) : 0;
+  s.g.gain.setTargetAtTime(g, AC.currentTime, 0.05);
+  const el=document.querySelector(`.inst[data-id="${id}"]`);
+  if(el) el.classList.toggle('on', on);
+}
+
+let trumpetFreq=700, trumpetGain=0.6;
+function applyTrumpet(){
+  const s=SRC.trompeta; if(!s) return;
+  s.bp.frequency.setTargetAtTime(trumpetFreq, AC.currentTime, 0.04);
+  s.bp2.frequency.setTargetAtTime(trumpetFreq, AC.currentTime, 0.04);
+  if(s.on) s.g.gain.setTargetAtTime(targetGain.trompeta*trumpetGain, AC.currentTime, 0.05);
+}
+
+/* ---------- UI ---------- */
+document.querySelectorAll('.inst').forEach(el=>{
+  el.addEventListener('click', ()=>{ initAudio(); if(AC.state==='suspended') AC.resume(); toggle(el.dataset.id); });
+});
+const fSlide=document.getElementById('fSlide'), fVal=document.getElementById('fVal');
+const gSlide=document.getElementById('gSlide'), gVal=document.getElementById('gVal');
+fSlide.addEventListener('input',()=>{ trumpetFreq=parseInt(fSlide.value); fVal.textContent=trumpetFreq+' Hz'; if(ready)applyTrumpet(); });
+gSlide.addEventListener('input',()=>{ trumpetGain=parseInt(gSlide.value)/100; gVal.textContent=gSlide.value+'%'; if(ready)applyTrumpet(); });
+
+const verdict=document.getElementById('verdict');
+const cutBar=document.getElementById('cutBar'), cutTxt=document.getElementById('cutTxt');
+const trumpPanel=document.getElementById('trump');
+
+/* ---------- DIBUIX ---------- */
+const bandLabels=[
+  {f:60,t:'BOMBO'},{f:250,t:'VEU'},{f:500,t:'GRADA'},{f:1000,t:'TROMPETA'},{f:4000,t:'BRILLANT'}
+];
+function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+
+function bandEnergy(s, f1, f2){
+  // energia mitjana (dB→lin) de la font s dins [f1,f2]
+  const bins=s.data.length, ny=AC.sampleRate/2;
+  let sum=0, n=0;
+  for(let i=0;i<bins;i++){ const f=i/bins*ny; if(f>=f1&&f<=f2){ sum+=Math.pow(10, s.data[i]/20); n++; } }
+  return n? sum/n : 0;
+}
+
+let won=false;
+function draw(){
+  requestAnimationFrame(draw);
+  ctx.clearRect(0,0,W,H);
+  plotX=54; plotW=W-70; plotTop=104; plotBot=H-96;
+  const plotH=plotBot-plotTop;
+
+  // graella de freqüència
+  ctx.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.textAlign='center';
+  const ticks=[50,100,200,400,800,1600,3200,6400,12800];
+  ticks.forEach(f=>{
+    const x=fToX(f);
+    ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.beginPath(); ctx.moveTo(x,plotTop); ctx.lineTo(x,plotBot); ctx.stroke();
+    ctx.fillStyle='rgba(255,233,234,.4)'; ctx.fillText(f>=1000?(f/1000)+'k':f, x, plotBot+16);
+  });
+  ctx.textAlign='left'; ctx.fillStyle='rgba(255,233,234,.35)'; ctx.fillText('Hz →', plotX-46, plotBot+16);
+
+  // etiquetes de franja
+  ctx.textAlign='center';
+  bandLabels.forEach(b=>{ ctx.fillStyle='rgba(255,233,234,.22)'; ctx.font='9px '+getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.fillText(b.t, fToX(b.f), plotTop-8); });
+
+  if(!ready){ requestAnimationFrame(()=>{}); return; }
+
+  // llegir dades
+  const order=['bombo','veu','grada','trompeta'];
+  order.forEach(id=>{ const s=SRC[id]; s.an.getFloatFrequencyData(s.data); });
+
+  // dibuixar cada font com àrea plena (log-freq)
+  const ny=AC.sampleRate/2;
+  const step=2;
+  function drawSource(s){
+    if(!s.on) return;
+    const bins=s.data.length;
+    ctx.beginPath();
+    let started=false;
+    for(let px=0; px<=plotW; px+=step){
+      const f = Math.pow(10, logMin + (px/plotW)*(logMax-logMin));
+      const bin = Math.min(bins-1, Math.round(f/ny*bins));
+      let db = s.data[bin];                       // -Inf..0
+      let v = (db+90)/90; v=Math.max(0,Math.min(1,v));
+      const x=plotX+px, y=plotBot - v*plotH;
+      if(!started){ ctx.moveTo(x, plotBot); ctx.lineTo(x,y); started=true; } else ctx.lineTo(x,y);
+    }
+    ctx.lineTo(plotX+plotW, plotBot); ctx.closePath();
+    const grad=ctx.createLinearGradient(0,plotTop,0,plotBot);
+    grad.addColorStop(0, hexA(s.cfg.color,.85)); grad.addColorStop(1, hexA(s.cfg.color,.14));
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.strokeStyle=hexA(s.cfg.color,.95); ctx.lineWidth=2; ctx.stroke();
+  }
+  // ordre: greus al darrere, trompeta al davant
+  drawSource(SRC.bombo); drawSource(SRC.veu); drawSource(SRC.grada); drawSource(SRC.trompeta);
+
+  // ---- càlcul d'emmascarament de la trompeta ----
+  const t=SRC.trompeta;
+  if(t.on){
+    const bw = trumpetFreq*0.28;
+    const f1=trumpetFreq-bw, f2=trumpetFreq+bw;
+    const eT = bandEnergy(t, f1, f2);
+    let eOther=0;
+    ['grada','veu','bombo'].forEach(id=>{ if(SRC[id].on) eOther+=bandEnergy(SRC[id], f1, f2); });
+    const ratio = eT/(eOther+eT+1e-6);            // 0..1 quota de la trompeta a la seva franja
+    const clarity = Math.max(0, (ratio-0.5)/0.5); // >0 quan domina
+    cutBar.style.width = Math.round(clarity*100)+'%';
+
+    // marca visual: on cau la trompeta
+    const cx=fToX(trumpetFreq);
+    ctx.strokeStyle=hexA('#f4a340',.5); ctx.setLineDash([4,4]); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(cx,plotTop); ctx.lineTo(cx,plotBot); ctx.stroke(); ctx.setLineDash([]);
+
+    const cutting = clarity>0.35 && trumpetFreq>=850;
+    if(cutting){
+      cutTxt.textContent='✅ La trompeta domina la seva franja: talla el mur com un ganivet.';
+      if(!won){ verdict.className='glass win'; verdict.querySelector('b').textContent='🎺 TALLA EL MUR!';
+        verdict.querySelector('small').textContent='freqüència fora del núvol de la grada + potència suficient'; won=true; }
+    } else {
+      won=false;
+      if(trumpetFreq<850) cutTxt.textContent='Encara dins del núvol de la grada (100–800 Hz): la veu i la grada l\'emmascaren.';
+      else cutTxt.textContent='Bona franja, però li falta potència per dominar. Puja la potència.';
+      verdict.className='glass';
+      verdict.querySelector('b').textContent='Repte: fes que la trompeta talli el mur';
+      verdict.querySelector('small').textContent='mou la freqüència fora de la grada i puja la potència';
+    }
+  } else {
+    cutBar.style.width='0%';
+  }
+  trumpPanel.classList.toggle('live', ready && SRC.trompeta.on);
+}
+draw();
+</script>
+</body>
+</html>

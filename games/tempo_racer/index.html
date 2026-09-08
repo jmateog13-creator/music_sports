@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tempo Racer d'Estadi · Música i Esport</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --paper: #e7f2e7; --card: #fff; --ink: #16301f; --ink-soft: #587a63;
+  --green: #16a34a; --green-d: #0f7a37; --gold: #d4a017; --coral: #ef4444;
+  --font: 'Inter', sans-serif; --mono: 'Roboto Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--paper);
+  background-image:
+    radial-gradient(circle at 50% -12%, rgba(255,255,255,0.6) 0%, transparent 46%),
+    repeating-linear-gradient(90deg, rgba(22,163,74,0.075) 0 110px, rgba(22,163,74,0.015) 110px 220px);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: 20px; user-select: none;
+}
+.head { text-align: center; margin-bottom: 14px; }
+.badge {
+  display: inline-block; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 2px;
+  color: var(--green-d); background: rgba(22,163,74,0.12); border-radius: 100px;
+  padding: 5px 13px; margin-bottom: 8px;
+}
+h1 { font-size: 1.5rem; font-weight: 800; }
+.sub { color: var(--ink-soft); font-size: 0.88rem; margin-top: 3px; max-width: 480px; }
+.hud { display: flex; gap: 12px; margin-bottom: 14px; }
+.chip {
+  font-family: var(--mono); font-size: 0.72rem; background: var(--card);
+  border: 1px solid rgba(22,163,74,0.25); border-radius: 100px; padding: 6px 14px;
+}
+.chip b { color: var(--green-d); }
+/* pista */
+.track {
+  width: min(620px, 94vw); background: linear-gradient(180deg, #1d3a1b, #2a5426);
+  border-radius: 22px; box-shadow: 0 16px 44px rgba(16,74,35,0.35);
+  padding: 26px 22px; position: relative; overflow: hidden;
+}
+.lanes { position: relative; height: 120px; }
+.lane-line { position: absolute; left: 0; right: 0; border-top: 2px dashed rgba(255,255,255,0.25); }
+.runner {
+  position: absolute; left: 4%; top: 32px; font-size: 3.2rem;
+  transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+}
+.runner.bounce { animation: bounce var(--dur, 0.5s) ease-in-out infinite; }
+.runner.wobble { animation: wobble 0.7s ease-in-out 3; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+.meta-flag { position: absolute; right: 3%; top: 26px; font-size: 2.6rem; }
+.pulse-dot {
+  position: absolute; left: 50%; bottom: 12px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--gold); opacity: 0; transform: translateX(-50%);
+}
+.pulse-dot.on { animation: pulse 0.18s ease-out; }
+@keyframes pulse { 0% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(3); } }
+/* controls */
+.question { text-align: center; margin: 18px 0 10px; font-weight: 700; font-size: 1.05rem; }
+.opts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.opt {
+  font-family: var(--font); cursor: pointer; border: 2px solid rgba(22,163,74,0.3);
+  background: var(--card); border-radius: 18px; padding: 14px 20px; min-width: 150px;
+  text-align: center; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+.opt:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 22px rgba(22,163,74,0.2); }
+.opt .em { font-size: 1.7rem; }
+.opt .nm { font-weight: 800; margin-top: 4px; }
+.opt .bp { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-soft); }
+.opt.right { border-color: var(--green); background: rgba(22,163,74,0.1); }
+.opt.wrong { border-color: var(--coral); background: rgba(239,68,68,0.08); }
+.opt:disabled { cursor: default; }
+.feedback { text-align: center; min-height: 26px; margin-top: 12px; font-weight: 700; }
+.btn {
+  font-family: var(--font); font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+  padding: 13px 34px; border-radius: 100px; background: var(--green); color: #fff;
+  box-shadow: 0 8px 24px rgba(22,163,74,0.35); transition: transform 0.12s; margin-top: 10px;
+}
+.btn:active { transform: scale(0.96); }
+.btn.gold { background: var(--gold); box-shadow: 0 8px 24px rgba(212,160,23,0.35); }
+.overlay {
+  position: fixed; inset: 0; background: rgba(14,32,17,0.88); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  z-index: 10; text-align: center; padding: 24px; color: #f0f7f0;
+}
+.overlay h2 { font-size: 1.9rem; font-weight: 800; }
+.overlay p { max-width: 480px; line-height: 1.6; opacity: 0.9; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="badge">EXP-01 · DEDUCCIÓ DE BPM</div>
+  <h1>🏁 Tempo Racer d'Estadi</h1>
+  <p class="sub">Escolta el ritme de la grada i posa el teu atleta al tempo correcte. Encerta i correrà en sincronia perfecta.</p>
+</div>
+
+<div class="hud">
+  <span class="chip">RONDA <b id="round">1/8</b></span>
+  <span class="chip">METRES <b id="score">0</b> m</span>
+</div>
+
+<div class="track">
+  <div class="lanes">
+    <div class="lane-line" style="top: 0;"></div>
+    <div class="lane-line" style="top: 60px;"></div>
+    <div class="lane-line" style="top: 119px;"></div>
+    <div class="runner" id="runner">🏃</div>
+    <div class="meta-flag">🏁</div>
+  </div>
+  <div class="pulse-dot" id="pulse"></div>
+</div>
+
+<p class="question" id="question">Prem «Escolta» i dedueix el tempo.</p>
+<div style="text-align:center;"><button class="btn gold" id="listen">🔊 Escolta el ritme</button></div>
+<div class="opts" id="opts" style="margin-top:14px;"></div>
+<p class="feedback" id="feedback"></p>
+
+<div class="overlay" id="menu">
+  <h2>🏁 Tempo Racer d'Estadi</h2>
+  <p>Sonarà el ritme d'una grada. Tu decideixes: és un <b>passeig (60)</b>, una <b>marxa (110)</b> o un <b>esprint (160)</b>? Cada encert fa avançar el teu atleta cap a la meta.</p>
+  <button class="btn" onclick="game.start()">▶ A la pista</button>
+</div>
+
+<div class="overlay hidden" id="end">
+  <h2 id="end-title"></h2>
+  <p id="end-stats"></p>
+  <p style="font-size:0.9rem; opacity:0.75;">Recorda: el cor en repòs va a ~70 BPM, una marxa a ~120 i per sobre de 140 cap grada pot seguir el ritme.</p>
+  <button class="btn" onclick="location.reload()">↻ Tornar a córrer</button>
+</div>
+
+<script>
+const game = (function () {
+  const $ = id => document.getElementById(id);
+
+  /* Tempos molt separats perquè la diferència s'escolti clarament */
+  const TEMPOS = [
+    { bpm: 60,  em: "🚶", nm: "Passeig",  desc: "tranquil" },
+    { bpm: 110, em: "🥁", nm: "Marxa",    desc: "de grada" },
+    { bpm: 160, em: "🏃💨", nm: "Esprint", desc: "frenètic" }
+  ];
+  const ROUNDS = 8;
+
+  let ac = null;
+  const audio = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+  function kick(t, v) {
+    const c = audio(), o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.1);
+    g.gain.setValueAtTime(v || 0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.22);
+  }
+  function clap(t, v) {
+    const c = audio(), len = 0.14, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+    const s = c.createBufferSource(); s.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400;
+    const g = c.createGain(); g.gain.setValueAtTime(v || 0.7, t);
+    s.connect(f).connect(g).connect(c.destination); s.start(t);
+  }
+
+  let round = 0, score = 0, target = null, answered = false, playTimer = [];
+
+  function clearTimers() { playTimer.forEach(clearTimeout); playTimer = []; }
+
+  /* toca 2 compassos de groove al BPM ocult + polsim visual */
+  function playGroove(bpm, bars) {
+    clearTimers();
+    const c = audio();
+    if (c.state === "suspended") c.resume();
+    const t0 = c.currentTime + 0.15, beat = 60 / bpm;
+    const nBeats = (bars || 2) * 4;
+    for (let b = 0; b < nBeats; b++) {
+      const t = t0 + b * beat;
+      kick(t, b % 2 === 0 ? 0.9 : 0.5);
+      if (b % 2 === 1) clap(t, 0.65);
+      playTimer.push(setTimeout(() => {
+        const p = $("pulse");
+        p.classList.remove("on"); void p.offsetWidth; p.classList.add("on");
+      }, Math.max(0, (t - c.currentTime) * 1000)));
+    }
+  }
+
+  function newRound() {
+    answered = false;
+    target = TEMPOS[Math.floor(Math.random() * TEMPOS.length)];
+    $("round").textContent = (round + 1) + "/" + ROUNDS;
+    $("question").textContent = "A quin tempo canta aquesta grada?";
+    $("feedback").textContent = "";
+    const runner = $("runner");
+    runner.classList.remove("bounce", "wobble");
+
+    const opts = $("opts");
+    opts.innerHTML = "";
+    TEMPOS.forEach(tp => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = `<div class="em">${tp.em}</div><div class="nm">${tp.nm}</div><div class="bp">${tp.bpm} BPM · ${tp.desc}</div>`;
+      b.onclick = () => answer(tp, b);
+      opts.appendChild(b);
+    });
+    playGroove(target.bpm);
+  }
+
+  function answer(tp, btn) {
+    if (answered) return;
+    answered = true;
+    clearTimers();
+    const ok = tp.bpm === target.bpm;
+    [...$("opts").children].forEach(b => {
+      b.disabled = true;
+      if (b === btn) b.classList.add(ok ? "right" : "wrong");
+      if (!ok && b.textContent.includes(target.bpm + " BPM")) b.classList.add("right");
+    });
+
+    const runner = $("runner");
+    runner.style.setProperty("--dur", (60 / target.bpm) + "s");
+    if (ok) {
+      score++;
+      runner.classList.add("bounce");
+      $("feedback").textContent = `✅ Era una ${target.nm.toLowerCase()} a ${target.bpm} BPM! L'atleta vola.`;
+      $("feedback").style.color = "var(--green-d)";
+    } else {
+      runner.classList.add("wobble");
+      $("feedback").textContent = `Era ${target.nm} (${target.bpm} BPM). Escolta com rebota l'atleta al tempo real.`;
+      $("feedback").style.color = "var(--coral)";
+      setTimeout(() => runner.classList.add("bounce"), 800);
+    }
+    // l'atleta avança segons encerts
+    const pos = 4 + (score / ROUNDS) * 82;
+    runner.style.left = pos + "%";
+    $("score").textContent = score * 100;
+    playGroove(target.bpm, 2); // reescolta el tempo revelat
+
+    setTimeout(() => {
+      round++;
+      if (round >= ROUNDS) end();
+      else newRound();
+    }, 2600);
+  }
+
+  function end() {
+    clearTimers();
+    $("end-title").textContent = score >= 7 ? "🥇 OR OLÍMPIC!" : score >= 5 ? "🥈 Gran cursa!" : score >= 3 ? "🥉 Bon entrenament!" : "👟 L'oïda s'entrena corrent";
+    $("end-stats").textContent = `Has encertat ${score} de ${ROUNDS} tempos · ${score * 100} metres recorreguts.`;
+    $("end").classList.remove("hidden");
+  }
+
+  function start() {
+    $("menu").classList.add("hidden");
+    round = 0; score = 0;
+    $("score").textContent = 0;
+    newRound();
+  }
+
+  $("listen").onclick = () => { if (target && !answered) playGroove(target.bpm); };
+
+  return { start };
+})();
+</script>
+</body>
+</html>

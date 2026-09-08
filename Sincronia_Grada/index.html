@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Sincronia de Grada · 3D · Mode ramat</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🌊</text></svg>" />
+<style>
+  :root{
+    --ink:#0c2a30; --ink-soft:#5b7683;
+    --teal:#0e9aa7; --blue:#3b82f6; --green:#34d399; --amber:#f4a340; --purple:#8b5cf6;
+    --glass:rgba(255,255,255,.72); --line:rgba(12,50,60,.12);
+    --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:'Roboto Mono',ui-monospace,monospace;
+    --accent:#0e9aa7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;font-family:var(--font);color:var(--ink)}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;
+    background:radial-gradient(120% 120% at 50% 4%, #07171b 0%, #0a2229 46%, #0c2d36 100%)}
+
+  .glass{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:0 12px 40px rgba(0,0,0,.35)}
+
+  #top{position:fixed;top:14px;left:14px;right:14px;z-index:10;display:flex;gap:12px;align-items:center;pointer-events:none}
+  #top>*{pointer-events:auto}
+  .back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#eaf6f8;
+    font-weight:600;font-size:.86rem;padding:9px 15px;border-radius:100px}
+  .back:hover{color:#7fe3ec}
+  .title{font-weight:800;letter-spacing:-.4px;font-size:1rem;padding:8px 15px;border-radius:14px;color:#eaf6f8}
+  .title small{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--accent);font-weight:600}
+  .spacer{flex:1}
+  .badge3d{font-family:var(--mono);font-size:.62rem;letter-spacing:1.5px;color:#c7b3ff;
+    background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.32);padding:6px 12px;border-radius:100px}
+
+  /* Readout de sincronia */
+  #read{position:fixed;left:14px;top:70px;z-index:10;max-width:270px;border-radius:20px;padding:15px 18px;color:#eaf6f8}
+  #read .big{font-size:2.6rem;font-weight:800;letter-spacing:-1.5px;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+  #read .unit{font-family:var(--mono);font-size:.62rem;color:#9fc3ca;letter-spacing:1px;margin:2px 0 10px}
+  #read .lock{font-family:var(--mono);font-size:.66rem;letter-spacing:1px;font-weight:700;
+    display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;
+    background:rgba(255,255,255,.06);color:#9fc3ca;transition:all .3s}
+  #read .lock.on{background:rgba(52,211,153,.18);color:#5ff0b8}
+  #read p{color:#a9c4cb;line-height:1.5;font-size:.82rem;margin-top:11px}
+
+  /* Panell de controls */
+  #panel{position:fixed;right:14px;top:70px;z-index:11;width:250px;border-radius:20px;padding:16px 18px;color:#eaf6f8}
+  #panel h4{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:#9fc3ca;font-family:var(--mono);margin-bottom:12px}
+  .ctl{margin-bottom:15px}
+  .ctl label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;margin-bottom:7px}
+  .ctl label span{font-family:var(--mono);color:var(--accent);font-weight:700}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:100px;
+    background:rgba(255,255,255,.16);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--accent);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);border:2px solid #fff}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);
+    cursor:pointer;border:2px solid #fff}
+  .seg{display:flex;gap:6px;margin-bottom:4px}
+  .seg button{flex:1;cursor:pointer;font-family:var(--font);font-weight:600;font-size:.78rem;
+    padding:9px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);color:#cfe6ea;transition:all .18s;line-height:1.2}
+  .seg button.active{background:var(--accent);color:#04211f;border-color:var(--accent);font-weight:700}
+  .seg button small{display:block;font-family:var(--mono);font-size:.56rem;opacity:.75;font-weight:500;margin-top:2px}
+  .note{font-size:.74rem;color:#9fc3ca;line-height:1.45;margin-top:6px}
+
+  /* Barra inferior */
+  #bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:11;
+    display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:100px}
+  .btn{cursor:pointer;border:none;font-family:var(--font);font-weight:600;font-size:.9rem;
+    padding:11px 20px;border-radius:100px;transition:all .18s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn.primary{background:var(--accent);color:#04211f;box-shadow:0 6px 18px rgba(14,154,167,.5)}
+  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost{background:rgba(255,255,255,.07);color:#eaf6f8;border:1px solid rgba(255,255,255,.16)}
+  .btn.ghost:hover{color:#7fe3ec;border-color:#7fe3ec}
+
+  #hint{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9;
+    font-size:.72rem;color:#7f9aa1;opacity:.8;pointer-events:none;text-align:center;width:100%}
+
+  #load{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#07171b;transition:opacity .5s}
+  #load.hide{opacity:0;pointer-events:none}
+  .spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(14,154,167,.2);border-top-color:var(--teal);
+    animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:720px){
+    .title{display:none}
+    #read{max-width:150px;padding:12px 13px} #read p{display:none}
+    #read .big{font-size:2rem}
+    #panel{width:190px;padding:13px 13px;top:auto;bottom:150px;right:10px}
+    #panel .note{display:none}
+    #hint{bottom:92px;font-size:.66rem}
+  }
+  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="load"><div class="spin"></div></div>
+
+  <div id="top">
+    <a class="back glass" href="../index.html#s1">← Llibre</a>
+    <div class="title glass">Sincronia de Grada<small>EXP-01 · Mode ramat 3D</small></div>
+    <div class="spacer"></div>
+    <div class="badge3d">◆ 3D INTERACTIU</div>
+  </div>
+
+  <div id="read" class="glass">
+    <div class="big" id="rVal">0%</div>
+    <div class="unit">sincronia de fase (r)</div>
+    <div class="lock" id="lockPill">○ dispersos</div>
+    <p id="rDesc">Engega l'ostinato i puja l'acoblament: mira com milers d'espectadors passen del caos a un sol batec.</p>
+  </div>
+
+  <div id="panel" class="glass">
+    <h4>Patró de grada</h4>
+    <div class="seg" id="patSeg">
+      <button data-pat="simple" class="active">Ostinato clar<small>PUM · CLAP</small></button>
+      <button data-pat="complex">Polirítmic<small>massa complex</small></button>
+    </div>
+    <div class="note" id="patNote">Un pols simple i estable: la grada s'hi pot enganxar.</div>
+
+    <div style="height:14px"></div>
+    <div class="ctl">
+      <label>Acoblament <span id="kVal">0.0</span></label>
+      <input type="range" id="kSlide" min="0" max="8" step="0.05" value="0">
+    </div>
+    <div class="ctl" style="margin-bottom:2px">
+      <label>Tempo <span id="bpmVal">120 BPM</span></label>
+      <input type="range" id="bpmSlide" min="90" max="150" step="1" value="120">
+    </div>
+  </div>
+
+  <div id="hint">Arrossega per orbitar · roda/pessic per apropar</div>
+
+  <div id="bar" class="glass">
+    <button class="btn primary" id="playBtn">▶ Engega l'ostinato</button>
+    <button class="btn ghost" id="scatterBtn">🎲 Dispersa</button>
+  </div>
+
+<script src="../../_shared/js/Tone.min.js"></script>
+<script src="../../_shared/js/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../../_shared/js/three.module.min.js", "three/addons/": "../../_shared/js/three-addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x081c22, 0.020);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 400);
+
+scene.add(new THREE.HemisphereLight(0x9fd6de, 0x0a1a1f, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(6,14,10); scene.add(key);
+const rim = new THREE.DirectionalLight(0x39e0c8, 0.6); rim.position.set(-10,4,-8); scene.add(rim);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.85, 0.7, 0.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   ÒRBITA MÍNIMA INLINE (sense OrbitControls)
+   ============================================================ */
+const target = new THREE.Vector3(0, 1.5, 0);
+const orbit = { az: 0.0, pol: 1.02, dist: 34, tAz:0.0, tPol:1.02, tDist:34 };
+function applyCamera(){
+  const s = Math.sin(orbit.pol), c = Math.cos(orbit.pol);
+  camera.position.set(
+    target.x + orbit.dist * s * Math.sin(orbit.az),
+    target.y + orbit.dist * c,
+    target.z + orbit.dist * s * Math.cos(orbit.az)
+  );
+  camera.lookAt(target);
+}
+applyCamera();
+let dragging=false, lastX=0, lastY=0, pinchD=0;
+function ptDown(e){ dragging=true; lastX=e.clientX; lastY=e.clientY; }
+function ptMove(e){
+  if(!dragging) return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+  orbit.tAz -= dx*0.006;
+  orbit.tPol = THREE.MathUtils.clamp(orbit.tPol - dy*0.006, 0.35, 1.42);
+}
+function ptUp(){ dragging=false; }
+canvas.addEventListener('pointerdown', ptDown);
+addEventListener('pointermove', ptMove);
+addEventListener('pointerup', ptUp);
+addEventListener('pointercancel', ptUp);
+canvas.addEventListener('wheel', e=>{ e.preventDefault();
+  orbit.tDist = THREE.MathUtils.clamp(orbit.tDist + e.deltaY*0.02, 16, 70); }, {passive:false});
+// pinch
+canvas.addEventListener('touchstart', e=>{ if(e.touches.length===2){ pinchD = touchDist(e); } }, {passive:false});
+canvas.addEventListener('touchmove', e=>{
+  if(e.touches.length===2){ e.preventDefault();
+    const d=touchDist(e); if(pinchD>0){ orbit.tDist = THREE.MathUtils.clamp(orbit.tDist * (pinchD/d), 16, 70); }
+    pinchD=d;
+  }
+}, {passive:false});
+function touchDist(e){ const a=e.touches[0], b=e.touches[1]; return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); }
+
+/* ============================================================
+   GRADA · CAMP DE PARTÍCULES-ESPECTADOR (InstancedMesh)
+   Distribuïts en una llotja corba (bowl) mirant al centre.
+   ============================================================ */
+const geo = new THREE.SphereGeometry(1, 8, 8);
+const mat = new THREE.MeshStandardMaterial({ roughness:0.45, metalness:0.15,
+  emissive:0xffffff, emissiveIntensity:1.0, toneMapped:true });
+const N = 3400;
+const mesh = new THREE.InstancedMesh(geo, mat, N);
+mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(mesh);
+
+const rest = [];      // Vector3 seient
+const omega = new Float32Array(N);   // freqüència natural
+const phase = new Float32Array(N);   // fase actual
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+const cDim = new THREE.Color(0x0e9aa7), cHot = new THREE.Color(0xfff2c4), cTmp = new THREE.Color();
+
+// Bowl: files (rows) en arcs concèntrics, seients al llarg de l'angle
+(function buildBowl(){
+  let i=0;
+  const rows=26, R0=11, dR=0.62, rise=0.34;
+  const arc = Math.PI*1.35;      // obertura de la llotja
+  for(let r=0; r<rows && i<N; r++){
+    const rad = R0 + r*dR;
+    const seats = Math.round(arc*rad/0.72);
+    for(let sIdx=0; sIdx<seats && i<N; sIdx++){
+      const a = -arc/2 + arc*(sIdx+0.5)/seats;
+      const jx=(Math.random()-0.5)*0.12, jz=(Math.random()-0.5)*0.12;
+      const x = Math.sin(a)*rad + jx;
+      const z = Math.cos(a)*rad + jz;
+      const y = r*rise + (Math.random()-0.5)*0.08;
+      rest.push(new THREE.Vector3(x, y, z));
+      i++;
+    }
+  }
+})();
+const COUNT = rest.length;
+mesh.count = COUNT;
+const baseScale = 0.15;
+for(let k=0;k<COUNT;k++){
+  _m.compose(rest[k], _q, _s.setScalar(baseScale));
+  mesh.setMatrixAt(k, _m);
+  mesh.setColorAt(k, cDim);
+}
+mesh.instanceMatrix.needsUpdate = true;
+
+// Gespa central (referència de terra)
+(function pitch(){
+  const g = new THREE.Mesh(
+    new THREE.CircleGeometry(10.2, 64),
+    new THREE.MeshStandardMaterial({ color:0x0c3b2e, roughness:0.95, metalness:0 })
+  );
+  g.rotation.x = -Math.PI/2; g.position.y = -0.15; scene.add(g);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(2.0, 2.12, 48),
+    new THREE.MeshBasicMaterial({ color:0x1f6b54, side:THREE.DoubleSide })
+  );
+  ring.rotation.x=-Math.PI/2; ring.position.y=-0.14; scene.add(ring);
+})();
+
+/* ============================================================
+   MODEL KURAMOTO (mitjà camp) + forçament pel pols
+   dθ_i = ω_i + K·r·sin(ψ−θ_i) + Kd·sin(θ_drive−θ_i)
+   ============================================================ */
+let K = 0;                 // acoblament (slider)
+const Kd = 0.7;            // forçament del pols (fix, feble)
+let pattern = 'simple';
+let bpm = 120;
+let orderR = 0, orderPsi = 0;
+let thetaDrive = 0;
+let scatterBoost = 0;      // impuls de dispersió temporal
+
+function setPattern(p){
+  pattern = p;
+  for(let i=0;i<COUNT;i++){
+    if(p==='simple'){
+      // baixa dispersió → acoblable
+      omega[i] = 1 + (Math.random()-0.5)*0.5;
+    } else {
+      // bimodal + gran dispersió → mai bloqueja
+      const cluster = Math.random()<0.5 ? 0.55 : 1.75;
+      omega[i] = cluster + (Math.random()-0.5)*0.9;
+    }
+    if(phase[i]===0) phase[i] = Math.random()*Math.PI*2;
+  }
+}
+function scatter(){
+  for(let i=0;i<COUNT;i++) phase[i] = Math.random()*Math.PI*2;
+  scatterBoost = 1;
+}
+setPattern('simple');
+for(let i=0;i<COUNT;i++) phase[i] = Math.random()*Math.PI*2;
+
+function stepKuramoto(dt){
+  const w = 2*Math.PI*(bpm/60)/2;   // rad/s escalat (1 flaix ≈ 1 batec percebut)
+  // ordre
+  let sx=0, sy=0;
+  for(let i=0;i<COUNT;i++){ sx+=Math.cos(phase[i]); sy+=Math.sin(phase[i]); }
+  sx/=COUNT; sy/=COUNT;
+  const r = Math.hypot(sx, sy); orderPsi = Math.atan2(sy, sx);
+  orderR += (r-orderR)*Math.min(1, dt*6);   // suavitzat visual
+  thetaDrive += w*dt;
+  const kd = playing ? Kd : 0;
+  for(let i=0;i<COUNT;i++){
+    let d = w*omega[i]
+          + K*r*Math.sin(orderPsi - phase[i])
+          + kd*Math.sin(thetaDrive - phase[i]);
+    phase[i] += d*dt;
+  }
+}
+
+/* ============================================================
+   ÀUDIO · Tone.js (ostinato + boom d'unió)
+   ============================================================ */
+let audioReady=false, playing=false;
+let kick, clap, crowd, crowdGain, loop;
+async function initAudio(){
+  if(audioReady) return;
+  await Tone.start();
+  kick = new Tone.MembraneSynth({ octaves:5, pitchDecay:0.04,
+    envelope:{attack:0.001,decay:0.32,sustain:0,release:0.1} }).toDestination();
+  kick.volume.value = -4;
+  const clapNoise = new Tone.NoiseSynth({ noise:{type:'white'},
+    envelope:{attack:0.001,decay:0.14,sustain:0} });
+  const clapFilt = new Tone.Filter(1600,'bandpass'); clapFilt.Q.value=1.2;
+  clapNoise.connect(clapFilt); clapFilt.toDestination(); clapNoise.volume.value=-12;
+  clap = clapNoise;
+  // boom d'unió: soroll filtrat que puja amb r
+  crowdGain = new Tone.Gain(0).toDestination();
+  const cf = new Tone.Filter(220,'lowpass'); cf.Q.value=0.7; cf.connect(crowdGain);
+  crowd = new Tone.NoiseSynth({ noise:{type:'brown'},
+    envelope:{attack:0.006,decay:0.5,sustain:0,release:0.2} });
+  crowd.connect(cf); crowd.volume.value = 2;
+
+  loop = new Tone.Loop((time)=>{
+    // ostinato: PUM (bombo) al 1, PUM al "and", CLAP al 2
+    kick.triggerAttackRelease('C1', '8n', time);
+    kick.triggerAttackRelease('C1', '8n', time + Tone.Time('4n').toSeconds());
+    clap.triggerAttackRelease('16n', time + Tone.Time('4n').toSeconds());
+    if(pattern==='complex'){
+      // capes extra desalineades (soroll rítmic)
+      kick.triggerAttackRelease('D1','16n', time + Tone.Time('8t').toSeconds());
+      clap.triggerAttackRelease('32n', time + Tone.Time('8n.').toSeconds());
+    }
+    // boom escalat per sincronia, en el downbeat
+    const vol = Math.max(0, orderR-0.25)/0.75;
+    if(vol>0.02) crowd.triggerAttackRelease('8n', time, undefined, vol*0.9);
+  }, '2n');
+  audioReady=true;
+}
+function updateTempo(){ Tone.Transport.bpm.rampTo(bpm, 0.3); }
+
+/* ============================================================
+   UI
+   ============================================================ */
+const rVal=document.getElementById('rVal'), rDesc=document.getElementById('rDesc');
+const lockPill=document.getElementById('lockPill');
+const kSlide=document.getElementById('kSlide'), kValEl=document.getElementById('kVal');
+const bpmSlide=document.getElementById('bpmSlide'), bpmValEl=document.getElementById('bpmVal');
+const playBtn=document.getElementById('playBtn'), scatterBtn=document.getElementById('scatterBtn');
+const patNote=document.getElementById('patNote');
+
+kSlide.addEventListener('input',()=>{ K=parseFloat(kSlide.value); kValEl.textContent=K.toFixed(1); });
+bpmSlide.addEventListener('input',()=>{ bpm=parseInt(bpmSlide.value); bpmValEl.textContent=bpm+' BPM';
+  Tone.Transport.bpm.value=bpm; });
+
+document.querySelectorAll('#patSeg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#patSeg button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    setPattern(b.dataset.pat);
+    patNote.textContent = b.dataset.pat==='simple'
+      ? "Un pols simple i estable: la grada s'hi pot enganxar."
+      : "Massa capes i tempos: per molt acoblament, mai bloqueja.";
+    scatter();
+  });
+});
+
+playBtn.addEventListener('click', async ()=>{
+  await initAudio();
+  if(!playing){
+    Tone.Transport.bpm.value=bpm; loop.start(0); Tone.Transport.start();
+    if(crowdGain) crowdGain.gain.rampTo(0.9, 0.3);
+    playing=true; playBtn.textContent='⏸ Atura';
+    if(K<0.2){ K=2.5; kSlide.value=K; kValEl.textContent=K.toFixed(1); } // arrenca amb una empenta
+  } else {
+    Tone.Transport.stop(); loop.stop();
+    playing=false; playBtn.textContent='▶ Engega l\'ostinato';
+    if(crowdGain) crowdGain.gain.rampTo(0,0.2);
+  }
+});
+scatterBtn.addEventListener('click', scatter);
+
+/* ============================================================
+   BUCLE
+   ============================================================ */
+let last=performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last=now;
+
+  // orbita suavitzada + rotació lenta idle
+  if(!dragging) orbit.tAz += dt*0.045;
+  orbit.az += (orbit.tAz-orbit.az)*Math.min(1,dt*6);
+  orbit.pol += (orbit.tPol-orbit.pol)*Math.min(1,dt*6);
+  orbit.dist += (orbit.tDist-orbit.dist)*Math.min(1,dt*6);
+  applyCamera();
+
+  stepKuramoto(dt);
+  scatterBoost = Math.max(0, scatterBoost - dt*1.5);
+
+  // pintar brillantor per fase; pols → flaix quan la fase creua 0
+  for(let k=0;k<COUNT;k++){
+    const b = 0.5 + 0.5*Math.cos(phase[k]);        // 0..1
+    const glow = Math.pow(b, 2.2);
+    cTmp.copy(cDim).lerp(cHot, glow);
+    mesh.setColorAt(k, cTmp);
+    const sc = baseScale*(0.82 + 0.55*glow);
+    _m.compose(rest[k], _q, _s.setScalar(sc));
+    mesh.setMatrixAt(k, _m);
+  }
+  mesh.instanceColor.needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true;
+
+  // readout
+  const pct = Math.round(orderR*100);
+  rVal.textContent = pct+'%';
+  const locked = orderR>0.9 && pattern==='simple';
+  bloom.strength = 0.7 + orderR*0.9;
+  if(locked){ lockPill.className='lock on'; lockPill.textContent='● UN SOL BATEC'; }
+  else if(orderR>0.55){ lockPill.className='lock'; lockPill.textContent='◐ enganxant-se…'; }
+  else { lockPill.className='lock'; lockPill.textContent='○ dispersos'; }
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// text dinàmic del readout
+setInterval(()=>{
+  if(orderR>0.9 && pattern==='simple') rDesc.textContent='Bloquejats en fase: 50.000 batecs són ara un de sol.';
+  else if(pattern==='complex') rDesc.textContent='El patró és massa complex: la sincronia mai s\'estabilitza.';
+  else if(K>0.5 && orderR<0.6) rDesc.textContent='Puja l\'acoblament perquè s\'escoltin entre ells.';
+  else rDesc.textContent='Engega l\'ostinato i puja l\'acoblament per veure el mode ramat.';
+}, 700);
+
+addEventListener('resize', ()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight);
+});
+
+// amagar loader
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  document.getElementById('load').classList.add('hide');
+}));
+</script>
+</body>
+</html>

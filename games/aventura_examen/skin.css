@@ -1,0 +1,59 @@
+/* ============================================================================
+   skin.css — NIT DE DERBI · pell d'estadi de nit (La banda sonora de l'estadi).
+   Placeholder Fase 1: fons per gradient. Fase 2 (Higgsfield): descomenta bg.jpg.
+   ============================================================================ */
+:root {
+  --bg:        #08120d;
+  --bg2:       #10231a;
+  --panel:     rgba(34,197,94,0.07);
+  --panel-brd: rgba(34,197,94,0.26);
+  --accent:    #22C55E;   /* verd gespa (accent de la SA) */
+  --accent2:   #FACC15;   /* groc focus d'estadi */
+  --ink:       #eafff2;
+  --ink-dim:   #86ad97;
+  --good:      #22C55E;
+  --bad:       #FF3B5C;   /* coral — alerta / DJ RIVAL */
+  --font-title:'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+body {
+  background:
+    linear-gradient(rgba(8,18,13,.74), rgba(8,18,13,.90)),
+    url('bg.jpg') center / cover fixed no-repeat,
+    radial-gradient(120% 90% at 50% -10%, #0f3a24 0%, #08120d 55%, #050c08 100%);
+}
+/* focus d'estadi (torres de llum) + halo groc */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 14% -4%, rgba(250,204,21,.14), transparent 38%),
+    radial-gradient(circle at 86% 0%, rgba(34,197,94,.12), transparent 40%),
+    radial-gradient(circle at 50% 118%, rgba(255,59,92,.07), transparent 46%);
+}
+.land h1 {
+  letter-spacing: -.5px;
+  text-transform: uppercase;
+  text-shadow: 0 0 32px rgba(34,197,94,.42);
+}
+/* subtítol de la landing (línia clara, sobre el tagline narratiu) */
+.land .tagline .land-subtitle {
+  display: block;
+  font-style: normal;
+  font-weight: 800;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  letter-spacing: .4px;
+  color: var(--accent2);
+  margin: 2px 0 14px;
+}
+.hero-emblem { filter: drop-shadow(0 0 22px rgba(34,197,94,.45)); }
+
+/* pantalla de victòria / diploma — reutilitza el fons d'estadi (bg.jpg) */
+.victory {
+  background: linear-gradient(rgba(8,18,13,.86), rgba(8,18,13,.94)), url('bg.jpg') center / cover no-repeat;
+  border-radius: 22px;
+}
+/* emblema vectorial en els tres contextos del motor (si s'usa <img>) */
+.hero-emblem .emb { display: block; margin: 0 auto; width: 132px; height: 132px; object-fit: contain; }
+.h-title .emb { height: 1.15em; width: auto; vertical-align: -0.22em; margin-right: .25em; }
+.diploma .seal .emb { display: inline-block; width: 76px; height: 76px; object-fit: contain; }

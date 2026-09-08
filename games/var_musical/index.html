@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sala VOR · VAR Musical | Música i Esport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --pitch: #06170c; --panel: #0d2415; --line: #1d4028;
+  --green: #2ecc71; --gold: #f1c40f; --red: #e74c3c; --white: #f2f7f2;
+  --teko: 'Teko', sans-serif; --font: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--white); background: var(--pitch);
+  background-image:
+    radial-gradient(circle at 50% -20%, rgba(46,204,113,0.15) 0%, transparent 50%),
+    repeating-linear-gradient(90deg, transparent 0 120px, rgba(255,255,255,0.015) 120px 240px);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: 24px; overflow-x: hidden;
+}
+.scanlines {
+  position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 3px);
+}
+.hud {
+  width: 100%; max-width: 860px; display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.score-box {
+  font-family: var(--teko); font-size: 1.3rem; letter-spacing: 1px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px;
+}
+.score-box b { font-size: 1.9rem; margin-left: 6px; }
+.score-box .hit { color: var(--gold); }
+.score-box .err { color: var(--red); }
+.lives { font-size: 1.3rem; letter-spacing: 6px; }
+h1.title {
+  font-family: var(--teko); font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 700;
+  letter-spacing: 4px; color: var(--green); text-shadow: 0 0 30px rgba(46,204,113,0.4);
+  margin: 4px 0 14px;
+}
+.monitor {
+  width: 100%; max-width: 860px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative;
+}
+.replay-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--teko); letter-spacing: 3px; font-size: 1rem; color: var(--red);
+}
+.replay-tag .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.play-text {
+  min-height: 130px; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem); font-weight: 600; text-align: center;
+  padding: 18px 10px; line-height: 1.5;
+}
+.timer-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+.timer-bar { height: 100%; width: 100%; background: var(--green); border-radius: 100px; transition: width 0.1s linear; }
+.actions { display: flex; gap: 18px; margin-top: 22px; width: 100%; max-width: 860px; }
+.btn-var {
+  flex: 1; font-family: var(--teko); font-size: 2rem; letter-spacing: 2px; cursor: pointer;
+  padding: 14px; border-radius: 14px; border: 2px solid transparent; color: #06170c;
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.btn-var:active { transform: scale(0.97); }
+.btn-goal { background: var(--green); box-shadow: 0 8px 26px rgba(46,204,113,0.3); }
+.btn-no { background: var(--red); color: #fff; box-shadow: 0 8px 26px rgba(231,76,60,0.3); }
+.overlay {
+  position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px; background: rgba(4,14,8,0.92); z-index: 20; text-align: center; padding: 24px;
+}
+.overlay h2 { font-family: var(--teko); font-size: clamp(3rem, 8vw, 5rem); letter-spacing: 3px; }
+.overlay p { font-size: 1.3rem; opacity: 0.85; }
+.overlay.success h2 { color: var(--green); }
+.overlay.error h2 { color: var(--red); }
+.menu {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 18px; background: rgba(4,14,8,0.96); z-index: 30; text-align: center; padding: 24px;
+}
+.menu h2 { font-family: var(--teko); font-size: clamp(3.4rem, 9vw, 5.5rem); color: var(--gold); letter-spacing: 3px; }
+.menu p { font-size: 1.15rem; opacity: 0.8; max-width: 520px; line-height: 1.6; }
+.btn-start {
+  font-family: var(--teko); font-size: 1.9rem; letter-spacing: 2px; cursor: pointer;
+  background: var(--green); color: #06170c; border: none; border-radius: 100px; padding: 12px 44px;
+  box-shadow: 0 10px 30px rgba(46,204,113,0.35); transition: transform 0.12s;
+}
+.btn-start:active { transform: scale(0.96); }
+.final-score { font-family: var(--teko); font-size: 2.6rem; color: var(--gold); letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<div class="hud">
+  <div class="score-box">ENCERTS <b class="hit" id="hits">00</b></div>
+  <div class="lives" id="lives">⚽⚽⚽</div>
+  <div class="score-box">ERRORS <b class="err" id="errors">00</b></div>
+</div>
+
+<h1 class="title">SALA VOR</h1>
+
+<div class="monitor">
+  <div class="replay-tag"><span class="dot"></span> REPLAY</div>
+  <div class="play-text" id="play-text">SISTEMA VAR INICIALITZANT...</div>
+  <div class="timer-track"><div class="timer-bar" id="timer-bar"></div></div>
+</div>
+
+<div class="actions">
+  <button class="btn-var btn-goal" onclick="game.decide(true)">VERITAT ✅</button>
+  <button class="btn-var btn-no" onclick="game.decide(false)">MENTIDA ❌</button>
+</div>
+
+<div class="overlay" id="feedback">
+  <h2 id="fb-title"></h2>
+</div>
+
+<div class="menu" id="menu">
+  <h2>EL REPTE DEL VAR</h2>
+  <p>Revisió de tota la teoria de la SA: 15 jugades, 5 segons per jugada i 3 pilotes de marge. Veritat o mentida?</p>
+  <button class="btn-start" onclick="game.start()">INICIAR REVISIÓ</button>
+</div>
+
+<script>
+/* Banc de jugades: tota la teoria de la SA Música i Esport */
+const VAR_QUESTIONS = [
+  // Ritme & ostinato
+  { t: "L'ostinato és un patró rítmic que es repeteix.", v: true },
+  { t: "El 'pum-pum-clap' de Queen és un exemple d'ostinato.", v: true },
+  { t: "La psicoacústica estudia com el so ens influeix emocionalment.", v: true },
+  { t: "La sincronia de fase fa que les grades se sincronitzin soles.", v: true },
+  { t: "BPM vol dir 'Bombos Per Minut'.", v: false },
+  // Barroc & himnes
+  { t: "L'himne de la Champions té origen en Händel (Barroc).", v: true },
+  { t: "Una cadència V-I és una resolució cap a l'acord estable.", v: true },
+  { t: "Les trompetes naturals no tenen pistons.", v: true },
+  { t: "El Barroc és música del segle XX.", v: false },
+  { t: "«Zadok the Priest» es va compondre per a una coronació reial.", v: true },
+  // Identitat
+  { t: "Un bon escut és reconeixible a 100 metres de distància.", v: true },
+  { t: "Un lema ha de tenir com a màxim 6 paraules.", v: true },
+  { t: "L'àliga sol simbolitzar llibertat i visió.", v: true },
+  { t: "Un club pot tenir 10 colors dominants sense problema.", v: false },
+  { t: "Un leitmotiv és un motiu curt que es repeteix per identificar algú.", v: true },
+  // Contrafactum
+  { t: "Contrafactum vol dir crear una melodia totalment nova.", v: false },
+  { t: "Reutilitzar una melodia coneguda és una tradició de fa 500 anys.", v: true },
+  { t: "Les restriccions creatives ajuden a superar el foli en blanc.", v: true },
+  // Producció
+  { t: "120 BPM és el tempo de marxa universal per a grada.", v: true },
+  { t: "Un himne ha de tenir com a mínim 2 pistes de veu (lletra + cor).", v: true },
+  { t: "Els bombos es noten sobretot al pit, no a l'orella.", v: true },
+  { t: "El 'Lo-lo-lo' trenca la barrera de l'idioma.", v: true },
+  { t: "Les trompetes tallen el soroll a la franja de 400–2.000 Hz.", v: true },
+  { t: "Un himne de grada vàlid ha de durar entre 20 i 60 segons.", v: true },
+  { t: "L'efecte boira de so és la reverberació llarga d'un estadi.", v: true }
+];
+
+const game = (function () {
+  const $ = id => document.getElementById(id);
+  let plays = [], idx = 0, hits = 0, errs = 0, timeLeft = 5, timer = null, playing = false;
+  const MAX_ERRS = 3;
+  let ctx = null;
+  const audio = () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)());
+
+  /* ---------- sons procedurals ---------- */
+  function beep(freq, dur, type = "square", vol = 0.05) {
+    const c = audio(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, c.currentTime + dur);
+    o.connect(g).connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur);
+  }
+  function whistle() {
+    const c = audio(), now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(600, now);
+    o.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+    g.gain.setValueAtTime(0.2, now);
+    g.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+    o.connect(g).connect(c.destination);
+    o.start(); o.stop(now + 0.25);
+  }
+  function crowd(success) {
+    const c = audio(), size = c.sampleRate * 1.5;
+    const buf = c.createBuffer(1, size, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < size; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = success ? "lowpass" : "bandpass";
+    f.frequency.setValueAtTime(success ? 1000 : 300, c.currentTime);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.2, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 1.2);
+    src.connect(f).connect(g).connect(c.destination);
+    src.start();
+  }
+
+  /* ---------- motor ---------- */
+  function start() {
+    audio().resume && audio().resume();
+    plays = [...VAR_QUESTIONS].sort(() => 0.5 - Math.random()).slice(0, 15);
+    idx = 0; hits = 0; errs = 0; playing = true;
+    $("menu").style.display = "none";
+    paint();
+    next();
+  }
+
+  function next() {
+    if (idx >= plays.length || errs >= MAX_ERRS) return end();
+    $("play-text").textContent = plays[idx].t;
+    whistle();
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    timeLeft = 5.0;
+    timer = setInterval(() => {
+      timeLeft -= 0.1;
+      const pct = Math.max(0, (timeLeft / 5) * 100);
+      const bar = $("timer-bar");
+      bar.style.width = pct + "%";
+      bar.style.background = pct > 50 ? "var(--green)" : pct > 20 ? "var(--gold)" : "var(--red)";
+      if (timeLeft <= 3 && Math.floor(timeLeft * 10) % 10 === 0) beep(800, 0.05, "sine", 0.03);
+      if (timeLeft <= 0) decide(null);
+    }, 100);
+  }
+
+  function decide(val) {
+    if (!playing) return;
+    clearInterval(timer);
+    const correct = val === plays[idx].v;
+    const fb = $("feedback"), title = $("fb-title");
+    if (correct) {
+      hits++;
+      title.textContent = "DECISIÓ CORRECTA! ✅";
+      fb.className = "overlay success";
+      crowd(true);
+    } else {
+      errs++;
+      title.textContent = val === null ? "TEMPS EXHAURIT! ⏱️" : "ERROR ARBITRAL! ❌";
+      fb.className = "overlay error";
+      crowd(false);
+    }
+    paint();
+    fb.style.display = "flex";
+    setTimeout(() => {
+      fb.style.display = "none";
+      idx++;
+      next();
+    }, 1200);
+  }
+
+  function paint() {
+    $("hits").textContent = String(hits).padStart(2, "0");
+    $("errors").textContent = String(errs).padStart(2, "0");
+    let balls = "";
+    for (let i = 0; i < MAX_ERRS; i++) balls += i < MAX_ERRS - errs ? "⚽" : "🔴";
+    $("lives").textContent = balls;
+  }
+
+  function end() {
+    playing = false;
+    clearInterval(timer);
+    const menu = $("menu");
+    menu.innerHTML = `
+      <h2>${errs >= MAX_ERRS ? "TARGETA VERMELLA! 🟥" : "FINAL DEL PARTIT! 🏁"}</h2>
+      <p class="final-score">PUNTUACIÓ: ${hits} / ${plays.length}</p>
+      <button class="btn-start" onclick="game.start()">REINTENTAR REVISIÓ</button>
+    `;
+    menu.style.display = "flex";
+  }
+
+  return { start, decide };
+})();
+</script>
+</body>
+</html>

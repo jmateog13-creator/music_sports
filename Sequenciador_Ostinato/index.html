@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sequenciador d'Ostinato · Música i Esport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --paper: #f7faf7; --card: #ffffff; --ink: #1a2e22; --ink-soft: #5f7a6a;
+  --line: #e3eee6; --accent: #16a34a; --accent-d: #12833c; --gold: #d4a017;
+  --coral: #ef4444; --radius: 22px; --radius-s: 14px;
+  --shadow: 0 10px 40px rgba(20, 60, 35, 0.08);
+  --font: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% -5%, rgba(22,163,74,0.10) 0%, transparent 38%),
+    radial-gradient(circle at 92% 8%, rgba(212,160,23,0.08) 0%, transparent 40%);
+  min-height: 100vh; -webkit-font-smoothing: antialiased;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.app { width: 100%; max-width: 760px; }
+.head { text-align: center; margin-bottom: 28px; }
+.badge {
+  display: inline-block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px;
+  color: var(--accent-d); background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.25);
+  padding: 6px 14px; border-radius: 100px; margin-bottom: 14px;
+}
+h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; }
+.sub { color: var(--ink-soft); margin-top: 6px; font-size: 0.95rem; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; }
+.bar-tags { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.bar-tag {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 1.5px; color: var(--ink-soft);
+  text-align: center; padding: 4px 0; border-bottom: 2px solid var(--line);
+}
+.row { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 12px; }
+.row-label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 1px; color: var(--ink); font-weight: 500; text-align: right; padding-right: 4px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.step {
+  aspect-ratio: 1; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper);
+  cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.step:hover { transform: scale(1.06); border-color: var(--accent); }
+.step.on { background: var(--accent); border-color: var(--accent-d); box-shadow: 0 4px 14px rgba(22,163,74,0.35); }
+.row[data-sound="clap"] .step.on { background: var(--gold); border-color: #b8890f; box-shadow: 0 4px 14px rgba(212,160,23,0.35); }
+.step.playing { outline: 3px solid rgba(26,46,34,0.35); outline-offset: 2px; }
+.controls { display: flex; align-items: center; gap: 18px; margin-top: 22px; flex-wrap: wrap; }
+.btn {
+  font-family: var(--font); font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer;
+  padding: 13px 26px; border-radius: 100px; transition: transform 0.12s, box-shadow 0.15s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-play { background: var(--ink); color: #fff; min-width: 130px; }
+.btn-save { background: var(--accent); color: #fff; box-shadow: 0 6px 20px rgba(22,163,74,0.3); margin-left: auto; }
+.tempo { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+.tempo label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 1px; color: var(--ink-soft); white-space: nowrap; }
+.tempo input[type=range] { flex: 1; accent-color: var(--accent); }
+.bpm-val { font-family: var(--mono); font-weight: 500; min-width: 70px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 0.85rem; }
+.hint { margin-top: 18px; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; padding: 14px 24px; border-radius: 100px;
+  font-weight: 600; font-size: 0.9rem; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 560px) {
+  .bar-tags, .row { grid-template-columns: 54px 1fr 1fr; }
+  .row-label { font-size: 0.6rem; }
+  .panel { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="badge">PRESS KIT · PEÇA 1 · RITME BASE</div>
+    <h1>🥁 Sequenciador d'Ostinato</h1>
+    <p class="sub">Activa els passos, tria el tempo i escolta el batec del teu club. Dos compassos que es repeteixen: això és un ostinato.</p>
+  </div>
+
+  <div class="panel">
+    <div class="bar-tags">
+      <div></div>
+      <div class="bar-tag">COMPÀS 1</div>
+      <div class="bar-tag">COMPÀS 2</div>
+    </div>
+    <div id="grid"></div>
+
+    <div class="controls">
+      <button class="btn btn-play" id="play">▶ Play</button>
+      <div class="tempo">
+        <label>TEMPO</label>
+        <input type="range" id="bpm" min="80" max="160" value="120" step="2" />
+        <span class="bpm-val" id="bpmVal">120 BPM</span>
+      </div>
+      <button class="btn btn-save" id="save">💾 Desa al Press Kit</button>
+    </div>
+    <p class="hint">Consell d'entrenador: entre 100 i 130 BPM la grada et seguirà picant de mans. Per sobre de 140, la perds.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "sports_club_project";
+  const ROWS = [
+    { id: "kick", label: "BOMBO" },
+    { id: "clap", label: "CLAP" }
+  ];
+  const STEPS = 8; // 2 compassos de 4
+
+  // patró inicial: We-Will-Rock-You-ish
+  const pattern = {
+    kick: [1, 0, 1, 0, 1, 0, 1, 0],
+    clap: [0, 1, 0, 1, 0, 1, 0, 1]
+  };
+
+  // recupera patró desat
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (saved.beat_pattern && saved.beat_pattern.kick) {
+      pattern.kick = saved.beat_pattern.kick;
+      pattern.clap = saved.beat_pattern.clap;
+      if (saved.beat_pattern.bpm) document.getElementById("bpm").value = saved.beat_pattern.bpm;
+    }
+  } catch (e) { /* patró per defecte */ }
+
+  /* ---------- graella ---------- */
+  const grid = document.getElementById("grid");
+  const cells = { kick: [], clap: [] };
+  ROWS.forEach(r => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.sound = r.id;
+    row.innerHTML = `<div class="row-label">${r.label}</div>`;
+    for (let bar = 0; bar < 2; bar++) {
+      const g = document.createElement("div");
+      g.className = "steps";
+      for (let i = 0; i < 4; i++) {
+        const idx = bar * 4 + i;
+        const b = document.createElement("button");
+        b.className = "step" + (pattern[r.id][idx] ? " on" : "");
+        b.onclick = () => {
+          pattern[r.id][idx] = pattern[r.id][idx] ? 0 : 1;
+          b.classList.toggle("on");
+          if (pattern[r.id][idx] && !playing) preview(r.id);
+        };
+        cells[r.id].push(b);
+        g.appendChild(b);
+      }
+      row.appendChild(g);
+    }
+    grid.appendChild(row);
+  });
+
+  /* ---------- àudio: síntesi + scheduler amb lookahead ---------- */
+  let ctx = null;
+  const audio = () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)());
+
+  function playKick(t) {
+    const c = audio();
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.11);
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g).connect(c.destination);
+    osc.start(t); osc.stop(t + 0.24);
+  }
+
+  function playClap(t) {
+    const c = audio();
+    const len = 0.16, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 1.2;
+    const g = c.createGain(); g.gain.setValueAtTime(0.85, t);
+    src.connect(f).connect(g).connect(c.destination);
+    src.start(t);
+  }
+
+  const voice = { kick: playKick, clap: playClap };
+  function preview(id) { voice[id](audio().currentTime); }
+
+  let playing = false, step = 0, nextTime = 0, timer = null;
+  const LOOKAHEAD = 0.1, INTERVAL = 25;
+
+  function stepDur() { return 60 / (+document.getElementById("bpm").value) / 2; } // corxeres
+
+  function scheduler() {
+    const c = audio();
+    while (nextTime < c.currentTime + LOOKAHEAD) {
+      const s = step;
+      ROWS.forEach(r => { if (pattern[r.id][s]) voice[r.id](nextTime); });
+      const delay = Math.max(0, (nextTime - c.currentTime) * 1000);
+      setTimeout(() => paint(s), delay);
+      nextTime += stepDur();
+      step = (step + 1) % STEPS;
+    }
+  }
+
+  function paint(s) {
+    if (!playing) return;
+    ROWS.forEach(r => cells[r.id].forEach((b, i) => b.classList.toggle("playing", i === s)));
+  }
+
+  const playBtn = document.getElementById("play");
+  playBtn.onclick = () => {
+    if (playing) {
+      playing = false; clearInterval(timer);
+      playBtn.textContent = "▶ Play";
+      ROWS.forEach(r => cells[r.id].forEach(b => b.classList.remove("playing")));
+    } else {
+      const c = audio();
+      if (c.state === "suspended") c.resume();
+      playing = true; step = 0; nextTime = c.currentTime + 0.06;
+      timer = setInterval(scheduler, INTERVAL);
+      playBtn.textContent = "■ Stop";
+    }
+  };
+
+  const bpmInput = document.getElementById("bpm");
+  bpmInput.oninput = () => document.getElementById("bpmVal").textContent = bpmInput.value + " BPM";
+  bpmInput.oninput();
+
+  /* ---------- desar al Press Kit ---------- */
+  document.getElementById("save").onclick = () => {
+    let data = {};
+    try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+    data.beat_pattern = { kick: [...pattern.kick], clap: [...pattern.clap], bpm: +bpmInput.value };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    toast("🥁 Ritme Base desat al Press Kit!");
+  };
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2200);
+  }
+})();
+</script>
+</body>
+</html>

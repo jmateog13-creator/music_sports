@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MÚSICA I ESPORT - EDU STEAM</title>
+    <!-- Same fonts and styles as standard -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- OVERLAY SYSTEM (REPLACES ALERTS) -->
+    <div id="modal-overlay" class="modal-overlay" style="display:none;">
+        <div class="overlay-content">
+            <h2 id="overlay-title">TÍTOL</h2>
+            <p id="overlay-msg">Missatge del sistema...</p>
+            <button id="overlay-btn" class="btn-glitch">D'ACORD</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR · PRESS KIT + NAV -->
+        <aside class="sidebar">
+
+            <!-- TABS · NAVEGACIÓ -->
+            <div class="sidebar-tabs">
+                <button class="tab-btn active" onclick="showSection('map', event)">🗺️ MAPA DE SESSIONS</button>
+                <button class="tab-btn" onclick="showSection('extras', event)">🎮 JOCS EXTRA</button>
+                <button class="tab-btn" onclick="showSection('project', event)">🏆 PRESS KIT COMPLET</button>
+            </div>
+
+            <!-- PUZZLE BOARD · omplert per app.js::renderPuzzleBoard() -->
+            <div id="tab-lore" class="tab-content active"></div>
+
+            <!-- LINKS EXTRES -->
+            <div class="sidebar-extras">
+                <button class="extra-btn" onclick="openLink('revista1')">📖 REVISTA 1</button>
+                <button class="extra-btn" onclick="openLink('revista2')">📖 REVISTA 2</button>
+                <button class="extra-btn" onclick="openLink('comic')">🎨 CÒMIC</button>
+            </div>
+
+            <button class="btn-exit" onclick="exitToLibrary()">SORTIR AL MENÚ</button>
+        </aside>
+
+        <!-- MAIN VIEW -->
+        <main class="main-view">
+            <header class="top-bar">
+                <div class="mission-status">
+                    <span class="status-dot online"></span>
+                    CONNEXIÓ ESTABLE // ESTADI
+                </div>
+                <div class="mission-timer">SESSIÓ · 60 MIN</div>
+
+                <div class="hud-stats">
+                    <div class="hud-item">🧩 PRESS KIT</div>
+                </div>
+            </header>
+
+            <div id="screen-map" class="screen active">
+                <div class="map-container">
+                    <!-- JS INJECTS NODES HERE -->
+                </div>
+            </div>
+
+            <!-- Hub de Jocs Extra · omplert per app.js::renderHubGamesScreen() -->
+            <div id="screen-extras" class="screen"></div>
+
+            <!-- Projecte Final: Press Kit -->
+            <div id="screen-project" class="screen">
+                <div class="project-header">
+                    <h2 class="teko" style="font-size: 4rem; color: var(--primary);">MATCH DAY: EL TEU PRESS KIT</h2>
+                    <p style="color: #aaa; margin-bottom: 30px;">Aquí és on la teva recerca es converteix en llegenda.</p>
+                </div>
+                <div id="press-kit-canvas" class="canvas-project">
+                    <!-- Assets accumulated during missions will appear here -->
+                    <div class="asset-grid" id="asset-display">
+                        <div class="placeholder-asset">COMPLETA MISSIONS PER DESBLOQUEJAR ASSETS</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MODALS -->
+    <!-- 1. BRIEFING -->
+    <div id="modal-briefing" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>INFORME DE PARTIT: SESSIÓ <span id="brief-id">1</span></h2>
+                <button class="close-btn" onclick="closeModal('modal-briefing')">×</button>
+            </div>
+            <div class="modal-body briefing-layout">
+                <!-- LEFT: OBJECTIVES -->
+                <div class="brief-section objectives-panel">
+                    <h3>🎯 OBJECTIUS</h3>
+                    <ul id="brief-objectives" class="brief-list">
+                        <!-- JS INJECTS -->
+                    </ul>
+                </div>
+                
+                <!-- CENTER: INTEL/THEORY -->
+                <div class="brief-section intel-panel">
+                    <h3>📚 INTEL·LIGÈNCIA (TEORIA)</h3>
+                    <div id="brief-text" class="intel-box"></div>
+                </div>
+
+                <!-- RIGHT: ACTION & TEST -->
+                <div class="brief-section action-panel">
+                    <h3>🛠️ ACTIVITAT</h3>
+                    <div id="brief-action-trigger" class="action-card">
+                        <span class="action-icon">⚡</span>
+                        <div class="action-label">INICIAR SIMULACIÓ</div>
+                    </div>
+                    
+                    <hr class="cyber-line">
+                    
+                    <h3>📝 TEST D'ACCÉS</h3>
+                    <div id="quiz-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. GAME WINDOW -->
+    <div id="modal-game" class="modal">
+        <div class="modal-content game-panel">
+            <div class="modal-header">
+                <h2 id="game-title">SIMULACIÓ</h2>
+                <button class="close-btn" onclick="closeModal('modal-game')">×</button>
+            </div>
+            <div class="game-viewport" id="game-canvas">
+                <!-- CANVAS / DOM GAME -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MENTOR CHAT -->
+    <div id="modal-mentor" class="modal">
+        <div class="modal-content chat-panel">
+            <div class="chat-header">
+                <h3 id="mentor-name">CAP DE GRADA</h3>
+                <button class="close-btn" onclick="closeModal('modal-mentor')">×</button>
+            </div>
+            <div class="chat-body" id="chat-body">
+                <!-- MSG -->
+            </div>
+            <div class="chat-options" id="chat-options">
+                <!-- BTNS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/content.js"></script>
+    <script src="js/game-var.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
