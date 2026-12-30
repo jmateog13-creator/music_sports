@@ -303,12 +303,15 @@ function trivia(host, data, api) {
   const box = el('div', '');
   host.appendChild(prog); host.appendChild(box);
   function render() {
+    let fet = false;   // un doble clic no pot saltar la pregunta següent
     prog.textContent = `Pregunta ${idx + 1} / ${questions.length}`;
     box.innerHTML = '';
     const q = questions[idx];
     box.appendChild(el('div', 'prompt', q.q));
     box.appendChild(optionsGrid(shuffle(q.options), (lab, btn) => {
+      if (fet) return;
       if (lab === q.answer) {
+        fet = true;
         markGood(btn); api.audio.correct();
         idx++;
         if (idx >= questions.length) api.solved(); else setTimeout(render, 350);
@@ -316,7 +319,7 @@ function trivia(host, data, api) {
     }));
   }
   render();
-  api.hint('Última porta: barreja de notes, figures i instruments. Respira.');
+  api.hint(data.hint || 'Una mica de cada sessió. Pensa en quina paraula clau hi surt i descarta el que segur que no és.');
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -331,7 +334,7 @@ function choice(host, data, api) {
   (data.options || []).forEach(o => {
     const b = el('button', 'opt', o.label);
     b.style.fontSize = '1rem';
-    b.addEventListener('click', () => { markGood(b); if (o.memory) api.remember(o.memory); api.audio.correct(); api.solved(); });
+    b.addEventListener('click', () => { if (grid.dataset.fet) return; grid.dataset.fet = '1'; markGood(b); if (o.memory) api.remember(o.memory); api.audio.correct(); api.solved(); });
     grid.appendChild(b);
   });
   host.appendChild(grid);

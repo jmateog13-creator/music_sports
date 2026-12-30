@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La corba de l'himne · Música i Esport</title>
+<link rel="icon" href="../../assets/sprites/icon_trompeta.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_aula/aula.css">
+<style>
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;background:#16301f}
+#c{min-width:560px;width:100%;display:block;touch-action:manipulation}#c .hit{fill:transparent;cursor:pointer}#c .hit:hover{fill:rgba(37,99,235,.09)}
+.now{font:800 1.15rem var(--font);min-height:1.6em}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><a href="../../index.html#s2/1">← Sessió 2</a><h1>La corba de l'himne</h1><span class="k">Paper + projector · 15 min</span></div>
+  <section class="card two">
+    <div><h2>Com es construeix un clímax?</h2>
+      <ol class="steps">
+        <li>L'inici es parteix en <b>8 trams</b> de 12 segons.</li>
+        <li>A cada tram, <b>un punt</b> al full: 0 és calma, 5 és pell de gallina.</li>
+        <li>Al final, <b>uneix els punts</b> i marca amb una X el clímax.</li>
+        <li>Encercla <b>què l'ha fet pujar</b> i compara amb qui tens al costat.</li>
+      </ol>
+      <p class="soft" style="margin-top:12px">No hi ha corba correcta: és el que sents <b>tu</b>.</p></div>
+    <div><iframe class="vid" src="https://www.youtube-nocookie.com/embed/5xWhclVLQyI?rel=0" title="Zadok the Priest, de Händel" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="soft" style="font-size:.9rem;margin-top:6px">Händel, «Zadok the Priest» (1727). Engega el vídeo i el rellotge alhora.</p></div>
+  </section>
+  <section class="card"><div class="now" id="now" role="status">Tram 1 de 8: preparats</div>
+    <div style="overflow-x:auto"><svg id="c" viewBox="0 0 1000 400" role="group" aria-label="Graella de tensió: 8 trams, de 0 a 5"></svg></div>
+    <div class="btns"><button class="p" id="ck">Engega el rellotge</button><button id="sy">Sense internet: pujada d'exemple</button><button id="st">Atura</button><button id="cl">Esborra la corba</button><button onclick="print()">Imprimeix el full</button></div>
+    <p class="soft" style="margin-top:10px">Després de dibuixar al paper, algú pot marcar aquí la seva corba: clica una casella per tram. La «pujada d'exemple» és una música sintetitzada per a aquesta activitat, no és l'obra de Händel.</p></section>
+</div>
+<div class="sheet"><h1>La corba de l'himne</h1><p>Música i Esport · Sessió 2 · Activitat 2.1</p><div class="nm"><span>Nom:</span><span>Curs:</span></div>
+<p>A cada tram, fes un punt: de 0 (calma) a 5 (pell de gallina). Al final, uneix-los i marca el clímax amb una X.</p><div id="pl"></div>
+<h2>Què l'ha fet pujar? Encercla'n dues o més</h2><p style="line-height:2.2">més volum &nbsp;·&nbsp; més instruments &nbsp;·&nbsp; notes més agudes &nbsp;·&nbsp; un silenci abans &nbsp;·&nbsp; entren les veus &nbsp;·&nbsp; trompetes</p>
+<h2>Respon</h2><p>1. En quin tram és el teu clímax? I el de qui tens al costat?</p><div class="ln"></div><p style="margin-top:4mm">2. Si l'inici fos fort des del primer segon, el clímax impressionaria igual? Per què?</p><div class="ln"></div><div class="ln"></div></div>
+<script>
+const $=i=>document.getElementById(i),X=k=>70+k*114,Y=v=>345-v*62;let v=Array(8).fill(null),cur=-1,iv,ac,master;
+function draw(blank){let s='';for(let k=0;k<8;k++)s+=`<rect x="${X(k)}" y="${Y(5)}" width="114" height="310" fill="${blank?'#fff':k===cur?'#fde9b8':k%2?'#f4faf4':'#eaf5ea'}" stroke="${blank?'#999':'#cfe2cf'}"/><text x="${X(k)+57}" y="380" text-anchor="middle" font-size="22" font-weight="700" fill="#16301f">${k+1}</text>`;
+ for(let i=0;i<=5;i++)s+=`<line x1="70" x2="982" y1="${Y(i)}" y2="${Y(i)}" stroke="${blank?'#999':'#bcd6bc'}" stroke-dasharray="4 5"/><text x="50" y="${Y(i)+7}" text-anchor="middle" font-size="22" font-weight="700" fill="#16301f">${i}</text>`;
+ if(!blank){const p=v.map((q,k)=>q==null?null:[X(k)+57,Y(q)]).filter(Boolean);if(p.length>1)s+=`<polyline points="${p.join(' ')}" fill="none" stroke="#be123c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;s+=p.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="11" fill="#be123c" stroke="#fff" stroke-width="3"/>`).join('');
+  for(let k=0;k<8;k++)for(let i=0;i<=5;i++)s+=`<rect class="hit" data-k="${k}" data-i="${i}" x="${X(k)}" y="${Y(i)-31}" width="114" height="62"><title>Tram ${k+1}: ${i}</title></rect>`}
+ return s}
+const ref=()=>$('c').innerHTML=draw();ref();$('pl').innerHTML=`<svg viewBox="0 0 1000 400">${draw(1)}</svg>`;
+$('c').onclick=e=>{const d=e.target.dataset;if(d.k==null)return;v[d.k]=v[d.k]===+d.i?null:+d.i;ref()};$('cl').onclick=()=>{v.fill(null);ref()};
+function clock(){stop();const t0=performance.now();const f=()=>{const e=(performance.now()-t0)/1000,k=Math.floor(e/12);if(k>7){stop();$('now').textContent='Ja està: uneix els punts i marca el clímax amb una X.';return}if(k!==cur){cur=k;ref()}$('now').textContent=`Tram ${k+1} de 8 · fes un punt · ${Math.ceil(12-e%12)} s`};f();iv=setInterval(f,200)}
+function stop(){clearInterval(iv);cur=-1;ref();$('now').textContent='Rellotge aturat';if(master){const m=master;m.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>m.disconnect(),400);master=null}}
+$('ck').onclick=clock;$('st').onclick=stop;
+/* pujada pròpia en re major: arpegis que creixen, baixos i, al tram 8, V-I amb «cor» i metall */
+$('sy').onclick=()=>{clock();ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();master=ac.createGain();master.gain.value=.5;const cp=ac.createDynamicsCompressor();master.connect(cp).connect(ac.destination);
+ const M=master,t0=ac.currentTime+.05,f=m=>440*2**((m-69)/12),n=(m,t,d,g,ty,cut)=>{const o=ac.createOscillator(),a=ac.createGain(),l=ac.createBiquadFilter();o.type=ty;o.frequency.value=f(m);l.type='lowpass';l.frequency.value=cut;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+Math.min(.06,d/3));a.gain.setTargetAtTime(0,t+d*.8,d*.12);o.connect(l).connect(a).connect(M);o.start(t);o.stop(t+d*1.6)};
+ const D=[62,66,69],G=[62,67,71],A=[61,64,69],B=[62,66,71],pr=[D,D,G,D,B,G,A,D];
+ for(let k=0;k<8;k++){const dyn=.02+.075*(k/7)**1.6;for(let i=0;i<48;i++){if(k===6&&i>43)continue;const c=pr[k],m=c[[0,1,2,1][i%4]]+(k>4&&i%8>3?12:0);n(m,t0+k*12+i*.25,.3,dyn,'sawtooth',700+k*260)}
+  for(let i=0;i<4;i++){if(k===6&&i===3)continue;n(pr[k][0]-24,t0+k*12+i*3,2.8,dyn*1.8,'triangle',500)}
+  if(k===7)for(let i=0;i<4;i++)[50,57,62,66,69,74,78].forEach((m,j)=>[-5,5].forEach(()=>n(m,t0+84+i*3,2.8,.075,'sawtooth',2600)))}};
+</script></body></html>

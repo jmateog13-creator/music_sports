@@ -1,477 +1,149 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Sincronia de Grada · 3D · Mode ramat</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🌊</text></svg>" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tota la grada alhora · Música i Esport</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../css/eines.css">
 <style>
-  :root{
-    --ink:#0c2a30; --ink-soft:#5b7683;
-    --teal:#0e9aa7; --blue:#3b82f6; --green:#34d399; --amber:#f4a340; --purple:#8b5cf6;
-    --glass:rgba(255,255,255,.72); --line:rgba(12,50,60,.12);
-    --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-    --mono:'Roboto Mono',ui-monospace,monospace;
-    --accent:#0e9aa7;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;font-family:var(--font);color:var(--ink)}
-  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;
-    background:radial-gradient(120% 120% at 50% 4%, #07171b 0%, #0a2229 46%, #0c2d36 100%)}
-
-  .glass{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
-    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
-    box-shadow:0 12px 40px rgba(0,0,0,.35)}
-
-  #top{position:fixed;top:14px;left:14px;right:14px;z-index:10;display:flex;gap:12px;align-items:center;pointer-events:none}
-  #top>*{pointer-events:auto}
-  .back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#eaf6f8;
-    font-weight:600;font-size:.86rem;padding:9px 15px;border-radius:100px}
-  .back:hover{color:#7fe3ec}
-  .title{font-weight:800;letter-spacing:-.4px;font-size:1rem;padding:8px 15px;border-radius:14px;color:#eaf6f8}
-  .title small{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:1.5px;
-    text-transform:uppercase;color:var(--accent);font-weight:600}
-  .spacer{flex:1}
-  .badge3d{font-family:var(--mono);font-size:.62rem;letter-spacing:1.5px;color:#c7b3ff;
-    background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.32);padding:6px 12px;border-radius:100px}
-
-  /* Readout de sincronia */
-  #read{position:fixed;left:14px;top:70px;z-index:10;max-width:270px;border-radius:20px;padding:15px 18px;color:#eaf6f8}
-  #read .big{font-size:2.6rem;font-weight:800;letter-spacing:-1.5px;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
-  #read .unit{font-family:var(--mono);font-size:.62rem;color:#9fc3ca;letter-spacing:1px;margin:2px 0 10px}
-  #read .lock{font-family:var(--mono);font-size:.66rem;letter-spacing:1px;font-weight:700;
-    display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;
-    background:rgba(255,255,255,.06);color:#9fc3ca;transition:all .3s}
-  #read .lock.on{background:rgba(52,211,153,.18);color:#5ff0b8}
-  #read p{color:#a9c4cb;line-height:1.5;font-size:.82rem;margin-top:11px}
-
-  /* Panell de controls */
-  #panel{position:fixed;right:14px;top:70px;z-index:11;width:250px;border-radius:20px;padding:16px 18px;color:#eaf6f8}
-  #panel h4{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:#9fc3ca;font-family:var(--mono);margin-bottom:12px}
-  .ctl{margin-bottom:15px}
-  .ctl label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;margin-bottom:7px}
-  .ctl label span{font-family:var(--mono);color:var(--accent);font-weight:700}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:100px;
-    background:rgba(255,255,255,.16);outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
-    background:var(--accent);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);border:2px solid #fff}
-  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);
-    cursor:pointer;border:2px solid #fff}
-  .seg{display:flex;gap:6px;margin-bottom:4px}
-  .seg button{flex:1;cursor:pointer;font-family:var(--font);font-weight:600;font-size:.78rem;
-    padding:9px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
-    background:rgba(255,255,255,.05);color:#cfe6ea;transition:all .18s;line-height:1.2}
-  .seg button.active{background:var(--accent);color:#04211f;border-color:var(--accent);font-weight:700}
-  .seg button small{display:block;font-family:var(--mono);font-size:.56rem;opacity:.75;font-weight:500;margin-top:2px}
-  .note{font-size:.74rem;color:#9fc3ca;line-height:1.45;margin-top:6px}
-
-  /* Barra inferior */
-  #bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:11;
-    display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:100px}
-  .btn{cursor:pointer;border:none;font-family:var(--font);font-weight:600;font-size:.9rem;
-    padding:11px 20px;border-radius:100px;transition:all .18s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-  .btn.primary{background:var(--accent);color:#04211f;box-shadow:0 6px 18px rgba(14,154,167,.5)}
-  .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  .btn.ghost{background:rgba(255,255,255,.07);color:#eaf6f8;border:1px solid rgba(255,255,255,.16)}
-  .btn.ghost:hover{color:#7fe3ec;border-color:#7fe3ec}
-
-  #hint{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9;
-    font-size:.72rem;color:#7f9aa1;opacity:.8;pointer-events:none;text-align:center;width:100%}
-
-  #load{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#07171b;transition:opacity .5s}
-  #load.hide{opacity:0;pointer-events:none}
-  .spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(14,154,167,.2);border-top-color:var(--teal);
-    animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  @media(max-width:720px){
-    .title{display:none}
-    #read{max-width:150px;padding:12px 13px} #read p{display:none}
-    #read .big{font-size:2rem}
-    #panel{width:190px;padding:13px 13px;top:auto;bottom:150px;right:10px}
-    #panel .note{display:none}
-    #hint{bottom:92px;font-size:.66rem}
-  }
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.stage,.clubbar{max-width:1040px}
+.gr{padding:0;overflow:hidden;margin-top:16px;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1000/430}
+.mk{position:absolute;left:14px;top:14px;background:#fff;border-radius:14px;padding:8px 16px 9px;box-shadow:0 4px 18px rgba(0,0,0,.25);min-width:150px}
+.mk b{font:800 2.6rem/1 var(--tit);display:block}.mk span{font-size:.92rem;font-weight:650}
+.tau{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.tau .card{padding:16px 18px;margin:0}.tau h3{margin-bottom:6px}.tau label{display:flex;justify-content:space-between;font-weight:700}
+.tau small{color:var(--ink-soft);font-size:.9rem;display:block;line-height:1.4}
+.rt{display:grid;gap:7px}.rt button{min-height:44px;border:2px solid #a9c2ad;border-radius:12px;background:#fff;font-weight:650;cursor:pointer;padding:6px 12px;text-align:left}.rt button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mis{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.mis li{background:var(--card);border:2px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;font-size:.95rem}
+.mis b{display:block;font:800 1.2rem/1.15 var(--tit);margin-bottom:3px}.mis li.fet{background:#e6f5e9;border-color:#7fb48b}.mis em{display:block;font-style:normal;font-weight:700;color:var(--teal-d);margin-top:5px;font-size:.9rem}
+@media (max-width:800px){.tau,.mis{grid-template-columns:1fr}.gr{margin-inline:-12px;border-radius:0}canvas{aspect-ratio:390/330}.mk{left:10px;top:10px;padding:6px 12px}.mk b{font-size:2rem}}
 </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-  <div id="load"><div class="spin"></div></div>
-
-  <div id="top">
-    <a class="back glass" href="../index.html#s1">← Llibre</a>
-    <div class="title glass">Sincronia de Grada<small>EXP-01 · Mode ramat 3D</small></div>
-    <div class="spacer"></div>
-    <div class="badge3d">◆ 3D INTERACTIU</div>
+<main class="stage">
+  <header class="cap">
+    <div class="fase">Sessió 1 · El batec de la grada</div>
+    <h1>Tota la grada alhora</h1>
+    <p class="intro">Ningú no dirigeix una grada i, tot i així, milers de persones acaben picant juntes. És la <b>sincronització</b>: cadascú ajusta les seves palmes al que sent al voltant.</p>
+    <p class="meta"><span><b>Durada</b> 8 min</span><span><b>Objectiu</b> trobar què ajuda una grada a anar junta</span></p>
+  </header>
+  <section class="card gr"><canvas id="cv" role="img" aria-label="Una grada plena de gent que pica de mans"></canvas><div class="mk"><b id="pc">0 %</b><span id="tx">pica alhora</span></div></section>
+  <div class="fila" style="margin-top:14px"><button class="btn fosc" id="play"></button><button class="btn sec" id="des">Desordena la grada</button></div>
+  <div class="tau">
+    <section class="card"><h3>El ritme</h3><div class="rt" id="rt"></div></section>
+    <section class="card"><label for="es">S'escolten entre ells <span id="ev"></span></label><input type="range" id="es" min="0" max="100" value="10"><small id="et"></small></section>
+    <section class="card"><label for="bp">Tempo <span id="bv"></span></label><input type="range" id="bp" min="80" max="160" value="112"><small id="bt"></small></section>
   </div>
+  <p class="avis" id="fb" role="status" style="margin-top:14px"></p>
+  <ol class="mis" id="mis"></ol>
+  <div class="desat"><p id="fi"><b>Tres proves, sense rellotge</b>Podeu fer-les en l'ordre que vulgueu.</p><a class="btn" href="../Sequenciador_Ostinato/index.html">Següent: el Ritme Base</a><a class="btn sec" href="../index.html#s1">Torna al llibre</a></div>
+</main>
+<script src="/1.Gamificacion/09-Examens/_motor_aventura/bridge.global.js"></script>
+<script src="../js/escut.js"></script><script src="../js/eines.js"></script>
+<script>
+(() => {
+  const T0 = Date.now(), $ = id => document.getElementById(id), B = CLUB; B.mount({ back: 's1' });
+  const club = B.load(), p = s => [...s].map(Number), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RT = [
+    { n: 'Fàcil: bombo i palma', kick: p('1000100010001000'), clap: p('0010001000100010') },
+    { n: 'Difícil: palmes creuades', kick: p('1001001000100100'), clap: p('0110100101011001') }
+  ];
+  if (club.beat_pattern) RT.push({ n: 'El vostre Ritme Base', ...club.beat_pattern });
+  RT.forEach(r => { const off = r.kick.map((v, i) => i % 2 && (v || r.clap[i])).filter(Boolean).length, tot = [...r.kick, ...r.clap].filter(Boolean).length; r.dif = Math.max(0, off - 4) * .035 + Math.max(0, tot - 13) * .02; });
+  let ri = 0, es = 10, bpm = 112, sona = false, tB = 0, tA = 0, S = .4;
+  const fet = [0, 0, 0], zona = b => b < 100 ? 100 - b : b > 130 ? b - 130 : 0;
+  // dispersió (en temps de negra) a què tendeix la grada: menys si s'escolten; més si el tempo o el ritme costen. Model simplificat per a l'aula.
+  const objectiu = () => .3 * (1 - es / 100) ** 1.5 + .028 + zona(bpm) * .0068 + RT[ri].dif;
 
-  <div id="read" class="glass">
-    <div class="big" id="rVal">0%</div>
-    <div class="unit">sincronia de fase (r)</div>
-    <div class="lock" id="lockPill">○ dispersos</div>
-    <p id="rDesc">Engega l'ostinato i puja l'acoblament: mira com milers d'espectadors passen del caos a un sol batec.</p>
-  </div>
-
-  <div id="panel" class="glass">
-    <h4>Patró de grada</h4>
-    <div class="seg" id="patSeg">
-      <button data-pat="simple" class="active">Ostinato clar<small>PUM · CLAP</small></button>
-      <button data-pat="complex">Polirítmic<small>massa complex</small></button>
-    </div>
-    <div class="note" id="patNote">Un pols simple i estable: la grada s'hi pot enganxar.</div>
-
-    <div style="height:14px"></div>
-    <div class="ctl">
-      <label>Acoblament <span id="kVal">0.0</span></label>
-      <input type="range" id="kSlide" min="0" max="8" step="0.05" value="0">
-    </div>
-    <div class="ctl" style="margin-bottom:2px">
-      <label>Tempo <span id="bpmVal">120 BPM</span></label>
-      <input type="range" id="bpmSlide" min="90" max="150" step="1" value="120">
-    </div>
-  </div>
-
-  <div id="hint">Arrossega per orbitar · roda/pessic per apropar</div>
-
-  <div id="bar" class="glass">
-    <button class="btn primary" id="playBtn">▶ Engega l'ostinato</button>
-    <button class="btn ghost" id="scatterBtn">🎲 Dispersa</button>
-  </div>
-
-<script src="../../_shared/js/Tone.min.js"></script>
-<script src="../../_shared/js/gsap.min.js"></script>
-<script type="importmap">
-{ "imports": { "three": "../../_shared/js/three.module.min.js", "three/addons/": "../../_shared/js/three-addons/" } }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-/* ============================================================
-   RENDER
-   ============================================================ */
-const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x081c22, 0.020);
-
-const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 400);
-
-scene.add(new THREE.HemisphereLight(0x9fd6de, 0x0a1a1f, 0.55));
-const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(6,14,10); scene.add(key);
-const rim = new THREE.DirectionalLight(0x39e0c8, 0.6); rim.position.set(-10,4,-8); scene.add(rim);
-
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.85, 0.7, 0.6);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-
-/* ============================================================
-   ÒRBITA MÍNIMA INLINE (sense OrbitControls)
-   ============================================================ */
-const target = new THREE.Vector3(0, 1.5, 0);
-const orbit = { az: 0.0, pol: 1.02, dist: 34, tAz:0.0, tPol:1.02, tDist:34 };
-function applyCamera(){
-  const s = Math.sin(orbit.pol), c = Math.cos(orbit.pol);
-  camera.position.set(
-    target.x + orbit.dist * s * Math.sin(orbit.az),
-    target.y + orbit.dist * c,
-    target.z + orbit.dist * s * Math.cos(orbit.az)
-  );
-  camera.lookAt(target);
-}
-applyCamera();
-let dragging=false, lastX=0, lastY=0, pinchD=0;
-function ptDown(e){ dragging=true; lastX=e.clientX; lastY=e.clientY; }
-function ptMove(e){
-  if(!dragging) return;
-  const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
-  orbit.tAz -= dx*0.006;
-  orbit.tPol = THREE.MathUtils.clamp(orbit.tPol - dy*0.006, 0.35, 1.42);
-}
-function ptUp(){ dragging=false; }
-canvas.addEventListener('pointerdown', ptDown);
-addEventListener('pointermove', ptMove);
-addEventListener('pointerup', ptUp);
-addEventListener('pointercancel', ptUp);
-canvas.addEventListener('wheel', e=>{ e.preventDefault();
-  orbit.tDist = THREE.MathUtils.clamp(orbit.tDist + e.deltaY*0.02, 16, 70); }, {passive:false});
-// pinch
-canvas.addEventListener('touchstart', e=>{ if(e.touches.length===2){ pinchD = touchDist(e); } }, {passive:false});
-canvas.addEventListener('touchmove', e=>{
-  if(e.touches.length===2){ e.preventDefault();
-    const d=touchDist(e); if(pinchD>0){ orbit.tDist = THREE.MathUtils.clamp(orbit.tDist * (pinchD/d), 16, 70); }
-    pinchD=d;
+  /* ---------- gent ---------- */
+  const cv = $('cv'), x = cv.getContext('2d'); let W, H, gent = [], fons, spr = {};
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77), gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.283 * rnd());
+  const PELL = ['#f0c9a4', '#d9a273', '#a96f45', '#7a4a2c', '#f5d7bd'], CAB = ['#2a1c14', '#5a3620', '#a8682c', '#191919', '#8c8c8c', '#7a2620'], c1 = club.name ? club.color : '#a3182b', c2 = club.name ? club.colorSecondary : '#ffffff';
+  const ROBA = [c1, c1, c1, Escut.mix(c1, '#000000', .3), Escut.mix(c1, '#ffffff', .3), c2, '#2d3b46'];
+  /* figura en caixa 60×74. pose: 0 mans obertes · 1 mans a mig camí · 2 palmes juntes */
+  function figura(g, a, pose) {
+    const { pell, cab, roba, buf, pent } = a, o = Escut.mix(pell, '#5a2a10', .28), r2 = Escut.mix(roba, '#000000', .24), m = [[[9, 22], [51, 22]], [[19, 25], [41, 25]], [[28.5, 25], [31.5, 25]]][pose], sh = [[17, 47], [43, 47]];
+    g.fillStyle = roba; g.beginPath(); g.moveTo(14, 74); g.quadraticCurveTo(13, 45, 22, 42.500); g.lineTo(38, 42.500); g.quadraticCurveTo(47, 45, 46, 74); g.fill();
+    g.fillStyle = r2; g.beginPath(); g.moveTo(34, 42.500); g.lineTo(38, 42.500); g.quadraticCurveTo(47, 45, 46, 74); g.lineTo(37, 74); g.fill();
+    g.fillStyle = o; g.fillRect(26, 34, 8, 9);
+    g.fillStyle = pell; g.beginPath(); g.ellipse(30, 25, 9.500, 11.500, 0, 0, 7); g.fill();
+    g.fillStyle = o; g.globalAlpha = .55; g.beginPath(); g.ellipse(34, 26, 5.500, 10, 0, -1.500, 1.500); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = cab; g.beginPath();
+    if (pent === 0) { g.ellipse(30, 19, 10.500, 8, 0, 3.100, 6.330); g.fill(); g.fillRect(19.600, 18, 3, 6); g.fillRect(37.500, 18, 3, 6); }
+    else if (pent === 1) { g.ellipse(30, 19.500, 11.500, 9.500, 0, 2.900, 6.500); g.fill(); g.beginPath(); g.roundRect(18, 18, 4.600, 22, 2); g.roundRect(37.500, 18, 4.600, 22, 2); g.fill(); }
+    else if (pent === 2) { for (const [q, w] of [[21, 20], [25, 14], [31, 12], [37, 15], [40, 21]]) { g.moveTo(q + 5.500, w); g.arc(q, w, 5.500, 0, 7); } g.fill(); }
+    else { g.fillStyle = c1; g.ellipse(30, 18, 10.800, 8.500, 0, 3.100, 6.330); g.fill(); g.fillStyle = c2; g.fillRect(19.200, 16.500, 21.600, 3.600); g.beginPath(); g.arc(30, 8.500, 3, 0, 7); g.fill(); }
+    g.fillStyle = '#2a1712'; g.beginPath(); g.arc(26.500, 25.500, 1.250, 0, 7); g.arc(33.700, 25.500, 1.250, 0, 7); g.fill();
+    g.beginPath(); if (pose === 2) { g.fillStyle = '#7c2320'; g.ellipse(30.200, 31.300, 3, 2.300, 0, 0, 7); g.fill(); } else { g.strokeStyle = '#7c2320'; g.lineWidth = 1.400; g.arc(30.200, 29.200, 3, .3, 2.850); g.stroke(); }
+    if (buf) { for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? c2 : c1; g.fillRect(20 + i * 4, 37.500, 4.200, 6); } g.fillStyle = c1; g.fillRect(23, 43, 6, 14); g.fillStyle = c2; g.fillRect(23, 47, 6, 4); g.fillRect(23, 55, 6, 2); }
+    g.lineCap = g.lineJoin = 'round'; m.forEach((q, i) => { const e = [sh[i][0] + (i ? 7 : -7) * (pose === 0 ? 1 : .8), 40], s = sh[i]; g.strokeStyle = i ? r2 : roba; g.lineWidth = 8; g.beginPath(); g.moveTo(...s); g.lineTo(...e); g.stroke(); g.strokeStyle = i ? o : pell; g.lineWidth = 5; g.beginPath(); g.moveTo(...e); g.lineTo(...q); g.stroke(); g.fillStyle = pell; g.beginPath(); g.ellipse(q[0], q[1] - 2, 3.300, 4.600, i ? .25 : -.25, 0, 7); g.fill(); });
   }
-}, {passive:false});
-function touchDist(e){ const a=e.touches[0], b=e.touches[1]; return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); }
+  function munta() {
+    W = cv.clientWidth; H = cv.clientHeight; const D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; x.setTransform(D, 0, 0, D, 0, 0); gent = []; spr = {};
+    fons = document.createElement('canvas'); fons.width = W * D; fons.height = H * D; const g = fons.getContext('2d'); g.scale(D, D);
+    const cel = g.createLinearGradient(0, 0, 0, H * .5); cel.addColorStop(0, '#24506b'); cel.addColorStop(1, '#f2c88b'); g.fillStyle = cel; g.fillRect(0, 0, W, H);
+    // coberta amb encavallada i focus
+    const tH = H * .13; g.fillStyle = '#1c2f2a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, tH); g.quadraticCurveTo(W / 2, tH * .55, 0, tH); g.fill(); g.strokeStyle = '#4a655c'; g.lineWidth = 2; g.beginPath(); const nx = Math.round(W / 42); for (let i = 0; i <= nx; i++) { const a = i * W / nx; g.lineTo(a, i % 2 ? tH * .66 : 4); } g.stroke();
+    for (let i = 1; i < 6; i++) { const a = W * i / 6, b = tH * .72; g.fillStyle = '#fff6d2'; g.beginPath(); g.roundRect(a - 13, b, 26, 7, 3); g.fill(); const l = g.createRadialGradient(a, b + 6, 0, a, b + 6, 90); l.addColorStop(0, 'rgba(255,240,190,.55)'); l.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = l; g.fillRect(a - 90, b, 180, 100); }
+    const F = W < 560 ? 6 : 7, y0 = H * .34, y1 = H * .9;
+    for (let f = 0; f < F; f++) { const k = f / (F - 1), y = y0 + (y1 - y0) * k ** 1.080, e = (W < 560 ? .52 : .62) + k * (W < 560 ? .32 : .5), pas = 43 * e, n = Math.ceil(W / pas) + 1;
+      g.fillStyle = Escut.mix('#71807a', '#b9c4bc', k); g.fillRect(0, y - 26 * e, W, H); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y - 26 * e, W, 3);
+      for (let i = 0; i < n; i++) { if (rnd() < .03) continue; const a = { pell: PELL[rnd() * 5 | 0], cab: CAB[rnd() * 6 | 0], roba: ROBA[rnd() * 7 | 0], buf: rnd() < .35, pent: rnd() * 4 | 0 }; gent.push({ x: (i + (f % 2) * .5 - .25) * pas + (rnd() - .5) * 5 * e, y: y + (rnd() - .5) * 4 * e, e, f, z: gauss(), w: rnd() * 6.283, s: figs(a, D) }); } }
+  }
+  function figs(a, D) { const k = Object.values(a).join(); return spr[k] ||= [0, 1, 2].map(q => { const c = document.createElement('canvas'); c.width = 60 * 1.150 * D; c.height = 74 * 1.150 * D; const g = c.getContext('2d'); g.scale(1.150 * D, 1.150 * D); figura(g, a, q); return c; }); }
+  const barana = () => { const h = H * .105, y = H - h; x.fillStyle = Escut.mix(c1, '#000000', .1); x.fillRect(0, y, W, h); x.fillStyle = c2; x.fillRect(0, y, W, 4); x.fillStyle = '#e8ece8'; x.fillRect(0, y - 9, W, 5); for (let i = 0; i <= W; i += W / 9) x.fillRect(i - 2, y - 9, 4, 12);
+    const t = (club.name ? [club.name, club.motto].filter(Boolean).join(' · ') : 'Tots a una').toUpperCase(); let s = h * .6; x.font = `800 ${s}px "Saira Condensed",sans-serif`; const w = x.measureText(t).width; if (w > W - 30) x.font = `800 ${s * (W - 30) / w}px "Saira Condensed",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = Escut.contrast(c1, c2) >= 3 ? c2 : Escut.lum(c1) > .4 ? '#14181f' : '#fff'; x.fillText(t, W / 2, y + h / 2 + 3); };
 
-/* ============================================================
-   GRADA · CAMP DE PARTÍCULES-ESPECTADOR (InstancedMesh)
-   Distribuïts en una llotja corba (bowl) mirant al centre.
-   ============================================================ */
-const geo = new THREE.SphereGeometry(1, 8, 8);
-const mat = new THREE.MeshStandardMaterial({ roughness:0.45, metalness:0.15,
-  emissive:0xffffff, emissiveIntensity:1.0, toneMapped:true });
-const N = 3400;
-const mesh = new THREE.InstancedMesh(geo, mat, N);
-mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-scene.add(mesh);
-
-const rest = [];      // Vector3 seient
-const omega = new Float32Array(N);   // freqüència natural
-const phase = new Float32Array(N);   // fase actual
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
-const cDim = new THREE.Color(0x0e9aa7), cHot = new THREE.Color(0xfff2c4), cTmp = new THREE.Color();
-
-// Bowl: files (rows) en arcs concèntrics, seients al llarg de l'angle
-(function buildBowl(){
-  let i=0;
-  const rows=26, R0=11, dR=0.62, rise=0.34;
-  const arc = Math.PI*1.35;      // obertura de la llotja
-  for(let r=0; r<rows && i<N; r++){
-    const rad = R0 + r*dR;
-    const seats = Math.round(arc*rad/0.72);
-    for(let sIdx=0; sIdx<seats && i<N; sIdx++){
-      const a = -arc/2 + arc*(sIdx+0.5)/seats;
-      const jx=(Math.random()-0.5)*0.12, jz=(Math.random()-0.5)*0.12;
-      const x = Math.sin(a)*rad + jx;
-      const z = Math.cos(a)*rad + jz;
-      const y = r*rise + (Math.random()-0.5)*0.08;
-      rest.push(new THREE.Vector3(x, y, z));
-      i++;
+  /* ---------- temps i so ---------- */
+  const desv = (g, t) => g.z * S + Math.sin(t * .35 + g.w) * S * .35;                          // en temps de negra
+  const alhora = t => Math.round(gent.filter(g => Math.abs(desv(g, t)) < .11).length / gent.length * 100);
+  let pasS = 0, nextT = 0, ancora = 0, prev = performance.now(), t = 0;
+  function sons() { const c = B.ctx(), r = RT[ri]; while (nextT < c.currentTime + .16) { const k = pasS % 16, q = 60 / bpm; if (r.kick[k]) B.kick(nextT, .7); if (r.clap[k]) { const n = 16; for (let i = 0; i < n; i++) { const g = gent[(i * 37 + pasS * 11) % gent.length]; palma(Math.max(c.currentTime, nextT + desv(g, t) * q), .16); } } if (pasS === 0 || k === 0) { ancora = nextT; } nextT += q / 2; pasS++; } }
+  function palma(q, v) { const c = B.ctx(), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = B.noise(); f.type = 'bandpass'; f.frequency.value = 1100 + Math.random() * 900; f.Q.value = 1.200; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + .07); s.connect(f).connect(g).connect(B.bus()); s.start(q, Math.random()); s.stop(q + .08); }
+  let int = null;
+  $('play').onclick = () => { sona = !sona; if (sona) { const c = B.ctx(); pasS = 0; tA = 0; nextT = c.currentTime + .08; int = setInterval(sons, 30); } else clearInterval(int); pinta(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sona) $('play').click(); });
+  let last8 = -1;
+  function fot(ara) {
+    const dt = Math.min(.1, (ara - prev) / 1000); prev = ara; t += dt; if (sona) tB += dt * bpm / 60; else tB += dt * bpm / 60 * 0;
+    S += ((sona ? objectiu() : .42) - S) * Math.min(1, dt * .9);
+    const r = RT[ri], fase = sona ? (() => { const c = B.ctx(), q = 30 / bpm; let k = pasS - (nextT - c.currentTime) / q; return k; })() : 0;   // passos de corxera sentits
+    x.drawImage(fons, 0, 0, W, H); let ff = 0; const nf = gent[gent.length - 1].f;
+    for (const g of gent) {
+      let pose = 0, bot = 0;
+      if (sona) { const k = fase - desv(g, t) * 2, i = Math.floor(k), fr = k - i, a = r.clap[((i % 16) + 16) % 16], n = r.clap[(((i + 1) % 16) + 16) % 16], q = r.kick[((i % 16) + 16) % 16]; pose = a && fr < .42 ? 2 : (a && fr < .65) || (n && fr > .72) ? 1 : 0; if (q && !quiet) bot = Math.sin(Math.min(1, fr) * Math.PI) * 5; }
+      const w = 60 * g.e, h = 74 * g.e; x.drawImage(g.s[pose], g.x - w / 2, g.y - h * .72 - bot * g.e, w, h);
     }
+    barana();
+    const n8 = Math.floor(t * 4); if (n8 !== last8) { last8 = n8; const a = sona ? alhora(t) : 0; $('pc').textContent = sona ? a + ' %' : '—'; $('tx').textContent = sona ? a >= 90 ? 'pica alhora. Un sol cop!' : a >= 55 ? 'pica alhora. Quasi…' : 'pica alhora' : 'la grada espera'; if (sona) proves(a); }
+    requestAnimationFrame(fot);
   }
+  /* ---------- proves ---------- */
+  const MIS = [['Junteu la grada', 'Amb el ritme fàcil, arribeu al 90 %.', 'Si s\'escolten i el ritme és clar, s\'ajunten sols en pocs segons.'], ['Massa de pressa', 'Amb el ritme fàcil i la grada escoltant-se, pugeu el tempo a 145 o més i espereu.', 'A 145 BPM hi ha menys temps entre cop i cop i les mans arriben tard.'], ['Massa complicat', 'Proveu el ritme difícil amb tothom escoltant-se al màxim.', 'Escoltar-se no n\'hi ha prou: si l\'ostinato no és simple, cadascú pica quan pot.']];
+  let est = 0;
+  function proves(a) {
+    est = Math.abs(S - objectiu()) < .02 ? est + 1 : 0; const abans = fet.join();
+    if (ri === 0 && a >= 90 && !zona(bpm)) fet[0] = 1; if (ri === 0 && bpm >= 145 && es >= 70 && est > 4) fet[1] = 1; if (ri === 1 && es >= 90 && est > 4) fet[2] = 1;
+    if (fet.join() !== abans) { mis(); envia(); const i = fet.findIndex((v, k) => v && !abans.split(',').map(Number)[k]); $('fb').className = 'avis ok'; $('fb').innerHTML = `<b>${MIS[i][0]}: ho teniu.</b> ${MIS[i][2]}`; }
+  }
+  let enviat = 0; const envia = () => { if (!enviat && fet.every(Boolean)) { enviat = 1; window.AulaTechBridge?.send('sports-s1-grada', { completat: true, precisio: 1, errors: 0, tempsMs: Date.now() - T0, perfecte: true, bloc: 'sa', tema: 's1' }); } };
+  const mis = () => { $('mis').innerHTML = MIS.map((m, i) => `<li class="${fet[i] ? 'fet' : ''}"><b>${m[0]}</b>${m[1]}${fet[i] ? '<em>✓ Fet</em>' : ''}</li>`).join(''); if (fet.every(Boolean)) $('fi').innerHTML = '<b>Ja sabeu què vol una grada</b>Un ritme simple, de 100 a 130 BPM, i escoltar-se. Ara, feu el vostre.'; };
+  function pinta() {
+    $('play').innerHTML = sona ? B.I.stop + 'Atura' : B.I.play + 'Comença el ritme'; $('ev').textContent = es + ' %'; $('bv').textContent = bpm + ' BPM';
+    $('et').textContent = es < 30 ? 'Cadascú pica pel seu compte.' : es < 70 ? 'Alguns segueixen els veïns de seient.' : 'Tothom ajusta les palmes al que sent.';
+    $('bt').textContent = zona(bpm) ? (bpm > 130 ? 'Per sobre del tempo de grada (100-130).' : 'Per sota del tempo de grada (100-130).') : 'Dins del tempo de grada (100-130).';
+    $('rt').innerHTML = RT.map((r, i) => `<button data-i="${i}" aria-pressed="${i === ri}">${r.n}</button>`).join('');
+  }
+  $('rt').onclick = e => { const b = e.target.closest('button'); if (!b) return; ri = +b.dataset.i; if (RT[ri].bpm) { bpm = RT[ri].bpm; $('bp').value = bpm; } S = Math.max(S, .25); est = 0; pinta(); $('rt').children[ri].focus(); };
+  $('es').oninput = e => { es = +e.target.value; pinta(); }; $('bp').oninput = e => { bpm = +e.target.value; pinta(); };
+  $('des').onclick = () => { S = .42; est = 0; };
+  addEventListener('resize', () => { if (cv.clientWidth !== W) munta(); });
+  $('fb').innerHTML = '<b>Engegueu el ritme</b> i mireu les mans. Després pugeu a poc a poc «S\'escolten entre ells».';
+  window._gr = { set: o => { ({ ri = ri, es = es, bpm = bpm } = o); pinta(); }, get: () => ({ S, a: alhora(t), fet, n: gent.length }) };
+  munta(); document.fonts?.ready.then(() => {}); mis(); pinta(); requestAnimationFrame(fot);
 })();
-const COUNT = rest.length;
-mesh.count = COUNT;
-const baseScale = 0.15;
-for(let k=0;k<COUNT;k++){
-  _m.compose(rest[k], _q, _s.setScalar(baseScale));
-  mesh.setMatrixAt(k, _m);
-  mesh.setColorAt(k, cDim);
-}
-mesh.instanceMatrix.needsUpdate = true;
-
-// Gespa central (referència de terra)
-(function pitch(){
-  const g = new THREE.Mesh(
-    new THREE.CircleGeometry(10.2, 64),
-    new THREE.MeshStandardMaterial({ color:0x0c3b2e, roughness:0.95, metalness:0 })
-  );
-  g.rotation.x = -Math.PI/2; g.position.y = -0.15; scene.add(g);
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(2.0, 2.12, 48),
-    new THREE.MeshBasicMaterial({ color:0x1f6b54, side:THREE.DoubleSide })
-  );
-  ring.rotation.x=-Math.PI/2; ring.position.y=-0.14; scene.add(ring);
-})();
-
-/* ============================================================
-   MODEL KURAMOTO (mitjà camp) + forçament pel pols
-   dθ_i = ω_i + K·r·sin(ψ−θ_i) + Kd·sin(θ_drive−θ_i)
-   ============================================================ */
-let K = 0;                 // acoblament (slider)
-const Kd = 0.7;            // forçament del pols (fix, feble)
-let pattern = 'simple';
-let bpm = 120;
-let orderR = 0, orderPsi = 0;
-let thetaDrive = 0;
-let scatterBoost = 0;      // impuls de dispersió temporal
-
-function setPattern(p){
-  pattern = p;
-  for(let i=0;i<COUNT;i++){
-    if(p==='simple'){
-      // baixa dispersió → acoblable
-      omega[i] = 1 + (Math.random()-0.5)*0.5;
-    } else {
-      // bimodal + gran dispersió → mai bloqueja
-      const cluster = Math.random()<0.5 ? 0.55 : 1.75;
-      omega[i] = cluster + (Math.random()-0.5)*0.9;
-    }
-    if(phase[i]===0) phase[i] = Math.random()*Math.PI*2;
-  }
-}
-function scatter(){
-  for(let i=0;i<COUNT;i++) phase[i] = Math.random()*Math.PI*2;
-  scatterBoost = 1;
-}
-setPattern('simple');
-for(let i=0;i<COUNT;i++) phase[i] = Math.random()*Math.PI*2;
-
-function stepKuramoto(dt){
-  const w = 2*Math.PI*(bpm/60)/2;   // rad/s escalat (1 flaix ≈ 1 batec percebut)
-  // ordre
-  let sx=0, sy=0;
-  for(let i=0;i<COUNT;i++){ sx+=Math.cos(phase[i]); sy+=Math.sin(phase[i]); }
-  sx/=COUNT; sy/=COUNT;
-  const r = Math.hypot(sx, sy); orderPsi = Math.atan2(sy, sx);
-  orderR += (r-orderR)*Math.min(1, dt*6);   // suavitzat visual
-  thetaDrive += w*dt;
-  const kd = playing ? Kd : 0;
-  for(let i=0;i<COUNT;i++){
-    let d = w*omega[i]
-          + K*r*Math.sin(orderPsi - phase[i])
-          + kd*Math.sin(thetaDrive - phase[i]);
-    phase[i] += d*dt;
-  }
-}
-
-/* ============================================================
-   ÀUDIO · Tone.js (ostinato + boom d'unió)
-   ============================================================ */
-let audioReady=false, playing=false;
-let kick, clap, crowd, crowdGain, loop;
-async function initAudio(){
-  if(audioReady) return;
-  await Tone.start();
-  kick = new Tone.MembraneSynth({ octaves:5, pitchDecay:0.04,
-    envelope:{attack:0.001,decay:0.32,sustain:0,release:0.1} }).toDestination();
-  kick.volume.value = -4;
-  const clapNoise = new Tone.NoiseSynth({ noise:{type:'white'},
-    envelope:{attack:0.001,decay:0.14,sustain:0} });
-  const clapFilt = new Tone.Filter(1600,'bandpass'); clapFilt.Q.value=1.2;
-  clapNoise.connect(clapFilt); clapFilt.toDestination(); clapNoise.volume.value=-12;
-  clap = clapNoise;
-  // boom d'unió: soroll filtrat que puja amb r
-  crowdGain = new Tone.Gain(0).toDestination();
-  const cf = new Tone.Filter(220,'lowpass'); cf.Q.value=0.7; cf.connect(crowdGain);
-  crowd = new Tone.NoiseSynth({ noise:{type:'brown'},
-    envelope:{attack:0.006,decay:0.5,sustain:0,release:0.2} });
-  crowd.connect(cf); crowd.volume.value = 2;
-
-  loop = new Tone.Loop((time)=>{
-    // ostinato: PUM (bombo) al 1, PUM al "and", CLAP al 2
-    kick.triggerAttackRelease('C1', '8n', time);
-    kick.triggerAttackRelease('C1', '8n', time + Tone.Time('4n').toSeconds());
-    clap.triggerAttackRelease('16n', time + Tone.Time('4n').toSeconds());
-    if(pattern==='complex'){
-      // capes extra desalineades (soroll rítmic)
-      kick.triggerAttackRelease('D1','16n', time + Tone.Time('8t').toSeconds());
-      clap.triggerAttackRelease('32n', time + Tone.Time('8n.').toSeconds());
-    }
-    // boom escalat per sincronia, en el downbeat
-    const vol = Math.max(0, orderR-0.25)/0.75;
-    if(vol>0.02) crowd.triggerAttackRelease('8n', time, undefined, vol*0.9);
-  }, '2n');
-  audioReady=true;
-}
-function updateTempo(){ Tone.Transport.bpm.rampTo(bpm, 0.3); }
-
-/* ============================================================
-   UI
-   ============================================================ */
-const rVal=document.getElementById('rVal'), rDesc=document.getElementById('rDesc');
-const lockPill=document.getElementById('lockPill');
-const kSlide=document.getElementById('kSlide'), kValEl=document.getElementById('kVal');
-const bpmSlide=document.getElementById('bpmSlide'), bpmValEl=document.getElementById('bpmVal');
-const playBtn=document.getElementById('playBtn'), scatterBtn=document.getElementById('scatterBtn');
-const patNote=document.getElementById('patNote');
-
-kSlide.addEventListener('input',()=>{ K=parseFloat(kSlide.value); kValEl.textContent=K.toFixed(1); });
-bpmSlide.addEventListener('input',()=>{ bpm=parseInt(bpmSlide.value); bpmValEl.textContent=bpm+' BPM';
-  Tone.Transport.bpm.value=bpm; });
-
-document.querySelectorAll('#patSeg button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    document.querySelectorAll('#patSeg button').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    setPattern(b.dataset.pat);
-    patNote.textContent = b.dataset.pat==='simple'
-      ? "Un pols simple i estable: la grada s'hi pot enganxar."
-      : "Massa capes i tempos: per molt acoblament, mai bloqueja.";
-    scatter();
-  });
-});
-
-playBtn.addEventListener('click', async ()=>{
-  await initAudio();
-  if(!playing){
-    Tone.Transport.bpm.value=bpm; loop.start(0); Tone.Transport.start();
-    if(crowdGain) crowdGain.gain.rampTo(0.9, 0.3);
-    playing=true; playBtn.textContent='⏸ Atura';
-    if(K<0.2){ K=2.5; kSlide.value=K; kValEl.textContent=K.toFixed(1); } // arrenca amb una empenta
-  } else {
-    Tone.Transport.stop(); loop.stop();
-    playing=false; playBtn.textContent='▶ Engega l\'ostinato';
-    if(crowdGain) crowdGain.gain.rampTo(0,0.2);
-  }
-});
-scatterBtn.addEventListener('click', scatter);
-
-/* ============================================================
-   BUCLE
-   ============================================================ */
-let last=performance.now();
-function frame(now){
-  const dt = Math.min(0.05, (now-last)/1000); last=now;
-
-  // orbita suavitzada + rotació lenta idle
-  if(!dragging) orbit.tAz += dt*0.045;
-  orbit.az += (orbit.tAz-orbit.az)*Math.min(1,dt*6);
-  orbit.pol += (orbit.tPol-orbit.pol)*Math.min(1,dt*6);
-  orbit.dist += (orbit.tDist-orbit.dist)*Math.min(1,dt*6);
-  applyCamera();
-
-  stepKuramoto(dt);
-  scatterBoost = Math.max(0, scatterBoost - dt*1.5);
-
-  // pintar brillantor per fase; pols → flaix quan la fase creua 0
-  for(let k=0;k<COUNT;k++){
-    const b = 0.5 + 0.5*Math.cos(phase[k]);        // 0..1
-    const glow = Math.pow(b, 2.2);
-    cTmp.copy(cDim).lerp(cHot, glow);
-    mesh.setColorAt(k, cTmp);
-    const sc = baseScale*(0.82 + 0.55*glow);
-    _m.compose(rest[k], _q, _s.setScalar(sc));
-    mesh.setMatrixAt(k, _m);
-  }
-  mesh.instanceColor.needsUpdate = true;
-  mesh.instanceMatrix.needsUpdate = true;
-
-  // readout
-  const pct = Math.round(orderR*100);
-  rVal.textContent = pct+'%';
-  const locked = orderR>0.9 && pattern==='simple';
-  bloom.strength = 0.7 + orderR*0.9;
-  if(locked){ lockPill.className='lock on'; lockPill.textContent='● UN SOL BATEC'; }
-  else if(orderR>0.55){ lockPill.className='lock'; lockPill.textContent='◐ enganxant-se…'; }
-  else { lockPill.className='lock'; lockPill.textContent='○ dispersos'; }
-
-  composer.render();
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-// text dinàmic del readout
-setInterval(()=>{
-  if(orderR>0.9 && pattern==='simple') rDesc.textContent='Bloquejats en fase: 50.000 batecs són ara un de sol.';
-  else if(pattern==='complex') rDesc.textContent='El patró és massa complex: la sincronia mai s\'estabilitza.';
-  else if(K>0.5 && orderR<0.6) rDesc.textContent='Puja l\'acoblament perquè s\'escoltin entre ells.';
-  else rDesc.textContent='Engega l\'ostinato i puja l\'acoblament per veure el mode ramat.';
-}, 700);
-
-addEventListener('resize', ()=>{
-  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight);
-});
-
-// amagar loader
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  document.getElementById('load').classList.add('hide');
-}));
 </script>
+<script src="../js/repte-panel.js"></script>
 </body>
 </html>

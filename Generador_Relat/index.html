@@ -1,245 +1,139 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Generador de Relat · Música i Esport</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El nostre club · Música i Esport</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../css/eines.css">
 <style>
-:root {
-  --paper: #f7faf7; --card: #ffffff; --ink: #1a2e22; --ink-soft: #5f7a6a;
-  --line: #e3eee6; --accent: #ef4444; --accent-d: #c53030; --gold: #d4a017; --green: #16a34a;
-  --radius: 22px; --radius-s: 14px;
-  --shadow: 0 10px 40px rgba(20, 60, 35, 0.08);
-  --font: 'Inter', -apple-system, system-ui, sans-serif;
-  --mono: 'Roboto Mono', ui-monospace, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: var(--font); color: var(--ink); background: var(--paper);
-  background-image:
-    radial-gradient(circle at 12% -5%, rgba(239,68,68,0.08) 0%, transparent 38%),
-    radial-gradient(circle at 92% 8%, rgba(212,160,23,0.08) 0%, transparent 40%);
-  min-height: 100vh; -webkit-font-smoothing: antialiased; padding: 32px 20px 60px;
-}
-.app { max-width: 980px; margin: 0 auto; }
-.head { text-align: center; margin-bottom: 30px; }
-.badge {
-  display: inline-block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px;
-  color: var(--accent-d); background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.25);
-  padding: 6px 14px; border-radius: 100px; margin-bottom: 14px;
-}
-h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; }
-.sub { color: var(--ink-soft); margin-top: 6px; font-size: 0.95rem; max-width: 560px; margin-inline: auto; }
-.layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: start; }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; }
-.field { margin-bottom: 18px; }
-.field label { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1.5px; color: var(--ink-soft); margin-bottom: 7px; }
-.field input, .field textarea {
-  width: 100%; font-family: var(--font); font-size: 0.95rem; color: var(--ink);
-  background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius-s);
-  padding: 12px 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; resize: vertical;
-}
-.field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(239,68,68,0.08); }
-.count { font-weight: 600; }
-.count.over { color: var(--accent); }
-.count.ok { color: var(--green); }
-.icon-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.icon-btn {
-  font-size: 1.5rem; background: var(--paper); border: 1.5px solid var(--line);
-  border-radius: var(--radius-s); width: 52px; height: 52px; cursor: pointer;
-  transition: transform 0.12s, border-color 0.15s, background 0.15s;
-}
-.icon-btn:hover { transform: scale(1.08); }
-.icon-btn.sel { border-color: var(--accent); background: rgba(239,68,68,0.08); box-shadow: 0 4px 14px rgba(239,68,68,0.18); }
-.colors { display: flex; gap: 18px; }
-.colors > div { display: flex; align-items: center; gap: 10px; }
-.colors input[type=color] { width: 46px; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); cursor: pointer; padding: 3px; }
-.btn-save {
-  font-family: var(--font); font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer;
-  width: 100%; padding: 15px; border-radius: 100px; background: var(--accent); color: #fff;
-  box-shadow: 0 6px 20px rgba(239,68,68,0.3); transition: transform 0.12s; margin-top: 6px;
-}
-.btn-save:active { transform: scale(0.97); }
-/* ---- targeta de club ---- */
-.club-card {
-  border-radius: var(--radius); padding: 34px 26px; text-align: center; color: #fff;
-  background: linear-gradient(135deg, var(--ca, #ef4444) 0%, var(--cb, #1a2e22) 100%);
-  box-shadow: 0 18px 50px rgba(0,0,0,0.22); position: sticky; top: 24px;
-  transition: background 0.3s;
-}
-.club-card .crest { font-size: 4rem; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3)); }
-.club-card h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px; margin-top: 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.3); text-transform: uppercase; }
-.club-card .motto { font-style: italic; opacity: 0.92; margin-top: 6px; font-size: 0.95rem; }
-.club-card .divider { height: 1px; background: rgba(255,255,255,0.35); margin: 18px 30px; }
-.club-card .lore { text-align: left; font-size: 0.83rem; line-height: 1.55; opacity: 0.95; }
-.club-card .lore b { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 1.5px; display: block; opacity: 0.75; margin-top: 12px; }
-.toast {
-  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
-  background: var(--ink); color: #fff; padding: 14px 24px; border-radius: 100px;
-  font-weight: 600; font-size: 0.9rem; opacity: 0; pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s; box-shadow: 0 12px 30px rgba(0,0,0,0.25); z-index: 10;
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .club-card { position: static; } }
+.stage,.clubbar{max-width:1040px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:start;margin-top:16px}
+.veu{position:sticky;top:14px}
+.veu .card{text-align:center;padding:22px 20px}
+#esc{max-width:230px;margin:0 auto}#esc svg{display:block;width:100%;filter:drop-shadow(0 10px 14px rgba(16,48,31,.28))}
+#pm{font-family:var(--tit);font-weight:800;font-size:1.5rem;line-height:1.12;margin:12px 0 4px;overflow-wrap:anywhere}
+#pr{text-align:left;font-size:.98rem;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;overflow-wrap:anywhere}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+fieldset{border:0;margin-bottom:18px}legend{font-weight:700;font-size:.98rem;margin-bottom:7px}
+.ops{display:grid;gap:8px}.sim{grid-template-columns:repeat(6,1fr)}.quatre{grid-template-columns:repeat(4,1fr)}
+.op{background:#fff;border:2px solid #a9c2ad;border-radius:14px;padding:8px 4px 7px;cursor:pointer;font-weight:650;font-size:.86rem;line-height:1.2;min-height:44px;text-align:center}
+.op i{display:block;height:58px;margin-bottom:4px}.op svg{display:block;width:100%;height:58px}.op small{display:block;font-weight:450;color:var(--ink-soft);font-size:.78rem}
+.op:hover{border-color:var(--teal)}.op[aria-pressed=true]{border-color:var(--teal);background:#e6f5e9;box-shadow:inset 0 0 0 1px var(--teal)}
+.op[aria-pressed=true]::after{content:"Triat";display:block;font-size:.74rem;color:var(--teal-d);font-weight:750}
+.pals{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.par{width:58px;height:44px;border-radius:10px;border:2px solid #a9c2ad;cursor:pointer;padding:0;overflow:hidden}.par span{display:block;height:100%}
+.par[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.col{display:flex;gap:10px;align-items:center;font-weight:650}.col input{width:64px;height:48px;border:2px solid #a9c2ad;border-radius:12px;background:#fff;padding:4px;cursor:pointer}
+.rols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.veu{position:static;order:-1}.veu .card{display:grid;grid-template-columns:110px 1fr;gap:4px 16px;text-align:left;align-items:center}#esc{grid-row:1/3;width:110px}#pr{grid-column:1/-1;margin-top:6px}#pm{margin:0}.veu .btn{grid-column:2;justify-self:start}}
+@media (max-width:560px){.g2,.rols{grid-template-columns:1fr}.sim{grid-template-columns:repeat(3,1fr)}.quatre{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="head">
-    <div class="badge">PRESS KIT · IDENTITAT + RELAT SAGRAT</div>
-    <h1>📜 Generador de Relat</h1>
-    <p class="sub">Un club sense història només és una samarreta. Construeix la mitologia fundacional del teu club: cada camp que omplis alimentarà el càntic i l'Acta de Fundació.</p>
-  </div>
+<main class="stage">
+  <header class="cap">
+    <div class="fase">Sessió 2 · Projecte, Fase 2</div>
+    <h1>El nostre club</h1>
+    <p class="intro">Fundeu un club que encara no existeix: nom, escut, colors, lema i relat. Pot ser de qualsevol esport.</p>
+    <p class="meta"><span><b>Durada</b> 20 min en total, en dos dies</span><span><b>Objectiu</b> tenir l'escut, el lema i el relat del club</span></p>
+  </header>
+  <div class="cols">
+    <div>
+      <div class="pas" style="margin-top:0"><i>1</i><h2>Qui sou</h2></div>
+      <section class="card">
+        <label class="camp"><span>Nom del club <small>curt: l'haureu de cridar</small></span><input data-f="name" maxlength="24" placeholder="Els Falcons" autocomplete="off"></label>
+        <p class="avis" id="an" hidden style="margin:-6px 0 14px"></p>
+        <div class="g2"><label class="camp"><span>Esport</span><input data-f="sport" maxlength="30" list="esp" placeholder="Handbol, escacs, natació…" autocomplete="off"></label>
+        <label class="camp"><span>Lloc <small>barri, poble, plaça…</small></span><input data-f="barri" maxlength="30" placeholder="El barri vell" autocomplete="off"></label></div>
+        <datalist id="esp"><option>Futbol<option>Bàsquet<option>Handbol<option>Voleibol<option>Rugbi<option>Hoquei<option>Atletisme<option>Natació<option>Rem<option>Escacs<option>Patinatge<option>Escalada<option>Bitlles<option>Esports electrònics</datalist>
+      </section>
 
-  <div class="layout">
-    <div class="panel">
-      <div class="field">
-        <label>NOM DEL CLUB</label>
-        <input id="f-name" maxlength="30" placeholder="Ex: Reial Badalona FC" />
-      </div>
-      <div class="field">
-        <label>LEMA · WAR CRY <span class="count" id="motto-count">0 / 6 paraules</span></label>
-        <input id="f-motto" maxlength="60" placeholder="Ex: Junts fins al final" />
-      </div>
-      <div class="field">
-        <label>SÍMBOL DE L'ESCUT</label>
-        <div class="icon-row" id="icons"></div>
-      </div>
-      <div class="field">
-        <label>COLORS DEL CLUB</label>
-        <div class="colors">
-          <div><input type="color" id="f-colA" value="#ef4444" /><span>Primari</span></div>
-          <div><input type="color" id="f-colB" value="#1a2e22" /><span>Secundari</span></div>
-        </div>
-      </div>
-      <div class="field">
-        <label>BARRI / CIUTAT</label>
-        <input id="f-barri" maxlength="40" placeholder="Ex: La Salut" />
-      </div>
-      <div class="field">
-        <label>ORIGEN · QUI EL VA FUNDAR I PER QUÈ?</label>
-        <textarea id="f-origin" rows="2" placeholder="Ex: Un grup d'obrers del port que volien..."></textarea>
-      </div>
-      <div class="field">
-        <label>GUERRA SAGRADA · EL RIVAL HISTÒRIC</label>
-        <textarea id="f-rival" rows="2" placeholder="Ex: El club del barri veí, des de la final de..."></textarea>
-      </div>
-      <button class="btn-save" id="save">💾 Desa la identitat al Press Kit</button>
+      <div class="pas"><i>2</i><h2>L'escut</h2></div>
+      <p class="pd">Un símbol i dos colors. S'ha d'entendre en <b>un segon</b> i des de l'última fila.</p>
+      <section class="card">
+        <fieldset><legend>Símbol</legend><div class="ops sim" id="sim"></div></fieldset>
+        <fieldset><legend>Forma</legend><div class="ops quatre" id="forma"></div></fieldset>
+        <fieldset><legend>Fons</legend><div class="ops quatre" id="fons"></div></fieldset>
+        <fieldset style="margin-bottom:12px"><legend>Colors</legend><div class="pals" id="pals"></div>
+          <div class="fila" style="gap:10px 24px"><label class="col"><input type="color" data-f="color">Fons</label><label class="col"><input type="color" data-f="colorSecondary">Símbol</label><button class="pillb" id="gira">Intercanvia'ls</button></div></fieldset>
+        <p class="avis" id="ct" role="status"></p>
+      </section>
+
+      <div class="pas"><i>3</i><h2>El lema</h2></div>
+      <section class="card">
+        <label class="camp" style="margin:0"><span>Lema <small id="nw"></small></span><input data-f="motto" maxlength="60" placeholder="Som pocs, som tots" autocomplete="off"></label>
+        <p class="avis" id="am" style="margin-top:10px" role="status"></p>
+      </section>
+
+      <div class="pas"><i>4</i><h2>El relat</h2></div>
+      <p class="pd">Relat = <b>qui</b> + <b>per què</b> + <b>contra què</b>. No contra una persona ni contra un altre club: contra una cosa que voleu canviar.</p>
+      <section class="card">
+        <label class="camp"><span>Qui el va fundar?</span><input data-h="origin" maxlength="90" placeholder="Tres germanes que jugaven al terrat" autocomplete="off"></label>
+        <label class="camp"><span>Per què?</span><textarea data-h="why" maxlength="180" rows="2" placeholder="Perquè no hi havia cap pista al barri"></textarea></label>
+        <label class="camp" style="margin:0"><span>Contra què jugueu?</span><input data-h="against" maxlength="90" placeholder="Contra el «aquí no es pot»" autocomplete="off"></label>
+        <p class="avis" id="ar" style="margin-top:12px" hidden></p>
+      </section>
+
+      <div class="pas"><i>5</i><h2>L'equip</h2></div>
+      <p class="pd">Opcional. Només el nom de pila: es queda en aquest ordinador. Si sou tres, una persona fa dos rols.</p>
+      <section class="card rols">
+        <label class="camp"><span>Cap de grada <small>dirigeix i compta</small></span><input data-r="cap" maxlength="20" autocomplete="off"></label>
+        <label class="camp"><span>Bombo <small>el Ritme Base</small></span><input data-r="bombo" maxlength="20" autocomplete="off"></label>
+        <label class="camp"><span>Veu <small>la lletra</small></span><input data-r="veu" maxlength="20" autocomplete="off"></label>
+        <label class="camp"><span>Delegat/da <small>mesura i apunta</small></span><input data-r="delegat" maxlength="20" autocomplete="off"></label>
+      </section>
     </div>
-
-    <div class="club-card" id="card">
-      <div class="crest" id="p-icon">🛡️</div>
-      <h2 id="p-name">Nom del club</h2>
-      <p class="motto" id="p-motto">«El teu lema»</p>
-      <div class="divider"></div>
-      <div class="lore">
-        <b>ORIGEN</b><span id="p-origin">Encara per escriure...</span>
-        <b>GUERRA SAGRADA</b><span id="p-rival">Encara per escriure...</span>
-        <b>TERRITORI</b><span id="p-barri">Encara per escriure...</span>
-      </div>
-    </div>
+    <aside class="veu"><div class="card"><div id="esc"></div><p id="pm"></p><button class="btn sec" id="png">Baixa l'escut (PNG)</button><p id="pr"></p></div></aside>
   </div>
-</div>
-<div class="toast" id="toast"></div>
-
+  <div class="desat"><p id="sv"></p><a class="btn" href="../Fabrica_Cantics/index.html">Següent: la lletra</a><a class="btn sec" href="../stadium.html">Mira l'acta</a></div>
+</main>
+<script src="../js/escut.js"></script><script src="../js/eines.js"></script>
 <script>
-(function () {
-  const STORAGE_KEY = "sports_club_project";
-  const ICONS = ["🦁", "🦅", "🏰", "⚔️", "⚓", "🐲", "🐺", "🔥"];
-  let icon = "🛡️";
+(() => {
+  const $ = id => document.getElementById(id), q = s => [...document.querySelectorAll(s)], B = CLUB;
+  B.mount({ back: 's2' });
+  let S = B.load();
+  const PAL = [['#123c7a', '#ffd34d'], ['#a3182b', '#ffffff'], ['#0b5c29', '#ffffff'], ['#14181f', '#ff8a3d'], ['#5b1f7a', '#ffe14d'], ['#ffd21f', '#1d1d1d'], ['#0a5f73', '#d8fbe6'], ['#7a1f4f', '#ffd9e6']];
+  const M = o => Escut.svg({ color: S.color, colorSecondary: S.colorSecondary, shape: S.shape, field: S.field, icon: S.icon, ...o }, { text: false });
+  const ops = (id, src, k) => $(id).innerHTML = Object.entries(src).map(([v, o]) => `<button class="op" data-k="${k}" data-v="${v}"><i></i>${o.n}${o.q ? `<small>${o.q}</small>` : ''}</button>`).join('');
+  ops('sim', Escut.SYM, 'icon'); ops('forma', Escut.SHAPE, 'shape'); ops('fons', Escut.FIELD, 'field');
+  $('pals').innerHTML = PAL.map(([a, b], i) => `<button class="par" data-i="${i}" aria-label="Parella de colors ${i + 1}"><span style="background:linear-gradient(115deg,${a} 58%,${b} 58.5%)"></span></button>`).join('');
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '', dot = s => s && !/[.!?…]$/.test(s) ? s + '.' : s;
 
-  const $ = id => document.getElementById(id);
-
-  /* ---------- selector de símbol ---------- */
-  ICONS.forEach(ic => {
-    const b = document.createElement("button");
-    b.className = "icon-btn";
-    b.textContent = ic;
-    b.onclick = () => {
-      icon = ic;
-      document.querySelectorAll(".icon-btn").forEach(x => x.classList.toggle("sel", x === b));
-      paint();
-    };
-    $("icons").appendChild(b);
-  });
-
-  /* ---------- càrrega de dades existents ---------- */
-  let data = {};
-  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
-  data.history = data.history || {};
-
-  if (data.name && data.name !== "NOM DEL CLUB") $("f-name").value = data.name;
-  if (data.motto) $("f-motto").value = data.motto.replace(/"/g, "");
-  if (data.barri) $("f-barri").value = data.barri;
-  if (data.history.origin) $("f-origin").value = data.history.origin;
-  if (data.history.rival) $("f-rival").value = data.history.rival;
-  if (data.color) $("f-colA").value = data.color;
-  if (data.colorSecondary) $("f-colB").value = data.colorSecondary;
-  if (data.icon && ICONS.includes(data.icon)) {
-    icon = data.icon;
-    [...document.querySelectorAll(".icon-btn")].find(b => b.textContent === icon)?.classList.add("sel");
-  }
-
-  /* ---------- previsualització en directe ---------- */
   function paint() {
-    const name = $("f-name").value.trim();
-    const motto = $("f-motto").value.trim();
-    $("p-icon").textContent = icon;
-    $("p-name").textContent = name || "Nom del club";
-    $("p-motto").textContent = motto ? `«${motto}»` : "«El teu lema»";
-    $("p-origin").textContent = $("f-origin").value.trim() || "Encara per escriure...";
-    $("p-rival").textContent = $("f-rival").value.trim() || "Encara per escriure...";
-    $("p-barri").textContent = $("f-barri").value.trim() || "Encara per escriure...";
-    const card = $("card");
-    card.style.setProperty("--ca", $("f-colA").value);
-    card.style.setProperty("--cb", $("f-colB").value);
-
-    // comptador del lema: ≤ 6 paraules
-    const words = motto ? motto.split(/\s+/).filter(Boolean).length : 0;
-    const mc = $("motto-count");
-    mc.textContent = `${words} / 6 paraules`;
-    mc.className = "count " + (words === 0 ? "" : words <= 6 ? "ok" : "over");
+    q('.op').forEach(b => { b.querySelector('i').innerHTML = M({ [b.dataset.k]: b.dataset.v }); b.setAttribute('aria-pressed', S[b.dataset.k] === b.dataset.v); });
+    q('.par').forEach((b, i) => b.setAttribute('aria-pressed', PAL[i][0] === S.color && PAL[i][1] === S.colorSecondary));
+    q('[data-f]').forEach(e => { if (document.activeElement !== e || e.type === 'color') e.value = S[e.dataset.f]; });
+    $('esc').innerHTML = Escut.svg(S);
+    $('pm').textContent = S.motto ? `«${S.motto}»` : 'El vostre lema';
+    const h = S.history; $('pr').innerHTML = h.origin || h.why || h.against ? [h.origin && `<b>Qui:</b> ${B.esc(dot(cap(h.origin)))}`, h.why && `<b>Per què:</b> ${B.esc(dot(cap(h.why)))}`, h.against && `<b>Contra què:</b> ${B.esc(dot(cap(h.against)))}`].filter(Boolean).join('<br>') : 'Aquí anirà el relat.';
+    const c = Escut.contrast(S.color, S.colorSecondary), x = c.toFixed(1).replace('.', ',');
+    $('ct').className = 'avis ' + (c >= 4.5 ? 'ok' : c >= 3 ? '' : 'ko');
+    $('ct').innerHTML = c >= 4.5 ? `<b>Contrast ${x} de 21: es veu des de l'última fila.</b>` : c >= 3 ? `<b>Contrast ${x}: just.</b> De prop bé; de lluny costa. Feu un color més fosc o l'altre més clar.` : `<b>Contrast ${x}: no es distingeix.</b> El símbol es perd dins del fons. Poseu un color fosc amb un de clar.`;
+    const w = B.words(S.motto); $('nw').textContent = `${w} de 6 paraules`;
+    $('am').className = 'avis ' + (!w ? '' : w <= 6 ? 'ok' : 'ko');
+    $('am').innerHTML = !w ? 'Sis paraules com a màxim. Crideu-lo: si no surt d\'una alenada, escurceu-lo.' : w <= 6 ? '<b>Hi cap.</b> Ara crideu-lo tots alhora i comproveu que s\'entén.' : `<b>Té ${w} paraules: traieu-ne ${w - 6}.</b> Comenceu pels articles i els adjectius.`;
+    const n = B.verse(S.name).length; $('an').hidden = !(n > 5); $('an').innerHTML = `Té ${n} síl·labes. L'haureu de cantar dues vegades: amb 2, 3 o 4 és més fàcil.`;
+    const rival = /\b(club|equip|barça|madrid|espanyol|girona|rivals?|els de)\b/i.test(S.history.against); $('ar').hidden = !rival; $('ar').innerHTML = '<b>Reviseu-ho:</b> sembla que jugueu contra algú. Canvieu-ho per una cosa: l\'avorriment, la por, el «no podreu»…';
   }
-
-  ["f-name", "f-motto", "f-barri", "f-origin", "f-rival", "f-colA", "f-colB"]
-    .forEach(id => $(id).addEventListener("input", paint));
-  paint();
-
-  /* ---------- desar (esquema compatible amb stadium.html) ---------- */
-  $("save").onclick = () => {
-    const motto = $("f-motto").value.trim();
-    const words = motto.split(/\s+/).filter(Boolean).length;
-    if (words > 6) { toast("✂️ El lema té més de 6 paraules: retalla'l una mica."); return; }
-
-    let d = {};
-    try { d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
-    d.history = d.history || {};
-    d.kits = d.kits || { local: "", away: "", alt: "" };
-    d.music = d.music || { style: "", lyrics: "", link: "" };
-
-    d.name = $("f-name").value.trim() || "NOM DEL CLUB";
-    d.motto = motto || "LEMA DEL CLUB";
-    d.icon = icon;
-    d.color = $("f-colA").value;
-    d.colorSecondary = $("f-colB").value;
-    d.barri = $("f-barri").value.trim();
-    d.history.origin = $("f-origin").value.trim();
-    d.history.rival = $("f-rival").value.trim();
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
-    toast("📜 Identitat desada al Press Kit!");
-  };
-
-  function toast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2400);
+  function store() {
+    const falta = [!S.name && 'el nom', !S.icon && 'el símbol', !S.motto && 'el lema', !(S.history.origin && S.history.why && S.history.against) && 'el relat'].filter(Boolean);
+    const ok = B.save({ name: S.name, sport: S.sport, barri: S.barri, motto: S.motto, icon: S.icon, shape: S.shape, field: S.field, color: S.color, colorSecondary: S.colorSecondary, history: S.history, roles: S.roles, team: ['cap', 'bombo', 'veu', 'delegat'].map(k => S.roles[k].trim()).filter(Boolean) });
+    $('sv').innerHTML = !ok ? '<b>No s\'ha pogut desar</b>Obriu «El club» i deseu-lo en un fitxer.' : falta.length ? `<b>Desat</b>Encara falta ${falta.join(', ').replace(/, ([^,]*)$/, ' i $1')}.` : '<b>Desat. El club ja existeix.</b>Ara li cal una lletra.';
   }
+  q('[data-f]').forEach(e => e.addEventListener('input', () => { S[e.dataset.f] = e.type === 'color' ? e.value : e.value.trimStart(); paint(); store(); }));
+  q('[data-h]').forEach(e => { e.value = S.history[e.dataset.h]; e.addEventListener('input', () => { S.history[e.dataset.h] = e.value; paint(); store(); }); });
+  q('[data-r]').forEach(e => { e.value = S.roles[e.dataset.r]; e.addEventListener('input', () => { S.roles[e.dataset.r] = e.value; store(); }); });
+  document.addEventListener('click', e => {
+    const o = e.target.closest('.op'), p = e.target.closest('.par');
+    if (o) { S[o.dataset.k] = o.dataset.v; paint(); store(); }
+    if (p) { [S.color, S.colorSecondary] = PAL[p.dataset.i]; paint(); store(); }
+  });
+  $('gira').onclick = () => { [S.color, S.colorSecondary] = [S.colorSecondary, S.color]; paint(); store(); };
+  $('png').onclick = async () => { B.file(await Escut.png(S), 'escut_' + B.slug(S.name) + '.png'); B.toast('Escut desat a Descàrregues'); };
+  paint(); if (S.name || S.motto || S.icon) store(); else $('sv').innerHTML = '<b>Tot es desa sol</b>Escriviu i ja està. No cal cap botó.';
 })();
 </script>
+<script src="../js/repte-panel.js"></script>
 </body>
 </html>

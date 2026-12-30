@@ -3,258 +3,41 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simon Barroc · Música i Esport</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+<title>Simon barroc · Música i Esport</title>
+<link rel="icon" href="../../assets/sprites/icon_trompeta.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../_comu/lletra.css" />
+<link rel="stylesheet" href="../_comu/joc.css" />
 <style>
-:root {
-  --night: #0a1420; --panel: #12233a; --line: #23405f;
-  --gold: #f1c40f; --gold-d: #d4a017; --green: #2ecc71; --white: #f2f6fa;
-  --font: 'Inter', sans-serif; --mono: 'Roboto Mono', monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: var(--font); color: var(--white); background: var(--night);
-  background-image:
-    radial-gradient(circle at 50% -20%, rgba(212,160,23,0.18) 0%, transparent 55%),
-    radial-gradient(circle at 15% 110%, rgba(46,204,113,0.08) 0%, transparent 45%);
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; padding: 22px; user-select: none;
-}
-.head { text-align: center; margin-bottom: 20px; }
-.badge {
-  display: inline-block; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 2px;
-  color: var(--gold); background: rgba(212,160,23,0.12); border: 1px solid rgba(212,160,23,0.35);
-  border-radius: 100px; padding: 5px 13px; margin-bottom: 10px;
-}
-h1 { font-size: 1.6rem; font-weight: 800; }
-.sub { color: rgba(242,246,250,0.65); font-size: 0.88rem; margin-top: 4px; max-width: 460px; }
-.hud { display: flex; gap: 12px; margin-bottom: 20px; }
-.chip {
-  font-family: var(--mono); font-size: 0.72rem; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 100px; padding: 6px 14px;
-}
-.chip b { color: var(--gold); }
-.status {
-  min-height: 30px; font-weight: 700; font-size: 1.05rem; margin-bottom: 18px;
-  color: var(--gold); text-align: center;
-}
-/* torres */
-.stadium { display: flex; gap: 18px; align-items: flex-end; }
-.tower {
-  width: clamp(70px, 18vw, 110px); border: none; cursor: pointer; background: none;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  font-family: var(--font); color: var(--white);
-  transition: transform 0.1s;
-}
-.tower:active { transform: scale(0.95); }
-.tower .light {
-  width: 100%; aspect-ratio: 1; border-radius: 24px;
-  background: var(--panel); border: 2px solid var(--line);
-  display: grid; place-items: center; font-size: 2.2rem;
-  transition: background 0.12s, box-shadow 0.12s, border-color 0.12s;
-}
-.tower.lit .light {
-  background: var(--c); border-color: #fff;
-  box-shadow: 0 0 40px var(--c), 0 0 80px var(--c);
-}
-.tower .nm { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 1px; opacity: 0.7; }
-.tower[data-i="0"] { --c: #e74c3c; }
-.tower[data-i="1"] { --c: #f1c40f; }
-.tower[data-i="2"] { --c: #2ecc71; }
-.tower[data-i="3"] { --c: #3b82f6; }
-.ceremony {
-  margin-top: 22px; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1.5px;
-  color: rgba(242,246,250,0.5); display: flex; gap: 16px; align-items: center;
-}
-.ceremony .on { color: var(--gold); }
-.btn {
-  font-family: var(--font); font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
-  padding: 13px 36px; border-radius: 100px; background: var(--gold); color: #21160a;
-  box-shadow: 0 10px 30px rgba(212,160,23,0.35); transition: transform 0.12s;
-}
-.btn:active { transform: scale(0.96); }
-.overlay {
-  position: fixed; inset: 0; background: rgba(6,12,20,0.92); display: flex;
-  flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  z-index: 10; text-align: center; padding: 24px;
-}
-.overlay h2 { font-size: 2rem; font-weight: 800; color: var(--gold); }
-.overlay p { max-width: 470px; line-height: 1.65; opacity: 0.85; }
-.hidden { display: none !important; }
+.cor4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.capa{position:relative;border:2px solid var(--line);background:linear-gradient(180deg,#fffdf7,#f6efdf);border-radius:18px;padding:12px 10px 14px;cursor:pointer;text-align:center;font-weight:800;font-size:1.28rem;line-height:1.15;transition:transform .12s,box-shadow .12s,border-color .12s}
+.capa svg{display:block;width:100%;max-width:190px;height:auto;margin:0 auto 8px;aspect-ratio:200/150}
+.capa small{display:block;font:500 .84rem var(--font);color:var(--ink-soft);margin-top:2px}
+.capa kbd{position:absolute;left:10px;top:10px}
+.capa.sona{border-color:#8a6300;box-shadow:0 0 0 4px #f1cf6b,var(--shadow);transform:translateY(-4px)}
+.capa:disabled{cursor:default}
+.seq{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;min-height:40px;align-items:center}
+.seq span{min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:2px dashed #b9cdbd;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.seq .ok{border:2px solid var(--teal);background:#e4f4e8}.seq .ko{border:2px solid var(--coral);background:#fdeceb}
+.forma{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px;background:#fffdf7}
+.partit{display:grid;grid-template-columns:132px repeat(4,1fr);gap:7px;margin-top:14px;align-items:stretch}
+.partit .h{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px}.partit .h svg{width:44px;height:33px;flex:0 0 44px}
+.partit .top{justify-content:center;font:600 .78rem var(--mono);color:var(--ink-soft);text-align:center}
+.cel{min-height:46px;border-radius:11px;border:2px dashed #b9cdbd;background:var(--paper-2);cursor:pointer;font-weight:800;font-size:1.02rem;color:var(--ink-soft)}
+.cel[aria-pressed=true]{border:2px solid #0f7a37;background:#0f7a37;color:#fff}
+.cel.din{border-style:solid;background:#fbf3dc;border-color:#caa23a;color:#5d4300;font-size:1rem}
+.cel.sona,.fin .sona{box-shadow:0 0 0 4px #f1cf6b}
+.fin{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.fin .cel{padding:0 16px;min-height:48px}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.chk div{border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:.92rem;line-height:1.4}.chk .ok{background:#e9f6ec}.chk .ko{background:#fdeceb;border-color:#efb9b2}
+@media(max-width:760px){.cor4{grid-template-columns:1fr 1fr}.capa kbd{display:none}.capa svg{max-width:130px}.partit{grid-template-columns:62px repeat(4,1fr);gap:5px}.partit .h{flex-direction:column;gap:0;font-size:.74rem;text-align:center;justify-content:center}.partit .h svg{height:30px}.partit .top{font-size:.68rem}.cel{font-size:.95rem;padding:0 2px}.chk{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-<div class="head">
-  <div class="badge">EXP-02 · MEMÒRIA AUDITIVA</div>
-  <h1>🎺 Simon Barroc</h1>
-  <p class="sub">Les quatre trompetes naturals de l'estadi assagen la fanfàrria de la final. Escolta cada frase i torna-la exacta.</p>
-</div>
-
-<div class="hud">
-  <span class="chip">FRASE <b id="round">1</b></span>
-  <span class="chip">MILLOR <b id="best">0</b></span>
-</div>
-<div class="status" id="status">Prem «Comença l'assaig»</div>
-
-<div class="stadium" id="towers">
-  <button class="tower" data-i="0"><span class="light">🎺</span><span class="nm">TORRE NORD</span></button>
-  <button class="tower" data-i="1"><span class="light">🎺</span><span class="nm">TORRE EST</span></button>
-  <button class="tower" data-i="2"><span class="light">🎺</span><span class="nm">TORRE SUD</span></button>
-  <button class="tower" data-i="3"><span class="light">🎺</span><span class="nm">TORRE OEST</span></button>
-</div>
-
-<div class="ceremony">
-  <span id="ly-tr" class="on">TROMPETES</span>
-  <span id="ly-ti">+ TIMBALS (frase 3)</span>
-  <span id="ly-ch">+ COR (frase 5)</span>
-</div>
-
-<div class="overlay" id="menu">
-  <h2>🎺 Simon Barroc</h2>
-  <p>Així es construeix l'èpica barroca: una frase curta que creix amb <b>contrast dinàmic</b> — cada ronda s'hi afegeix una capa (trompetes → timbals → cor), com al «Zadok the Priest» de Händel.</p>
-  <p style="font-size:0.85rem; opacity:0.6;">Arriba a la frase 8 i la cerimònia de la final començarà.</p>
-  <button class="btn" onclick="game.start()">▶ Comença l'assaig</button>
-</div>
-
-<div class="overlay hidden" id="end">
-  <h2 id="end-title"></h2>
-  <p id="end-text"></p>
-  <button class="btn" onclick="game.start(); document.getElementById('end').classList.add('hidden')">↻ Nou assaig</button>
-</div>
-
-<script>
-const game = (function () {
-  const $ = id => document.getElementById(id);
-  const towers = [...document.querySelectorAll(".tower")];
-
-  /* ---------- síntesi: trompeta natural (Re major fanfàrria) ---------- */
-  const NOTES = [293.66, 369.99, 440.0, 587.33]; // D4 F#4 A4 D5
-  let ac = null;
-  const audio = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
-
-  function trumpet(freq, t, dur, vol) {
-    const c = audio();
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol || 0.28, t + 0.03);
-    g.gain.setValueAtTime(vol || 0.28, t + dur - 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400; f.Q.value = 1;
-    [0, 1].forEach(k => {
-      const o = c.createOscillator();
-      o.type = "sawtooth";
-      o.frequency.value = freq * (k ? 1.004 : 0.997); // lleu desafinació natural
-      o.connect(f);
-      o.start(t); o.stop(t + dur + 0.05);
-    });
-    f.connect(g).connect(c.destination);
-  }
-  function timpani(t) {
-    const c = audio(), o = c.createOscillator(), g = c.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(110, t);
-    o.frequency.exponentialRampToValueAtTime(58, t + 0.25);
-    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.55);
-  }
-  function choir(t, dur) {
-    const c = audio(), g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.05, t + 0.3);
-    g.gain.linearRampToValueAtTime(0.0001, t + dur);
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
-    [146.83, 220, 293.66].forEach(fr => {   // acord de Re
-      const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr;
-      o.connect(f); o.start(t); o.stop(t + dur);
-    });
-    f.connect(g).connect(c.destination);
-  }
-
-  /* ---------- joc ---------- */
-  let seq = [], input = 0, best = 0, busy = false;
-  const TARGET = 8;
-
-  function light(i, dur) {
-    towers[i].classList.add("lit");
-    setTimeout(() => towers[i].classList.remove("lit"), dur * 1000 * 0.8);
-  }
-
-  function playSeq() {
-    busy = true;
-    $("status").textContent = "🎧 Escolta la fanfàrria...";
-    const c = audio();
-    const noteDur = Math.max(0.28, 0.55 - seq.length * 0.03);
-    const t0 = c.currentTime + 0.6;
-    const withTimpani = seq.length >= 3, withChoir = seq.length >= 5;
-    $("ly-ti").classList.toggle("on", withTimpani);
-    $("ly-ch").classList.toggle("on", withChoir);
-    if (withChoir) choir(t0, seq.length * noteDur + 0.5);
-    seq.forEach((n, i) => {
-      const t = t0 + i * noteDur;
-      trumpet(NOTES[n], t, noteDur * 0.92);
-      if (withTimpani && i % 2 === 0) timpani(t);
-      setTimeout(() => light(n, noteDur), Math.max(0, (t - c.currentTime) * 1000));
-    });
-    setTimeout(() => {
-      busy = false;
-      input = 0;
-      $("status").textContent = "🎺 Ara tu — torna la frase";
-    }, (0.6 + seq.length * noteDur) * 1000 + 150);
-  }
-
-  function press(i) {
-    if (busy || !seq.length) return;
-    const c = audio();
-    trumpet(NOTES[i], c.currentTime, 0.4);
-    light(i, 0.4);
-    if (i === seq[input]) {
-      input++;
-      if (input === seq.length) {
-        best = Math.max(best, seq.length);
-        $("best").textContent = best;
-        if (seq.length >= TARGET) return win();
-        busy = true;
-        $("status").textContent = "✨ Perfecte! La cerimònia creix...";
-        setTimeout(nextPhrase, 900);
-      }
-    } else {
-      // sense càstig: la frase es repeteix, l'assaig continua
-      busy = true;
-      $("status").textContent = "🔁 Quasi! Torna a escoltar la frase sencera.";
-      setTimeout(playSeq, 1100);
-    }
-  }
-
-  function nextPhrase() {
-    seq.push(Math.floor(Math.random() * 4));
-    $("round").textContent = seq.length;
-    playSeq();
-  }
-
-  function win() {
-    const c = audio();
-    // gran cadència V-I final: La major → Re major
-    const t = c.currentTime + 0.4;
-    [220, 277.18, 329.63].forEach(f => trumpet(f, t, 0.5, 0.2));           // V (La)
-    [293.66, 369.99, 440, 587.33].forEach(f => trumpet(f, t + 0.55, 1.4, 0.22)); // I (Re)
-    timpani(t + 0.55); choir(t + 0.55, 1.6);
-    $("end-title").textContent = "👑 LA FINAL POT COMENÇAR!";
-    $("end-text").textContent = "Has memoritzat les 8 frases de la fanfàrria. Ho has sentit? El final és una cadència V-I: la firma sonora del triomf des del Barroc fins a la Champions.";
-    setTimeout(() => $("end").classList.remove("hidden"), 1800);
-  }
-
-  towers.forEach(tw => tw.onclick = () => press(+tw.dataset.i));
-
-  function start() {
-    const c = audio();
-    if (c.state === "suspended") c.resume();
-    $("menu").classList.add("hidden");
-    seq = []; input = 0;
-    $("ly-ti").classList.remove("on"); $("ly-ch").classList.remove("on");
-    setTimeout(nextPhrase, 400);
-  }
-
-  return { start };
-})();
-</script>
+<body><main></main>
+<script src="/1.Gamificacion/09-Examens/_motor_aventura/bridge.global.js"></script>
+<script src="../_comu/joc.js"></script>
+<script src="dibuixos.js"></script>
+<script src="joc.js"></script>
 </body>
 </html>

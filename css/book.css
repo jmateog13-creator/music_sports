@@ -1,7 +1,6 @@
 /* ============================================================
    MÚSICA I ESPORT · "Press Kit · Expedient de Club"
-   Mateix format que Música i Salut, però amb gespa d'estadi:
-   fons verd amb franjes de sega i llum de focus.
+   Mateix format que Música i Salut, amb gespa d'estadi
    ============================================================ */
 
 :root {
@@ -29,13 +28,14 @@
   --shadow:   0 10px 40px rgba(16, 74, 35, 0.10);
   --shadow-s: 0 4px 18px rgba(16, 74, 35, 0.08);
   --font: 'Inter', -apple-system, system-ui, sans-serif;
+  --map-line: #2f5540;     /* connectors del mapa */
   --mono: 'Roboto Mono', ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ---------- Sprites d'icona (substitueixen emojis del nivell A) ---------- */
-.spr {
+/* ---------- icones pròpies (assets/icons) en lloc d'emojis ---------- */
+img.eico {
   width: 1em; height: 1em;
   object-fit: contain;
   display: inline-block;
@@ -237,6 +237,65 @@ body {
 .cover-cta:hover { transform: translateY(-4px) scale(1.02); box-shadow: var(--shadow); }
 .cover-cta .go-ic { transition: transform 0.2s; }
 .cover-cta:hover .go-ic { transform: translateX(6px); }
+
+/* ============================================================
+   PORTADA HERO · impacte a pantalla completa (efecte "guau")
+   ============================================================ */
+.cover:not(.sessions-view) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+.cover:not(.sessions-view) .cover-head {
+  margin-bottom: 0;
+  width: 100%;
+  animation: none; /* animem els fills un per un */
+}
+.cover:not(.sessions-view) h1 {
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  line-height: 0.98;
+}
+.cover:not(.sessions-view) .subtitle {
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  margin-top: 16px;
+}
+.cover:not(.sessions-view) .lead {
+  font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.cover:not(.sessions-view) .mission {
+  margin-top: 20px;
+  padding: 18px 22px;
+}
+
+/* entrada esglaonada */
+.cover:not(.sessions-view) .cover-badge   { animation: rise 0.7s 0.00s both; }
+.cover:not(.sessions-view) h1             { animation: heroIn 0.9s 0.10s both; }
+.cover:not(.sessions-view) .subtitle      { animation: rise 0.7s 0.32s both; }
+.cover:not(.sessions-view) .lead          { animation: rise 0.7s 0.46s both; }
+.cover:not(.sessions-view) .mission       { animation: rise 0.7s 0.60s both; }
+.cover:not(.sessions-view) .cover-cta-wrap{ margin-top: 30px; animation: rise 0.7s 0.80s both; }
+
+.cover:not(.sessions-view) .cover-cta {
+  font-size: 1.14rem;
+  padding: 18px 52px;
+  animation: rise 0.7s 0.80s both, ctaGlow 2.8s 1.8s ease-in-out infinite;
+}
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.955); letter-spacing: 3px; }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ctaGlow {
+  0%, 100% { box-shadow: var(--shadow-s); }
+  50%      { box-shadow: 0 16px 46px -10px rgba(0, 0, 0, 0.4); }
+}
 
 /* ---- Vista sessions (graella quadrada) ---- */
 .sessions-view { padding-top: 8px; }
@@ -446,6 +505,8 @@ body {
   box-shadow: var(--shadow-s); padding: 16px;
   position: relative;
 }
+/* 6 passos (escaleta del pòdcast): 3 + 3 en lloc de 5 + 1 */
+.flow-steps:has(> :nth-child(6)) .flow-step { flex-basis: 30%; }
 .flow-step .ic { font-size: 1.6rem; }
 .flow-step .name { font-weight: 700; font-size: 0.95rem; margin: 6px 0 4px; }
 .flow-step .desc { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45; }
@@ -675,113 +736,6 @@ body {
   .spread .col-side > .blk { flex: 1 1 100%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
-/* ============================================================
-   PORTADA HERO · impacte a pantalla completa (efecte "guau")
-   ============================================================ */
-.cover:not(.sessions-view) {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
-  padding-top: 30px;
-  padding-bottom: 30px;
-}
-.cover:not(.sessions-view) .cover-head {
-  margin-bottom: 0;
-  width: 100%;
-  animation: none; /* animem els fills un per un */
-}
-.cover:not(.sessions-view) h1 {
-  font-size: clamp(2.6rem, 7vw, 5.4rem);
-  line-height: 0.98;
-}
-.cover:not(.sessions-view) .subtitle {
-  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
-  margin-top: 16px;
-}
-.cover:not(.sessions-view) .lead {
-  font-size: clamp(0.98rem, 1.4vw, 1.1rem);
-  line-height: 1.6;
-  margin-top: 18px;
-}
-.cover:not(.sessions-view) .mission {
-  margin-top: 20px;
-  padding: 18px 22px;
-}
-
-/* entrada esglaonada */
-.cover:not(.sessions-view) .cover-badge   { animation: rise 0.7s 0.00s both; }
-.cover:not(.sessions-view) h1             { animation: heroIn 0.9s 0.10s both; }
-.cover:not(.sessions-view) .subtitle      { animation: rise 0.7s 0.32s both; }
-.cover:not(.sessions-view) .lead          { animation: rise 0.7s 0.46s both; }
-.cover:not(.sessions-view) .mission       { animation: rise 0.7s 0.60s both; }
-.cover:not(.sessions-view) .cover-cta-wrap{ margin-top: 30px; animation: rise 0.7s 0.80s both; }
-
-.cover:not(.sessions-view) .cover-cta {
-  font-size: 1.14rem;
-  padding: 18px 52px;
-  animation: rise 0.7s 0.80s both, ctaGlow 2.8s 1.8s ease-in-out infinite;
-}
-
-@keyframes heroIn {
-  from { opacity: 0; transform: translateY(28px) scale(0.955); letter-spacing: 3px; }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes ctaGlow {
-  0%, 100% { box-shadow: var(--shadow-s); }
-  50%      { box-shadow: 0 16px 46px -10px rgba(0, 0, 0, 0.4); }
-}
-
-
-/* ===== Portat de musica_salut: reptes, checklists i lloc de l'activitat ===== */
-
-/* --- repte d'una activitat: preguntes que es responen a la llibreta --- */
-.game-wrap .game-btn { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.game-repte {
-  border: 2px solid color-mix(in srgb, var(--accent) 25%, white);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-s) var(--radius-s);
-  background: color-mix(in srgb, var(--accent) 4%, white);
-  padding: 11px 22px 13px;
-}
-.game-repte .rh {
-  font-size: .78rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
-  color: var(--accent);
-}
-
-/* --- factbox en mode checklist --- */
-.factbox.check li::before {
-  content: ""; width: 12px; height: 12px; top: 4px;
-  background: transparent; border: 2px solid var(--accent); border-radius: 3px;
-}
-.factbox.check li { padding-left: 24px; }
-
-/* --- checklist dins d'una fase del projecte --- */
-.ph-checks { list-style: none; padding: 0; margin: 12px 0 0; }
-.ph-checks li {
-  position: relative; padding-left: 26px; margin: 8px 0;
-  font-size: .88rem; line-height: 1.5; color: var(--ink-soft);
-}
-.ph-checks li::before {
-  content: ""; position: absolute; left: 0; top: 3px;
-  width: 13px; height: 13px; border: 2px solid var(--accent); border-radius: 3px;
-}
-
-/* --- on es fa l'activitat: aula o casa --- */
-.activity .place {
-  display: inline-flex; align-items: center; margin-left: 8px; vertical-align: 2px;
-  font-family: var(--mono); font-size: .7rem; letter-spacing: 1px; text-transform: uppercase;
-  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, white);
-  padding: 5px 12px; border-radius: 100px;
-}
-
-
 /* ============================================================
    MAPA CONCEPTUAL DE LA SESSIÓ (block type "map")
    Node central (tema) + branques radials (conceptes clau).
@@ -867,6 +821,7 @@ body {
   background: var(--map-line);
 }
 .map-branch.dimmed { opacity: .42; filter: grayscale(75%); }
+.map-branch .gh span small { display: block; margin-top: .3em; font-size: .78em; letter-spacing: 0; text-transform: none; font-weight: 600; opacity: .92; }
 
 .map-branch .gh {
   flex: 0 0 20%;
@@ -890,6 +845,7 @@ body {
   list-style: none; margin: 0; padding: 0 0 0 1.5cqw;
   border-left: 2px solid var(--map-line);
   display: grid; grid-template-columns: 1fr 1fr; gap: 1cqh 1.4cqw;
+  grid-auto-flow: row dense; /* omple forats quan un node porta rows/col */
   min-width: 0;
 }
 .map-leaves li {
@@ -1005,9 +961,291 @@ body {
   .map-branch.dimmed { opacity: 1; filter: none; }
 }
 
+/* ---------- quiz "Has escoltat?" ---------- */
+.quiz-item { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.quiz-q { font-weight: 600; margin-bottom: 10px; }
+.quiz-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz-opt {
+  padding: 10px 16px; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--card); cursor: pointer; font-size: .92rem; transition: .15s;
+}
+.quiz-opt:hover { border-color: var(--accent); }
+.quiz-opt.picked { background: var(--accent); border-color: var(--accent); color: #fff; }
+.quiz-input {
+  width: 100%; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line);
+  font-size: .95rem; background: var(--card); color: var(--ink);
+}
+.quiz-input:focus { outline: none; border-color: var(--accent); }
+.quiz-result { margin-top: 20px; padding: 18px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.quiz-result h3 { color: var(--accent); margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .map-central { font-size: .98rem; padding: 12px 14px; }
+  .map-branch { padding: 12px 13px; }
+  .map-branch li .mt b { font-size: .84rem; }
+  .map-branch li .mt p { font-size: .76rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* --- detall del mapa en punts: mes rapid de copiar a la llibreta --- */
 .map-leaves li .mt p.bul span {
   display: block; padding-left: 1em; text-indent: -1em; margin-bottom: .35cqh;
 }
 .map-leaves li .mt p.bul span::before { content: "· "; color: var(--accent); font-weight: 700; }
+
+/* --- repte d'un simulador: preguntes que es responen a la llibreta --- */
+.game-wrap .game-btn { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.game-repte {
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, white);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-s) var(--radius-s);
+  background: color-mix(in srgb, var(--accent) 4%, white);
+  padding: 11px 22px 13px;
+}
+.game-repte .rh {
+  font-size: .78rem; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* --- factbox en mode checklist --- */
+.factbox.check li::before {
+  content: ""; width: 12px; height: 12px; top: 4px;
+  background: transparent; border: 2px solid var(--accent); border-radius: 3px;
+}
+.factbox.check li { padding-left: 24px; }
+
+/* --- checklist dins d'una fase del projecte --- */
+.ph-checks { list-style: none; padding: 0; margin: 12px 0 0; }
+.ph-checks li {
+  position: relative; padding-left: 26px; margin: 8px 0;
+  font-size: .88rem; line-height: 1.5; color: var(--ink-soft);
+}
+.ph-checks li::before {
+  content: ""; position: absolute; left: 0; top: 3px;
+  width: 13px; height: 13px; border: 2px solid var(--accent); border-radius: 3px;
+}
+
+/* --- on es fa l'activitat: aula o casa --- */
+.activity .place {
+  display: inline-flex; align-items: center; margin-left: 8px; vertical-align: 2px;
+  font-family: var(--mono); font-size: .7rem; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, white);
+  padding: 5px 12px; border-radius: 100px;
+}
+
+/* ============================================================
+   DUES MENES DE RECURS: joc de portàtil vs fitxa de paper
+   ============================================================ */
+.jocs-group { margin-bottom: 30px; }
+.jocs-group:last-child { margin-bottom: 0; }
+
+.group-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 18px; border-radius: 14px; margin-bottom: 16px;
+}
+.group-head .gi { font-size: 1.25rem; line-height: 1; }
+.group-head .gi img.eico { width: 1.3em; height: 1.3em; }
+.group-head .gt { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.2px; }
+.group-head .gd { font-size: 0.88rem; color: var(--ink-soft); flex: 1 1 280px; line-height: 1.45; }
+.jocs-group.digital .group-head {
+  background: color-mix(in srgb, var(--accent) 8%, white);
+  border-left: 5px solid var(--accent);
+}
+.jocs-group.digital .group-head .gt { color: var(--accent); }
+.jocs-group.paper .group-head {
+  background: color-mix(in srgb, var(--amber) 12%, white);
+  border-left: 5px solid var(--amber);
+}
+.jocs-group.paper .group-head .gt { color: #b06f14; }
+
+/* ---- targeta de fitxa d'aula: paper ratllat i vora discontínua ---- */
+.joc-toggle.aula {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--amber) 45%, white);
+  background:
+    repeating-linear-gradient(180deg,
+      transparent 0 25px,
+      color-mix(in srgb, var(--amber) 9%, white) 25px 26px),
+    var(--card);
+}
+.joc-toggle.aula:hover {
+  border-color: var(--amber);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--amber) 22%, transparent);
+}
+.joc-toggle.aula .joc-ic { background: color-mix(in srgb, var(--amber) 16%, white); }
+.joc-toggle.aula .joc-type { color: #b06f14; }
+.joc-toggle.aula .joc-go { background: var(--amber); }
+
+.joc-badge, .mode-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 1px;
+  text-transform: uppercase; font-weight: 700; color: #a4630f;
+  background: color-mix(in srgb, var(--amber) 20%, white);
+  padding: 4px 10px; border-radius: 100px;
+}
+.joc-badge { margin-top: 7px; align-self: flex-start; }
+.joc-badge img.eico, .mode-chip img.eico { width: 1.1em; height: 1.1em; }
+.mode-chip { vertical-align: 2px; margin-left: 4px; }
+
+.game-btn.aula {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--amber) 45%, white);
+  background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--amber) 8%, white));
+}
+.game-btn.aula:hover { border-color: var(--amber); }
+.game-btn.aula .go-ic { color: var(--amber); }
+
+/* la pestanya d'Activitats destaca com la de Jocs */
+.page-tab.activitats-tab { border-color: color-mix(in srgb, var(--green) 45%, white); }
+
+/* ---- vídeo incrustat (mateix marc que les figures) ---- */
+.figure.video-embed .frame { position: relative; padding: 0; padding-top: 56.25%; overflow: hidden; }
+.figure.video-embed .frame iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; border-radius: 12px; display: block;
+}
+
+/* ---- àudio incrustat (mateix marc que les figures) ---- */
+.figure.audio-embed .frame { padding: 14px; }
+.figure.audio-embed audio { display: block; width: 100%; }
+.figure.audio-embed .cap-title { display: block; }
+
+/* ============================================================
+   VISUALS DE TEORIA (S3): chips de color, termòmetre dB, cos,
+   cèl·lules ciliades, regla 60/60, mapa amb color per node
+   ============================================================ */
+.concept-grid .concept { border-top-color: var(--c, var(--accent)); }
+.concept-grid .concept .ic { display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 14px; background: color-mix(in srgb, var(--c, var(--accent)) 16%, white); }
+.concept-grid .concept h4 { color: color-mix(in srgb, var(--c, var(--accent)) 70%, var(--ink)); }
+.concept-grid.chips { gap: 12px; }
+.concept-grid.chips .concept { display: grid; grid-template-columns: 46px 1fr; column-gap: 12px; align-items: center;
+  padding: 12px 14px; border-top: 0; border-left: 5px solid var(--c, var(--accent)); }
+.concept-grid.chips .concept .ic { grid-row: span 2; margin: 0; }
+.concept-grid.chips .concept h4 { margin: 0; font-size: 1rem; }
+.concept-grid.chips .concept p { font-size: .86rem; line-height: 1.4; }
+
+.dbscale { margin: 0; background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow-s); padding: 18px 20px; }
+.dbscale figcaption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.dbscale figcaption b { font-size: 1.05rem; }
+.risk-key { font: 700 .72rem var(--mono); letter-spacing: .5px; color: #b42318; background: #fde8e6; border: 1.5px dashed #e5484d; padding: 4px 10px; border-radius: 99px; }
+.dbrow { display: grid; grid-template-columns: minmax(120px, 30%) 1fr 64px; gap: 12px; align-items: center; padding: 5px 0; }
+.dbrow .lb { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; min-width: 0; }
+.dbrow .lb .eico { width: 26px; height: 26px; flex: 0 0 auto; }
+.dbrow.src .lb span { border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.dbrow .track { position: relative; height: 16px; border-radius: 99px; background: var(--line); overflow: visible; }
+.dbrow .track::after { content: ""; position: absolute; left: var(--risk); top: -6px; bottom: -6px; border-left: 2px dashed #e5484d; }
+.dbrow .fill { display: block; height: 100%; border-radius: 99px; background: hsl(var(--h) 70% 48%); }
+.dbrow .db { font: 800 1.05rem var(--mono); text-align: right; }
+.dbrow .db small { font-size: .7rem; font-weight: 600; color: var(--ink-soft); }
+.dbrow.hot .db { color: #c0262d; }
+.dbnote { margin-top: 10px; font-size: .86rem; color: var(--ink-soft); }
+
+.bodymap { margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center;
+  background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow-s); padding: 18px 22px; }
+.bodymap svg { width: 100%; height: auto; }
+.bodymap .sil { fill: color-mix(in srgb, var(--accent) 18%, white); stroke: color-mix(in srgb, var(--accent) 45%, white); stroke-width: 1.5; }
+.bodymap svg text { font: 800 9px var(--font); fill: #fff; }
+.bodymap .lead { fill: none; stroke-width: 1.2; opacity: .8; }
+.bodymap ol { align-self: stretch; align-content: space-around; }
+.bodymap ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: b; }
+.bodymap li { counter-increment: b; display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; }
+.bodymap li::before { content: counter(b); grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; background: var(--c);
+  color: #fff; font-weight: 800; display: grid; place-items: center; font-size: .85rem; }
+.bodymap li b { font-size: .98rem; }
+.bodymap li span { font-size: .88rem; color: var(--ink-soft); }
+
+.haircells { margin: 0; background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow-s); padding: 18px 20px; }
+.hc-panels { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.hc-panels > div:not(.arrow) { text-align: center; }
+.hc-panels svg { display: block; margin: 0 auto; width: 100%; max-width: 260px; height: auto; }
+.hc-panels .memb { fill: #f2b8a6; }
+.hc-panels .supp { fill: #fdeee6; }
+.hc-panels .tect { fill: #c9e4f5; opacity: .75; }
+.hc-panels .cell { fill: var(--cg); stroke: rgba(0,0,0,.12); }
+.hc-panels .nuc { fill: rgba(255,255,255,.75); }
+.hc-panels .nerve { fill: none; stroke: #f4b740; stroke-width: 2.4; stroke-linecap: round; }
+.hc-panels .hairs line { stroke-width: 2; stroke-linecap: round; }
+.hc-panels .ok .hairs line { stroke: #0b6b5c; } .hc-panels .ok .hairs circle { fill: #0b6b5c; }
+.hc-panels .bad .hairs line { stroke: #b42318; } .hc-panels .bad .hairs circle { fill: #b42318; }
+.hc-panels .lbl { font: 600 6.5px var(--font); fill: #5b7683; }
+.hc-panels .arrow { font-size: 1.8rem; color: var(--ink-soft); text-align: center; line-height: 1; }
+.hc-panels .arrow small { display: block; font: 700 .65rem var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+.haircells .tag { display: inline-block; margin-top: 4px; font: 700 .75rem var(--mono); padding: 3px 10px; border-radius: 99px; }
+.haircells .tag.ok { background: #dcf5ec; color: #0b6b5c; } .haircells .tag.bad { background: #fde8e6; color: #b42318; }
+.haircells figcaption { margin-top: 12px; font-size: .95rem; line-height: 1.5; text-align: center; }
+
+.rule6060 { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center;
+  background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow-s); padding: 20px 24px; }
+.rule6060 .badge { display: flex; align-items: center; gap: 8px; }
+.rule6060 .ring { width: 108px; height: 108px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: conic-gradient(var(--accent) 0 60%, color-mix(in srgb, var(--accent) 15%, white) 0); position: relative; }
+.rule6060 .ring::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--card); }
+.rule6060 .ring > * { position: relative; }
+.rule6060 .ring b { font: 800 2rem/1 var(--font); color: var(--accent); }
+.rule6060 .ring b small { font-size: .8rem; margin-left: 1px; }
+.rule6060 .ring span { font: 700 .66rem var(--mono); text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); }
+.rule6060 .badge i { font-style: normal; font-weight: 800; font-size: 1.4rem; color: var(--ink-soft); }
+.rule6060 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rule6060 li { display: flex; gap: 12px; align-items: center; }
+.rule6060 li .ic .eico { width: 34px; height: 34px; }
+.rule6060 li b { display: block; } .rule6060 li span { font-size: .88rem; color: var(--ink-soft); }
+
+@media (max-width: 600px) {
+  .dbrow { grid-template-columns: 1fr 58px; gap: 4px 10px; }
+  .dbrow .lb { grid-column: 1 / -1; }
+  .dbrow .track { grid-column: 1; }
+  .bodymap { grid-template-columns: 140px 1fr; gap: 14px; padding: 14px; }
+  .rule6060 { grid-template-columns: 1fr; justify-items: center; padding: 18px 14px; }
+  .rule6060 .ring { width: 92px; height: 92px; }
+  .rule6060 ul { justify-self: stretch; }
+  .hc-panels { grid-template-columns: 1fr; }
+  .hc-panels .arrow { transform: rotate(90deg); font-size: 1.4rem; }
+}
+
+/* mapa: color per node + etiqueta clau */
+.map-leaves li.tinted .ic { background: color-mix(in srgb, var(--nc) 20%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--nc); }
+.map-leaves li.tinted .mt > b { border-bottom-color: var(--nc); }
+.map-leaves li .ntag { font: 700 .62rem var(--mono); font-style: normal; margin-left: 6px; padding: 1px 6px; border-radius: 99px;
+  vertical-align: middle; color: #fff; background: var(--nc, var(--accent)); white-space: nowrap; }
+.map-a4.blank .ntag { display: none; }
+
+.define { border-radius: var(--radius-s); padding: 16px 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, white), white);
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, white); }
+.define .dt { font: 700 .72rem var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+.define p { margin-top: 4px; font-size: 1rem; line-height: 1.55; }
+
+/* 26-10-2026: botó «Jocs extra» (desplega la resta de jocs de la sessió) */
+.joc-toggle.joc-extra { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.joc-extra .joc-go { transform: rotate(90deg); transition: transform .25s ease; }
+.joc-extra[aria-expanded="true"] .joc-go { transform: rotate(-90deg); }
+.jocs-extra { margin-top: 16px; }
+.jocs-extra[hidden] { display: none; }
+.joc-toggle.joc-extra:hover .joc-go { transform: rotate(90deg) scale(1.12); }
+.joc-toggle.joc-extra[aria-expanded="true"] .joc-go,
+.joc-toggle.joc-extra[aria-expanded="true"]:hover .joc-go { transform: rotate(-90deg) scale(1.12); }
+
+/* ---------- Esport · retocs propis (29-12-2026) ---------- */
+.lamina > .figure { margin-bottom: 26px; }
+.activity { border-left-color: var(--teal-d); }
+.activity .tag, .activity .row b { color: #0b5f2a; }
+.figure .credit { color: var(--ink-soft); }
+:root { --ink-soft: #43604c; }
+.joc-toggle.aula .joc-type, .joc-badge, .mode-chip, .jocs-group.paper .group-head .gt { color: #7a4a06; }
+.aside h5 { color: #8a5a00; }
+@media (max-width: 600px) { .blk-map { overflow-x: auto; } }
+/* mapa al mòbil: una sola columna llegible en lloc de l'arbre encongit */
+@media screen and (max-width: 600px) {
+  .map-a4:not(.blank) { display: block; }
+  .map-a4:not(.blank) .map-tree, .map-a4:not(.blank) .map-leaves { padding-left: 0; }
+  .map-root { margin-bottom: 14px; }
+  .map-root::after, .map-tree::before, .map-branch::before, .map-branch .gh::after, .map-leaves::before, .map-leaves li::before { display: none; }
+  .map-tree, .map-branch, .map-leaves { display: block; margin: 0; padding: 0; border: 0; }
+  .map-branch { margin-bottom: 14px; }
+  .map-branch .gh { margin-bottom: 8px; }
+  .map-leaves li { margin: 0 0 12px; }
+  .map-branch.dimmed .map-leaves { display: none; }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprèn amb Els Far · Música i Esport</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../../css/eines.css">
+<style>
+.fitxa{display:grid;grid-template-columns:210px 1fr;gap:26px;padding:26px}
+.fitxa .es svg{width:100%;display:block;filter:drop-shadow(0 8px 12px rgba(16,48,31,.3))}.fitxa .es p{font-size:.9rem;color:var(--ink-soft);margin-top:10px;text-align:center}
+.fitxa h2{font-size:2rem}.lema{font:800 1.25rem/1.2 var(--tit);color:var(--teal-d);margin-bottom:12px}
+.dades{display:grid;grid-template-columns:repeat(4,auto);gap:10px 22px;justify-content:start;border-block:1px solid var(--line);padding:11px 0;margin-bottom:13px}.dades div{font-weight:700}.dades small{display:block;font-weight:500;color:var(--ink-soft);font-size:.86rem}
+.fitxa p b{color:var(--teal-d)}.fitxa .rel p{margin-bottom:6px}
+.pl{background:var(--ink);color:#fff;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-s)}
+.ctl{display:flex;align-items:center;gap:14px}
+#play{width:60px;height:60px;border-radius:50%;border:0;background:var(--gold);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}#play .ico{width:28px;height:28px}
+.ctl input{flex:1;min-width:0;accent-color:var(--gold)}.ctl output{font:800 1.2rem var(--tit);min-width:88px;text-align:right}
+.capes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 20px}
+.capa{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:14px;min-height:74px;padding:10px 13px;text-align:left;cursor:pointer;line-height:1.3}
+.capa b{display:flex;justify-content:space-between;gap:6px;font-size:1.02rem}.capa b i{font-style:normal;font-size:.82rem;font-weight:700}.capa small{font-size:.88rem;opacity:.92}
+.capa[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}.capa[aria-pressed=true] i{color:var(--teal-d)}
+.vs{display:grid;gap:5px}.vs button{display:flex;flex-wrap:wrap;gap:0 .32em;align-items:baseline;background:none;border:0;color:#fff;font:600 1.75rem/1.25 var(--tit);text-align:left;cursor:pointer;padding:6px 10px;min-height:46px;border-radius:10px}
+.vs button:hover{background:rgba(255,255,255,.1)}.vs button.ara{background:rgba(255,255,255,.14)}
+.vs em{font-style:normal;border-bottom:4px solid transparent;border-radius:2px}.vs em.now{color:#ffd868;border-color:#ffd868}
+.pl .nota{font-size:.9rem;margin-top:12px;color:#d9e8dc}
+.q{margin-top:14px;padding:20px}.q.falta{border:2px solid var(--gold)}
+.q h3{display:flex;gap:11px;font-size:1.1rem;margin-bottom:11px}.q h3 i{font:800 1.4rem/1.1 var(--tit);color:var(--teal);min-width:22px}
+.op{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:9px 14px;min-height:48px;margin-bottom:7px;cursor:pointer}.op:hover{border-color:var(--teal)}.op:has(:checked){border-color:var(--teal);background:#eef8f0}
+.op input{width:20px;height:20px;accent-color:var(--teal);flex:0 0 auto}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}.mt label{font-weight:700}.mt select{min-height:48px;border:2px solid #a9c2ad;border-radius:12px;padding:8px 10px;background:#fff;width:100%;min-width:0}
+.fb{margin-top:11px}.fb button{margin-top:8px}
+@media (max-width:700px){.fitxa{grid-template-columns:1fr;padding:18px 16px}.fitxa .es{max-width:170px;margin:0 auto}.dades{grid-template-columns:1fr 1fr}.capes{grid-template-columns:1fr 1fr}.pl{padding:16px 12px}.vs button{font-size:1.35rem;padding:6px}.ctl output{min-width:78px}.mt{grid-template-columns:1fr;gap:4px}.mt select{margin-bottom:8px}}
+.port{position:relative;margin:0 0 22px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-s)}.port img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover}.port figcaption{position:absolute;right:0;bottom:0;font-size:.75rem;color:#fff;background:rgba(16,32,20,.8);padding:3px 9px;border-radius:8px 0 0 0}
+</style>
+</head>
+<body>
+<main class="stage">
+  <header class="cap">
+    <div class="fase">Projecte · Fase 1</div>
+    <h1>Aprèn amb Els Far</h1>
+    <p class="intro">Els Far són el club de rem del port. El seu himne dura mig minut i s'aprèn a la primera. Avui feu tres coses: <b>llegiu</b> la fitxa, <b>escolteu</b> l'himne capa a capa i <b>responeu</b> 10 preguntes. Després fareu el vostre.</p>
+    <p class="meta"><span><b>Durada</b> 25 min</span><span><b>Objectiu</b> descobrir què fa que un himne funcioni</span></p>
+  </header>
+
+  <figure class="port"><img src="../_comu/img/dib_far.webp" width="869" height="313" alt="Un far il·lumina el mar i un poble de costa al capvespre"><figcaption>Il·lustració feta amb IA</figcaption></figure>
+
+  <div class="pas"><i>1</i><h2>Llegiu la fitxa del club</h2></div>
+  <section class="card fitxa" id="fitxa"></section>
+
+  <div class="pas" id="escolta"><i>2</i><h2>Escolteu l'himne per capes</h2></div>
+  <p class="pd">Un himne gravat són sons posats l'un damunt de l'altre. Enceneu i apagueu cada capa mentre sona, i fixeu-vos en què canvia. Toqueu un vers per anar-hi.</p>
+  <section class="pl" aria-label="Reproductor de l'himne">
+    <div class="ctl"><button id="play" aria-label="Escolta"></button><input type="range" id="pos" min="0" max="100" step="0.1" value="0" aria-label="Posició"><output id="tm">0:00</output></div>
+    <div class="capes" id="capes"></div>
+    <div class="vs" id="vs"></div>
+    <p class="nota" id="nota" role="status"></p>
+  </section>
+
+  <div class="pas"><i>3</i><h2>Responeu les 10 preguntes</h2></div>
+  <p class="pd">Són les decisions que haureu de prendre amb el vostre himne. Si una no surt, torneu-ho a escoltar.</p>
+  <form id="quiz"></form>
+  <div class="fila" style="margin-top:18px"><button class="btn" id="cor">Comprova les respostes</button><p id="sc" role="status" style="font-weight:700;flex:1 1 260px"></p></div>
+
+  <div class="desat"><p id="sv"></p><a class="btn" href="../../Fabrica_Cantics/index.html">A la Fàbrica de Càntics</a><a class="btn sec" href="../../index.html#s4">Torna al llibre</a></div>
+</main>
+<script src="/1.Gamificacion/09-Examens/_motor_aventura/bridge.global.js"></script>
+<script src="../../js/escut.js"></script><script src="../../js/eines.js"></script><script src="../../js/els_far.js"></script>
+<script>
+(() => {
+  const T0 = Date.now(), $ = id => document.getElementById(id), B = CLUB, E = B.esc, F = ELS_FAR;
+  B.mount({ back: 's4' });
+  const far = { ...F, color: F.colors[0], colorSecondary: F.colors[1] };
+  $('fitxa').innerHTML = `<div class="es">${Escut.svg(far)}<p>Un símbol, el far. Dos colors, blanc i negre: es veu des de lluny.</p></div>
+    <div><h2>${E(F.name)}</h2><p class="lema">«${E(F.motto)}»</p>
+    <div class="dades"><div><small>Esport</small>${E(F.sport)}</div><div><small>Lloc</small>${E(F.place)}</div><div><small>Tempo</small>${F.bpm} BPM</div><div><small>Melodia</small>When the Saints</div></div>
+    <div class="rel"><p><b>Qui.</b> ${E(F.origin)}.</p><p><b>Per què.</b> ${E(F.why)}.</p><p><b>Contra què.</b> ${E(F.against)}.</p></div></div>`;
+
+  /* ---------- reproductor de 4 capes alineades ---------- */
+  const CAP = [['ritme', 'Ritme', 'bombo i palmes'], ['melodia', 'Melodia', 'la guia de les notes'], ['veu', 'Veu', 'la lletra'], ['cor', 'Cor', 'tota la grada']];
+  const DIR = B.root + 'assets/audio/els_far_', on = { ritme: true, melodia: true, veu: true, cor: true };
+  let buf = null, gn = {}, src = [], t0 = 0, off = 0, sona = false, dur = 16 * 4 * 60 / F.bpm, raf = 0, sint = false, seg = null;
+  const q = 60 / F.bpm, marques = []; let b = 1; F.notes.forEach((v, i) => v.forEach(([, d], k) => { marques.push({ v: i, k, t: b * q, f: (b + d) * q }); b += d; }));
+  $('capes').innerHTML = CAP.map(([k, n, d]) => `<button class="capa" data-c="${k}" aria-pressed="true"><b>${n}<i>Encesa</i></b><small>${d}</small></button>`).join('');
+  $('vs').innerHTML = F.syllables.map((v, i) => { let o = '', w = ''; v.forEach((s, k) => { const m = s.endsWith('-') && !/^lo-$/.test(s); w += `<em data-n="${i}.${k}">${E(m ? s.slice(0, -1) : s)}</em>`; if (!s.endsWith('-')) { o += `<span>${w}</span>`; w = ''; } }); return `<button data-v="${i}" aria-label="Vers ${i + 1}: ${E(F.lyrics[i])}">${o}</button>`; }).join('');
+  const f = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), pos = () => sona ? Math.min(dur, off + B.ctx().currentTime - t0) : off;
+  function carrega() {
+    return buf ||= Promise.all(CAP.map(([k]) => fetch(DIR + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => B.ctx().decodeAudioData(a)))).then(bs => { dur = Math.max(...bs.map(x => x.duration)); return bs; }).catch(() => { sint = true; $('nota').textContent = 'No s\'ha pogut carregar la gravació. Sona una versió feta per l\'ordinador, només amb melodia i ritme.'; return null; });
+  }
+  async function toca(des, fins) {
+    atura(); if (des != null) off = des; if (off >= dur - .1) off = 0; seg = fins ?? null;
+    $('nota').textContent ||= 'Carregant…'; const c = B.ctx(), bs = await carrega(); if ($('nota').textContent === 'Carregant…') $('nota').textContent = '';
+    if (sona) return;
+    if (!bs) { off = 0; B.sing('saints', [0, 1, 2, 3], F.bpm, { beat: F.beat, end: () => { sona = false; off = 0; pinta(); } }); }
+    else bs.forEach((x, i) => { const k = CAP[i][0], g = gn[k] = c.createGain(), s = c.createBufferSource(); g.gain.value = on[k] ? 1 : 0; s.buffer = x; s.connect(g).connect(c.destination); s.start(c.currentTime + .05, off); src.push(s); });
+    t0 = c.currentTime + .05; sona = true; pinta(); bucle();
+  }
+  function atura() { if (sona) off = pos(); sona = false; cancelAnimationFrame(raf); src.forEach(s => { try { s.stop(); } catch {} }); src = []; if (sint) B.stop(); pinta(); }
+  function bucle() { if (!sona) return; const t = pos(); if (t >= dur - .02) { atura(); off = 0; pinta(); return; } if (seg != null && t >= seg) { atura(); return; } pinta(); raf = requestAnimationFrame(bucle); }
+  function pinta() {
+    const t = Math.max(0, pos()), m = sona && marques.find(x => t >= x.t && t < x.f); $('play').innerHTML = sona ? B.I.stop : B.I.play; $('play').setAttribute('aria-label', sona ? 'Atura' : 'Escolta');
+    if (document.activeElement !== $('pos') || sona) $('pos').value = t / dur * 100; $('tm').textContent = f(t) + ' / ' + f(dur);
+    document.querySelectorAll('.vs em').forEach(e => e.classList.toggle('now', !!m && e.dataset.n === m.v + '.' + m.k)); document.querySelectorAll('.vs button').forEach((e, i) => e.classList.toggle('ara', !!m && m.v === i));
+  }
+  const capa = (k, v) => { on[k] = v; const e = document.querySelector(`[data-c="${k}"]`); e.setAttribute('aria-pressed', v); e.querySelector('i').textContent = v ? 'Encesa' : 'Apagada'; if (gn[k]) gn[k].gain.setTargetAtTime(v ? 1 : 0, B.ctx().currentTime, .02); };
+  $('play').onclick = () => sona ? atura() : toca();
+  $('pos').oninput = e => { const s = sona; atura(); off = e.target.value / 100 * dur; pinta(); if (s) toca(); };
+  $('capes').onclick = e => { const x = e.target.closest('.capa'); if (x) capa(x.dataset.c, !on[x.dataset.c]); };
+  const inici = v => Math.max(0, marques.find(x => x.v === v).t - .15), final = v => marques.filter(x => x.v === v).pop().f;
+  $('vs').onclick = e => { const x = e.target.closest('button'); if (x) toca(inici(+x.dataset.v)); };
+  document.addEventListener('visibilitychange', () => document.hidden && atura());
+
+  /* ---------- 10 preguntes. at = [vers inicial, vers final, capes enceses] ---------- */
+  const tot = ['ritme', 'melodia', 'veu', 'cor'];
+  const Q = [
+    { q: 'Mireu l\'última paraula de cada vers. Com rima la lletra?', o: ['L\'1 amb el 2 i el 3 amb el 4', 'L\'1 amb el 3 i el 2 amb el 4', 'Els quatre versos rimen igual', 'No hi ha cap vers que rimi'], r: 0, ok: 'És una rima AABB: arriba de seguida i ajuda a recordar el vers següent.', at: [0, 3, ['veu']] },
+    { q: 'Quantes vegades se sent el nom del club?', o: ['Una', 'Dues', 'Tres', 'Quatre'], r: 2, ok: 'La regla en demana dues com a mínim. Qui passi pel port sabrà qui canta.', at: [0, 3, ['veu']] },
+    { q: 'Per a què serveix el lo-lo-lo del segon vers?', o: ['Per cantar més fort que els altres', 'Per descansar la veu mig minut', 'Per canviar de melodia a mig himne', 'Per fer cantar qui no sap la lletra'], r: 3, ok: 'Un lo-lo-lo no s\'ha d\'aprendre: tothom hi entra a la primera.', at: [1, 1, tot] },
+    { q: 'Deixeu només el ritme i compteu les pulsacions durant 15 segons. Quantes en surten?', o: ['Unes 14', 'Unes 28', 'Unes 56', 'Unes 112'], r: 1, ok: 'Multiplicades per quatre donen els BPM: és el tempo de grada, entre 100 i 130.', at: [0, 1, ['ritme']], x: 'Compteu un número per cada bombo o palma que cau a la pulsació: 1, 2, 3, 4.' },
+    { q: 'Apagueu el ritme i la melodia. Què noteu?', o: ['La lletra ja no s\'entén gens', 'Costa més saber quan s\'ha d\'entrar', 'L\'himne va molt més de pressa', 'Les veus canten una altra lletra'], r: 1, ok: 'El bombo és el rellotge de tothom. Per això és la primera capa que gravareu.', at: [0, 3, ['veu', 'cor']] },
+    { q: '«Els Far es van inventar la melodia.»', o: ['Veritable', 'Fals'], r: 1, ok: 'És un contrafactum: lletra nova sobre una melodia que ja corria. Mireu la fitxa: hi surt el títol.', at: [0, 1, ['melodia']] },
+    { q: '«A cada nota de la melodia li toca una síl·laba.»', o: ['Veritable', 'Fals'], r: 0, ok: 'Per això es canta sense entrebancs. A la Fàbrica ho veureu amb caselles.', at: [2, 2, ['melodia', 'veu']] },
+    { q: 'Què fa bo el lema «Els Far no s\'apaguen»?', o: ['Que rima amb el nom del port', 'Que és curt i resumeix el relat', 'Que parla mal dels altres clubs', 'Que explica les regles del rem'], r: 1, ok: 'Quatre paraules i tota la història a dins: el far, les llanternes, la nit.', fit: 1 },
+    { q: 'Relacioneu cada capa amb la seva feina.', m: ['Ritme', 'Melodia', 'Veu', 'Cor'], s: ['Fa sentir que hi ha molta gent', 'Fa que s\'entengui la lletra', 'Fa que tothom vagi alhora', 'Diu quines notes s\'han de cantar'], r: [2, 3, 1, 0], ok: 'Quatre capes, quatre feines. Si dues fan el mateix, en sobra una.', at: [0, 3, tot] },
+    { q: 'Relacioneu cada part del relat amb la seva frase.', m: ['Qui', 'Per què', 'Contra què'], s: ['La foscor i la por de quedar-se sols', 'Un grup de veïns i veïnes del port', 'Es va espatllar el far una nit de temporal'], r: [1, 2, 0], ok: 'Fixeu-vos-hi: lluiten contra una cosa, no contra ningú.', fit: 1 }
+  ];
+  $('quiz').innerHTML = Q.map((p, i) => `<section class="card q" data-q="${i}"><h3 id="h${i}"><i>${i + 1}</i>${E(p.q)}</h3>${p.m ? `<div class="mt">${p.m.map((x, k) => `<label for="q${i}_${k}">${E(x)}</label><select id="q${i}_${k}"><option value="">Trieu…</option>${p.s.map((y, z) => `<option value="${z}">${E(y)}</option>`).join('')}</select>`).join('')}</div>` : `<div class="${p.o.length === 2 ? 'vf' : ''}" role="radiogroup" aria-labelledby="h${i}">${p.o.map((x, k) => `<label class="op"><input type="radio" name="q${i}" value="${k}">${E(x)}</label>`).join('')}</div>`}<div class="fb" role="status"></div></section>`).join('');
+  let prim = null, enviat = 0;
+  const val = i => Q[i].m ? Q[i].m.map((_, k) => $(`q${i}_${k}`).value) : document.querySelector(`[name=q${i}]:checked`)?.value ?? '';
+  const ple = v => Array.isArray(v) ? v.every(x => x !== '') : v !== '';
+  const bo = i => String(val(i)) === String(Q[i].r);
+  const des = B.load().farQuiz || [];
+  des.forEach((v, i) => { if (!Q[i]) return; if (Q[i].m) (Array.isArray(v) ? v : []).forEach((x, k) => { const s = $(`q${i}_${k}`); if (s) s.value = x; }); else if (/^\d$/.test(v)) { const r = document.querySelector(`[name=q${i}][value="${v}"]`); if (r) r.checked = true; } });
+  const estat = n => { const m = Q.filter((_, i) => ple(val(i))).length; $('sv').innerHTML = n === 10 ? '<b>10 de 10. Ja sabeu com es fa.</b>Ara, la vostra lletra.' : m ? `<b>Desat</b>${m} de 10 respostes guardades en aquest ordinador.` : '<b>Tot es desa sol</b>Podeu tancar i continuar un altre dia.'; };
+  $('quiz').onchange = e => { const s = e.target.closest('.q'); s.classList.remove('falta'); s.querySelector('.fb').innerHTML = ''; B.save({ farQuiz: Q.map((_, i) => val(i)) }); estat(); };
+  $('cor').onclick = e => {
+    e.preventDefault(); const buides = [...document.querySelectorAll('.q')].filter((s, i) => { const x = !ple(val(i)); s.classList.toggle('falta', x); return x; });
+    if (buides.length) { $('sc').textContent = `Us ${buides.length === 1 ? 'falta 1 pregunta' : `falten ${buides.length} preguntes`}: són les del marc daurat.`; buides[0].scrollIntoView({ block: 'center' }); return; }
+    let n = 0; Q.forEach((p, i) => { const k = bo(i); n += k; document.querySelector(`[data-q="${i}"] .fb`).innerHTML = k ? `<p class="avis ok"><b>Sí.</b> ${E(p.ok)}</p>` : `<div class="avis"><b>Encara no.</b> ${p.fit ? 'Torneu a llegir la fitxa.' : 'Torneu-ho a escoltar.' + (p.x ? ' ' + E(p.x) : '')}<br><button type="button" class="pillb" data-at="${i}">${p.fit ? 'Ves a la fitxa' : B.I.play + 'Escolta aquest tros'}</button></div>`; });
+    prim ??= n; if (n === 10 && !enviat) { enviat = 1; window.AulaTechBridge?.send('sports-s4-els-far', { completat: true, precisio: prim / 10, errors: 10 - prim, tempsMs: Date.now() - T0, perfecte: prim === 10, bloc: 'sa', tema: 's4' }); }
+    $('sc').textContent = n === 10 ? '10 de 10. Ja podeu fer el vostre himne.' : `${n} de 10. Reviseu les que diuen «Encara no» i torneu a comprovar.`; estat(n);
+  };
+  $('quiz').addEventListener('click', e => { const x = e.target.closest('[data-at]'); if (!x) return; const p = Q[x.dataset.at]; if (p.fit) { $('fitxa').scrollIntoView({ block: 'center' }); return; } tot.forEach(k => capa(k, p.at[2].includes(k))); toca(p.at[0] ? inici(p.at[0]) : 0, final(p.at[1])); });
+  $('quiz').onsubmit = e => e.preventDefault(); pinta(); estat();
+})();
+</script>
+</body>
+</html>

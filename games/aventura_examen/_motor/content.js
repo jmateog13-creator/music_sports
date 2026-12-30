@@ -223,7 +223,7 @@ export const TEACHINGS = Object.freeze({
     'Llegeix la descripció del so i imagina\'l. Quatre timbres per reconèixer.'
   ],
   trivia: [
-    'Hem arribat a la prova final: tot el que has treballat, barrejat — notes, figures i instruments.',
+    'Hem arribat a la prova final: tot el que has treballat, barrejat: ritme, himnes, càntics i capes.',
     'No hi ha trucs nous: només cal recordar el camí fet. Respira i confia en el que ja saps.',
     'Cinc preguntes et separen del final. Endavant!'
   ],
